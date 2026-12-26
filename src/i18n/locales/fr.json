@@ -324,7 +324,9 @@
       "no_place_title": "Ce trou ne trouve pas sa place",
       "check_tube": "Vérifier les mesures",
       "no_place_first": "Tes mesures : longueur {{length, number}} mm, intérieur {{bore, number}} mm, paroi {{wall, number}} mm, tube nu à {{frequency}} Hz. Avec elles, aucun endroit ne donne la note du premier trou. L’une d’elles est sans doute fausse.",
-      "no_place_next": "Entre le dernier trou percé et l’embouchure, aucun endroit ne donne cette note. La note du trou précédent a peut-être été mal entendue. Sinon, tu peux garder la flûte avec ses trous actuels."
+      "no_place_next": "Entre le dernier trou percé et l’embouchure, aucun endroit ne donne cette note. La note du trou précédent a peut-être été mal entendue. Sinon, tu peux garder la flûte avec ses trous actuels.",
+      "suspect_closed": "C’est la même note qu’avant ce trou. Vérifie qu’il est bien ouvert.",
+      "fix_previous": "Corriger un trou déjà percé"
     },
     "sheet": {
       "title_good": "Ta flûte est juste.",
@@ -393,7 +395,8 @@
       "position": "Position réelle (mm)",
       "diameter": "Ø actuel (mm)",
       "frequency": "Note jouée (Hz)",
-      "result": "Résultat"
+      "result": "Résultat",
+      "delete": "Effacer"
     },
     "cell_label": "{{column}}, trou {{number}}",
     "lower": "Baisser la note du trou {{number}}",
@@ -408,13 +411,29 @@
       "high": "Trop haut",
       "low": "Trop bas",
       "octave": "Octave ? À rejouer",
-      "far": "Note trop loin, à vérifier"
+      "far": "Note trop loin, à vérifier",
+      "end": "Au bout du tube, à effacer ?",
+      "base": "C’est la note du tube nu",
+      "repeat": "Même note que le trou d’avant"
     },
     "listen_base": "Écouter le tube nu",
     "listen_hole": "Écouter le trou {{number}}, {{note}}",
     "holes": "Nombre de trous",
     "add": "Ajouter",
-    "remove": "Retirer"
+    "remove": "Retirer",
+    "tube_row": "Tube",
+    "tube_row_hint": "Tous les trous bouchés",
+    "undo": "Annuler la dernière modification",
+    "erase_hole": "Effacer le trou {{number}}",
+    "remove_hole": "Retirer le trou {{number}}",
+    "fix_hint": "Une erreur ? Corrige la case, ou efface la ligne avec × : les autres mesures restent. Un trou oublié se saisit à la suite et se range à sa place.",
+    "refused": {
+      "end": "Trop près du bas. La note sans trou va dans « Note du tube nu ».",
+      "position": "En mm depuis l’embouchure, entre {{min}} et {{max}}.",
+      "touches": "Il touche un autre trou.",
+      "diameter": "En mm, entre {{smallest}} et {{widest, number}}.",
+      "frequency": "En Hz, entre {{lowest}} et {{highest}}."
+    }
   },
   "share": {
     "copy": "Copier le lien de la fiche",

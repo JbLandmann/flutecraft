@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
@@ -10,11 +11,13 @@ import { useFlutes } from '../../hooks/useFlutes'
 import { useNoteName } from '../../hooks/useNoteName'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import {
-  SCALES, TUBE_FIELDS, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
+  EMPTY_FLUTE, SCALES, TUBE_FIELDS, getSemitones, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
 } from '../../utils/drilling'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
 import { addHole, removeHole, setFrequency, settleDraft, workshopRows } from '../../utils/workshop'
 import HoleTable from './HoleTable'
+
+const MAX_UNDO = 50
 
 function WorkshopPage() {
   const { t } = useTranslation()
@@ -23,7 +26,16 @@ function WorkshopPage() {
   const [options, updateOptions] = usePersistentState('flutecraft-workshop', { explain: false })
 
   const flute = settleDraft(current)
-  const change = (changes) => update({ holes: flute.holes, draft: flute.draft, ...changes, mode: 'workshop' })
+  // Versions précédentes, pour rattraper une erreur sans tout ressaisir
+  const [history, setHistory] = useState([])
+  const change = (changes) => {
+    setHistory([...history.slice(1 - MAX_UNDO), Object.fromEntries(Object.keys(EMPTY_FLUTE).map((key) => [key, flute[key]]))])
+    update({ holes: flute.holes, draft: flute.draft, ...changes, mode: 'workshop' })
+  }
+  const undo = () => {
+    update(history[history.length - 1])
+    setHistory(history.slice(0, -1))
+  }
 
   const ready = isReadyToDrill(flute)
   const base = readBaseNote(flute)
@@ -31,7 +43,8 @@ function WorkshopPage() {
   const thinWall = isTubeFilled(flute) && !tubeProblem ? findThinWall(flute) : null
   const rows = ready ? workshopRows(flute) : []
   const next = rows.findIndex((row) => row.state === 'next')
-  const started = flute.holes.length > 0 || flute.draft !== null
+  // Changer de gamme garde les trous percés, donc il en faut au moins autant
+  const started = flute.holes.length + (flute.draft ? 1 : 0)
   const more = addHole(flute)
   const fewer = removeHole(flute)
 
@@ -56,7 +69,10 @@ function WorkshopPage() {
         {flute.holes.length > 0 && ready && <Link className="g-sheet-link" to="/fiche">{t('guide.drill.see_sheet')}</Link>}
       </TopBar>
       <main className="g-workshop">
-        <h1>{base ? t(`guide.sheet.${flute.type}`, { note: noteName(base.frequency) }) : t('workshop.title')}</h1>
+        <div className="g-heading">
+          <h1>{base ? t(`guide.sheet.${flute.type}`, { note: noteName(base.frequency) }) : t('workshop.title')}</h1>
+          <button type="button" className="g-second" disabled={history.length === 0} onClick={undo}>{t('workshop.undo')}</button>
+        </div>
         <div className="g-measures">
           <label>
             {t('workshop.type')}
@@ -89,11 +105,14 @@ function WorkshopPage() {
             {t('workshop.scale')}
             <select
               value={flute.scale}
-              disabled={started}
-              onChange={(event) => change({ scale: event.target.value, diameters: null })}
+              onChange={(event) => {
+                const scale = event.target.value
+                const sameCount = getSemitones({ ...flute, scale }).length === getSemitones(flute).length
+                change({ scale, diameters: sameCount ? flute.diameters : null })
+              }}
             >
-              {Object.keys(SCALES).map((scale) => <option key={scale} value={scale}>{t(`guide.note.${scale}`)}</option>)}
-              {flute.semitones && <option value="custom">{t('guide.note.custom')}</option>}
+              {Object.keys(SCALES).map((scale) => <option key={scale} value={scale} disabled={SCALES[scale].length < started}>{t(`guide.note.${scale}`)}</option>)}
+              {flute.semitones && <option value="custom" disabled={flute.semitones.length < started}>{t('guide.note.custom')}</option>}
             </select>
           </label>
         </div>
@@ -108,6 +127,7 @@ function WorkshopPage() {
             <div className="g-scroll">
               <FluteBar ruler holes={rows} length={readTube(flute).length} label={t('workshop.drawing')} />
             </div>
+            <p>{t('workshop.fix_hint')}</p>
             <HoleTable flute={flute} rows={rows} onChange={change} />
           </>
         )}

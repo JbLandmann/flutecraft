@@ -5,7 +5,8 @@ import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
 import { useNoteName } from '../../hooks/useNoteName'
 import {
-  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, readBaseNote, readTube, suspectNote,
+  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, positionRange, readBaseNote, readTube,
+  repeatsPreviousNote, suspectNote,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
 import FluteColumn from './FluteColumn'
@@ -15,7 +16,7 @@ function DrillStep({ hole, pilot, max, onDrilled }) {
   const { t } = useTranslation()
   const [actual, setActual] = useState('')
   const typed = parseNumericInput(actual)
-  const valid = actual === '' || (typed > 0 && typed < max)
+  const valid = actual === '' || (typed > 0 && typed <= max)
 
   return (
     <>
@@ -38,12 +39,13 @@ function DrillStep({ hole, pilot, max, onDrilled }) {
   )
 }
 
-function PlayStep({ number, target, onPlayed }) {
+function PlayStep({ flute, number, target, onPlayed }) {
   const { t } = useTranslation()
   const [typed, setTyped] = useState('')
   const frequency = parseNumericInput(typed)
   const usable = isPlayable(frequency)
-  const suspect = usable ? suspectNote(frequency, target) : null
+  let suspect = null
+  if (usable) suspect = repeatsPreviousNote(flute, number - 1, frequency) ? 'closed' : suspectNote(frequency, target)
 
   return (
     <>
@@ -130,12 +132,12 @@ function DrillPage() {
             key={index}
             hole={holes[index]}
             pilot={pilot}
-            max={index ? flute.holes[index - 1].position : tube.length}
+            max={index ? flute.holes[index - 1].position : positionRange(flute).max}
             onDrilled={(position) => updateFlute({ draft: { step: 'play', position, diameter: pilot, frequency: null } })}
           />
         )}
         {step === 'play' && (
-          <PlayStep key={draft.diameter} number={index + 1} target={target} onPlayed={played} />
+          <PlayStep key={draft.diameter} flute={flute} number={index + 1} target={target} onPlayed={played} />
         )}
         {step === 'widen' && (
           <>
@@ -169,6 +171,7 @@ function DrillPage() {
             {t(step === 'play' ? 'guide.drill.back' : 'guide.drill.replay')}
           </button>
         )}
+        {index > 0 && <Link to="/atelier">{t('guide.drill.fix_previous')}</Link>}
       </div>
     </div>
   )

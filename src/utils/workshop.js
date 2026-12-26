@@ -4,7 +4,8 @@
  * passer de l'un à l'autre.
  */
 import {
-  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, adviseHole, getSemitones, planHoles, suspectNote,
+  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, adviseHole, getSemitones, planHoles, positionRange, readTube,
+  repeatsPreviousNote, sortHoles, suspectNote,
 } from './drilling.js'
 
 // Le parcours guidé garde un trou joué « en cours » ; ici, un trou joué est terminé
@@ -12,14 +13,18 @@ export function settleDraft(flute) {
   const { draft } = flute
   if (!draft?.frequency) return flute
   const { position, diameter, frequency } = draft
-  return { ...flute, holes: [...flute.holes, { position, diameter, frequency }], draft: null }
+  return { ...flute, holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }
 }
+
+export const MIN_DIAMETER = 2
 
 function judge(flute, hole, index) {
   const { cents, widenTo } = adviseHole({ ...flute, holes: flute.holes.slice(0, index) }, hole, hole.target)
   const suspect = suspectNote(hole.frequency, hole.target)
   let kind = 'good'
-  if (suspect) kind = suspect
+  if (hole.position > positionRange(flute).max) kind = 'end'
+  else if (repeatsPreviousNote(flute, index, hole.frequency)) kind = index ? 'repeat' : 'base'
+  else if (suspect) kind = suspect
   else if (widenTo) kind = 'widen'
   else if (cents > IN_TUNE_CENTS) kind = 'high'
   else if (cents < -IN_TUNE_CENTS) kind = 'low'
@@ -44,7 +49,7 @@ function currentDraft(flute, row) {
 
 export function setPosition(flute, index, position) {
   if (index < flute.holes.length) {
-    return { holes: replace(flute.holes, index, { ...flute.holes[index], position }) }
+    return { holes: sortHoles(replace(flute.holes, index, { ...flute.holes[index], position })) }
   }
   return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), position } }
 }
@@ -65,11 +70,45 @@ export function setFrequency(flute, index, frequency) {
     return { holes: replace(flute.holes, index, { ...flute.holes[index], frequency }) }
   }
   const { position, diameter } = currentDraft(flute, workshopRows(flute)[index])
-  return { holes: [...flute.holes, { position, diameter, frequency }], draft: null }
+  return { holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }
+}
+
+/**
+ * Raison de refuser une position, ou null. Un trou oublié peut être saisi à la suite :
+ * il se range tout seul à sa place.
+ */
+export function checkPosition(flute, index, position) {
+  const { min, max } = positionRange(flute)
+  if (position > max) return 'end'
+  if (!(position >= min)) return 'position'
+  const started = [...flute.holes, flute.draft].filter(Boolean)
+  const diameter = started[index]?.diameter ?? workshopRows(flute)[index].diameter
+  const touches = started.some((hole, i) => i !== index && Math.abs(hole.position - position) <= (hole.diameter + diameter) / 2)
+  return touches ? 'touches' : null
+}
+
+export function checkDiameter(flute, diameter) {
+  return diameter >= MIN_DIAMETER && diameter <= readTube(flute).innerDiameter ? null : 'diameter'
 }
 
 export function setPlannedDiameter(flute, index, diameter) {
   return { diameters: replace(planHoles(flute).map((hole) => hole.plannedDiameter), index, diameter) }
+}
+
+/**
+ * Retire une ligne sans toucher aux autres mesures. Un trou percé est effacé et les
+ * suivants se décalent ; un trou pas encore percé disparaît avec sa note.
+ */
+export function deleteRow(flute, index) {
+  if (index < flute.holes.length) return { holes: flute.holes.filter((_, i) => i !== index) }
+  if (index === flute.holes.length && flute.draft) return { draft: null }
+  const semitones = getSemitones(flute)
+  if (semitones.length === 1) return null
+  return {
+    scale: 'custom',
+    semitones: semitones.filter((_, i) => i !== index),
+    diameters: flute.diameters && flute.diameters.filter((_, i) => i !== index),
+  }
 }
 
 // Monte ou baisse une note d'un demi-ton, ou renvoie null si elle rejoindrait sa voisine
@@ -78,7 +117,7 @@ export function shiftNote(flute, index, direction) {
   const value = semitones[index] + direction
   const lowest = (semitones[index - 1] ?? 0) + 1
   const highest = (semitones[index + 1] ?? MAX_SEMITONES + 1) - 1
-  if (index < flute.holes.length || value < lowest || value > highest) return null
+  if (value < lowest || value > highest) return null
   return { scale: 'custom', semitones: replace(semitones, index, value) }
 }
 

@@ -30,6 +30,11 @@ export const IN_TUNE_CENTS = 20
 // Au-delà, la note vient sans doute d'un autre doigté ou d'un autre souffle
 const SUSPECT_CENTS = 250
 const STEADY_TRIES_CENTS = 20
+// Ouvrir un trou monte la note : en dessous de cet écart, le trou n'était pas ouvert
+const SAME_NOTE_CENTS = 30
+// Un trou se perce sur le tube, pas au ras du bas
+const END_MARGIN = 10
+const MIN_POSITION_RATIO = 0.1
 // Un trou plus large est difficile à boucher avec le doigt
 const MAX_HOLE_DIAMETER = 12
 
@@ -203,6 +208,21 @@ export function adviseHole(flute, hole, target) {
     else high = middle
   }
   return { cents, widenTo: Math.max(hole.diameter + 0.5, roundHalf(low)) }
+}
+
+// Positions possibles d'un trou, en mm depuis l'embouchure
+export function positionRange(flute) {
+  const { length } = readTube(flute)
+  return { min: Math.ceil(length * MIN_POSITION_RATIO), max: Math.floor(length - END_MARGIN) }
+}
+
+// Les trous se rangent toujours du bas vers l'embouchure, quel que soit l'ordre de saisie
+export const sortHoles = (holes) => [...holes].sort((a, b) => b.position - a.position)
+
+// La note du trou `index` est-elle celle qu'on avait déjà avant de l'ouvrir ?
+export function repeatsPreviousNote(flute, index, frequency) {
+  const previous = flute.holes[index - 1]?.frequency ?? readBaseNote(flute).frequency
+  return centsBetween(frequency, previous) < SAME_NOTE_CENTS
 }
 
 // Repère une note qui fausserait la suite : 'octave', 'far', ou null

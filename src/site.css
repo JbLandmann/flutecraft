@@ -181,6 +181,11 @@
 .site .g-holes .finished .g-planned { color: var(--muted); font-weight: 400; }
 .site .g-holes .next .g-planned { color: var(--alert); }
 .g-holes small { display: block; color: var(--muted); font-size: 15px; }
+.site .g-holes .g-refused { max-width: 150px; margin-top: 4px; color: var(--alert); }
+.site .g-holes input[aria-invalid="true"] { border-color: var(--alert); }
+.g-delete { width: 44px; height: 44px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 22px; }
+.g-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.site .g-heading .g-second { width: auto; }
 .g-shift { display: flex; align-items: center; gap: 8px; }
 .g-shift strong { min-width: 40px; text-align: center; }
 .g-shift button { width: 44px; height: 44px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 20px; }
