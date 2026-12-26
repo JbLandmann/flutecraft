@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap');
 
+* { margin: 0; padding: 0; box-sizing: border-box; }
+/* Visible de chaque côté du site sur un écran large */
+body { min-height: 100vh; background: linear-gradient(135deg, #e8d5c4 0%, #78966b 100%); }
+#root { max-width: 1280px; margin: 0 auto; }
+
 .site {
   --ink: #12291b;
   --green: #2b5a38;
@@ -140,11 +145,10 @@
 .g-flute .now b { color: var(--alert); font-size: 19px; font-weight: 800; }
 
 /* Fiche */
-.site .g-sheet { width: 100%; margin: 0; border-collapse: collapse; background: none; box-shadow: none; }
-.site .g-sheet :is(th, td) { padding: 10px 4px; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--ink); font-size: 17px; text-align: right; }
+.g-sheet { width: 100%; border-collapse: collapse; }
+.site .g-sheet :is(th, td) { padding: 10px 4px; border: 0; border-top: 1.5px solid var(--line); font-size: 17px; text-align: right; }
 .site .g-sheet thead th { border: 0; color: var(--muted); font-size: 15px; font-weight: 600; }
 .site .g-sheet :is(th, td):first-child { text-align: left; }
-.site .g-sheet tr:hover { background: none; }
 
 /* Accueil, Atelier et fiche */
 .g-page.wide { max-width: 1240px; }
@@ -193,10 +197,9 @@
 .site .g-measures input { height: 48px; font-size: 19px; }
 .g-measures .g-unit::after { line-height: 48px; }
 .g-scroll { overflow-x: auto; padding-bottom: 4px; }
-.site .g-holes { width: 100%; min-width: 1020px; margin: 0; border-collapse: collapse; background: none; box-shadow: none; }
-.site .g-holes :is(th, td) { padding: 8px; border: 0; border-top: 1.5px solid var(--line); background: none; color: var(--ink); font-size: 17px; line-height: 1.25; text-align: left; }
+.g-holes { width: 100%; min-width: 1020px; border-collapse: collapse; }
+.site .g-holes :is(th, td) { padding: 8px; border: 0; border-top: 1.5px solid var(--line); font-size: 17px; line-height: 1.25; text-align: left; }
 .site .g-holes thead th { border: 0; color: var(--muted); font-size: 15px; font-weight: 600; vertical-align: bottom; }
-.site .g-holes tr:hover { background: none; }
 .site .g-holes input { width: 88px; height: 44px; font-size: 18px; text-align: right; }
 .site .g-holes input:disabled { border-color: var(--line); background: none; font-weight: 400; }
 .site .g-holes .g-planned { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }

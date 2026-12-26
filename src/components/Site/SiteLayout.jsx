@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import FlutesProvider from './FlutesProvider'
-import '../../site.css'
 
 function SiteLayout() {
   const { i18n } = useTranslation()

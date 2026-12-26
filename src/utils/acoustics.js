@@ -106,36 +106,3 @@ export function solveHolePosition(targetFrequency, diameter, lowerHoles, embouch
   }
   return (low + high) / 2;
 }
-
-/**
- * Place toutes les notes, du trou le plus bas au plus haut.
- * La correction d'embouchure est calée sur la note de base, puis recalée après
- * chaque trou mesuré. Un trou mesuré garde la position où il a été percé.
- *
- * Dans `notes`, `position` est la distance depuis le BAS du tube, comme à l'écran.
- */
-export function calculateNotePositions(notes, baseFrequency, flute) {
-  const holes = [];
-  let correction = calculateEmbouchureCorrection(baseFrequency, [], flute);
-  // Une correction négative voudrait dire que le tube sonne plus court que sa longueur réelle
-  let solvable = correction > 0;
-
-  return notes.map((note) => {
-    if (note.isMeasured && note.position) {
-      holes.push({ position: flute.length - note.position, diameter: note.holeDiameter });
-      correction = calculateEmbouchureCorrection(note.measuredFrequency, holes, flute);
-      return note;
-    }
-
-    const position = solvable
-      ? solveHolePosition(note.frequency, note.holeDiameter, holes, correction, flute)
-      : null;
-    if (position === null) {
-      // Les trous suivants dépendent de celui-ci
-      solvable = false;
-      return { ...note, position: null };
-    }
-    holes.push({ position, diameter: note.holeDiameter });
-    return { ...note, position: flute.length - position };
-  });
-}

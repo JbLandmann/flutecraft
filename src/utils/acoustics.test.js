@@ -6,14 +6,12 @@ import { describe, it, expect } from 'vitest';
 import {
   calculateEffectiveLength,
   calculateEmbouchureCorrection,
-  calculateNotePositions,
   calculateSpeedOfSound,
   solveHolePosition,
 } from './acoustics.js';
 import flutes from './__fixtures__/measuredFlutes.json';
 
 const flute = { length: 450, innerDiameter: 20, wallThickness: 3, temperature: 20 };
-const note = (frequency, holeDiameter = 8) => ({ frequency, holeDiameter, isMeasured: false, position: null });
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 const share = (values, limit) => values.filter((v) => v <= limit).length / values.length;
 
@@ -98,37 +96,6 @@ describe('solveHolePosition', () => {
     expect(solveHolePosition(300, 8, [], correction, flute)).toBeNull();
     expect(solveHolePosition(440, 0, [], correction, flute)).toBeNull();
     expect(solveHolePosition(445, 8, [{ position: 312, diameter: 8 }], correction, flute)).toBeNull();
-  });
-});
-
-describe('calculateNotePositions', () => {
-  const targets = [393, 441, 467, 524, 588].map((f) => note(f));
-
-  it('place les trous du bas vers l\'embouchure, tous dans le tube', () => {
-    const positions = calculateNotePositions(targets, 350, flute).map((n) => n.position);
-    expect(positions[0]).toBeGreaterThan(0);
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect(positions.at(-1)).toBeLessThan(flute.length);
-  });
-
-  it('recale les trous suivants quand la note jouée diffère de la note visée', () => {
-    const before = calculateNotePositions(targets, 350, flute);
-    const measure = (measuredFrequency) => calculateNotePositions(
-      [{ ...before[0], isMeasured: true, measuredFrequency }, ...targets.slice(1)], 350, flute);
-
-    // Note trop grave : les trous suivants se rapprochent de l'embouchure
-    expect(measure(388)[1].position).toBeGreaterThan(before[1].position + 1);
-    // Note trop aiguë : ils s'en éloignent
-    expect(measure(398)[1].position).toBeLessThan(before[1].position - 1);
-    // Note juste : rien ne bouge
-    expect(measure(393)[1].position).toBeCloseTo(before[1].position, 1);
-    // Le trou percé reste où il est, et la note visée est conservée
-    expect(measure(388)[0]).toMatchObject({ position: before[0].position, frequency: 393 });
-  });
-
-  it('refuse une note de base impossible pour la longueur du tube', () => {
-    // 450 mm et 392 Hz : l'ancien exemple par défaut
-    expect(calculateNotePositions(targets, 392, flute).every((n) => n.position === null)).toBe(true);
   });
 });
 
