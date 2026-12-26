@@ -553,6 +553,8 @@
       "surprising": "The bare tube’s note is surprising for this length.",
       "unsteady": "Your bare tube tries differ by {{cents}} cents.",
       "holes": "One of the last holes sounded {{cents}} cents away from the prediction.",
+      "sharp": "The last three holes all sounded higher than predicted, by {{cents}} cents on average. If there are holes left to drill, start small, then widen.",
+      "flat": "The last three holes all sounded lower than predicted, by {{cents}} cents on average. If there are holes left to drill, you will probably have to widen them.",
       "confirmed": "The last holes sounded within {{cents}} cents of the prediction.",
       "untested": "No hole has tested the calculation yet. It gets better with each note played."
     }
