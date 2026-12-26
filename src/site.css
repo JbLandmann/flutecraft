@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap');
 
 .site {
   --ink: #12291b;
@@ -12,7 +12,7 @@
   min-height: 100vh;
   background: var(--ground);
   color: var(--ink);
-  font: 17px/1.45 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;
+  font: 17px/1.45 'Atkinson Hyperlegible Next', Verdana, sans-serif;
   text-align: left;
 }
 
@@ -74,18 +74,20 @@
 .g-stack p a { color: inherit; }
 .g-warning { color: var(--alert); font-weight: 600; }
 .g-base { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 18px 0 14px; border: solid var(--ink); border-width: 2px 0; text-align: right; }
-.g-base strong { font-size: 72px; line-height: .9; letter-spacing: -.03em; }
+.g-base strong { font-size: 72px; line-height: .9; letter-spacing: -.01em; }
 .g-base small { display: block; color: var(--muted); font-size: 16px; }
 .g-lead { font-size: 19px; font-weight: 600; line-height: 1.35; }
-.g-big { font-size: 80px; font-weight: 800; line-height: .86; letter-spacing: -.045em; white-space: nowrap; }
+.g-big { font-size: 80px; font-weight: 800; line-height: .86; letter-spacing: -.01em; white-space: nowrap; }
 .g-big small { font-size: 26px; letter-spacing: 0; }
-.g-verdict { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.g-verdict { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
 
 /* Accordeur */
 .g-tuner, .g-live { display: flex; flex-direction: column; gap: 12px; }
 .g-live { padding: 14px; border-radius: 6px; background: var(--paper); }
 .g-live-note { min-height: 42px; line-height: 42px; font-size: 18px; }
 .g-live-note strong { margin-right: 6px; font-size: 34px; }
+.g-countdown { min-height: 92px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.g-countdown strong { font-size: 76px; line-height: 1; }
 .g-live progress { width: 100%; height: 10px; accent-color: var(--green); }
 .g-settings summary { min-height: 44px; display: flex; align-items: center; color: var(--green); font-size: 16px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .g-settings[open] { display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
@@ -149,7 +151,7 @@
 .g-bar-ruler .next { color: var(--alert); }
 
 .g-home { display: flex; flex-direction: column; gap: 40px; margin-top: 28px; }
-.site .g-home h1 { font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.025em; }
+.site .g-home h1 { font-size: clamp(44px, 8vw, 92px); line-height: .98; letter-spacing: -.01em; }
 .g-home h1 + p { margin-top: 16px; color: var(--muted); font-size: clamp(19px, 2vw, 23px); }
 .g-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 20px; }
 .g-doors button { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 26px; border: 2px solid var(--green); border-radius: 8px; background: var(--paper); text-align: left; }
@@ -177,7 +179,7 @@
 .site .g-holes tr:hover { background: none; }
 .site .g-holes input { width: 88px; height: 44px; font-size: 18px; text-align: right; }
 .site .g-holes input:disabled { border-color: var(--line); background: none; font-weight: 400; }
-.site .g-holes .g-planned { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.site .g-holes .g-planned { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
 .site .g-holes .finished .g-planned { color: var(--muted); font-weight: 400; }
 .site .g-holes .next .g-planned { color: var(--alert); }
 .g-holes small { display: block; color: var(--muted); font-size: 15px; }

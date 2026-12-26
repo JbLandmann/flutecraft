@@ -12,15 +12,18 @@ export const MAX_FREQUENCY = 3000
 // Netteté minimale de la note (0 à 1) : en dessous, c'est du souffle ou du bruit
 const MIN_CLARITY = 0.93
 // Écart toléré entre les lectures d'une même note tenue
-const STEADY_CENTS = 30
+const STEADY_CENTS = 50
+// Part du début de la note laissée de côté, le temps que le souffle se pose
+const SETTLING_PART = 1 / 3
 // Au-delà de ce silence, on repart de zéro
 const MAX_GAP_MS = 300
 
 // Niveau minimal du son, en décibels sous le maximum du micro
 export const SENSITIVITY_LEVELS = { low: -35, normal: -45, high: -60 }
-export const HOLD_DURATIONS = [1, 2, 3]
+export const HOLD_SECONDS = [2, 3, 5]
+export const PAUSE_SECONDS = [2, 4, 6]
 export const REPEAT_COUNTS = [1, 3]
-export const DEFAULT_TUNER_SETTINGS = { sensitivity: 'normal', hold: 1, repeat: 3, volume: 'low' }
+export const DEFAULT_TUNER_SETTINGS = { sensitivity: 'normal', holdSeconds: 3, pauseSeconds: 4, repeat: 3, volume: 'low' }
 // Au-delà, les essais d'une même note se contredisent
 const UNEVEN_CENTS = 40
 
@@ -46,7 +49,7 @@ export function createPitchReader(sensitivity = 'normal') {
 
 /**
  * Attend une note tenue. À appeler avec chaque lecture ; `progress` va de 0 à 1 et
- * `note` (médiane des lectures, en Hz) apparaît quand la note a tenu assez longtemps.
+ * `note` (médiane des lectures une fois le souffle posé, en Hz) apparaît quand elle a tenu assez longtemps.
  */
 export function createNoteCollector(holdMs) {
   let readings = []
@@ -73,35 +76,46 @@ export function createNoteCollector(holdMs) {
     readings = readings.slice(start)
 
     const progress = Math.min(1, (time - readings[0].time) / holdMs)
-    return { progress, note: progress === 1 ? median(readings.map((r) => r.frequency)) : null }
+    if (progress < 1) return { progress, note: null }
+    const settled = readings.filter((reading) => reading.time - readings[0].time >= holdMs * SETTLING_PART)
+    return { progress, note: median(settled.map((reading) => reading.frequency)) }
   }
 }
 
 /**
- * Réunit plusieurs essais d'une même note, séparés par un silence. `heard` contient les
- * notes déjà tenues ; `result` arrive au dernier essai : { frequency, even }.
+ * Enchaîne plusieurs essais d'une même note sans toucher l'écran. Chaque essai commence par
+ * un compte à rebours de `pauseMs`, et une note encore tenue de l'essai précédent ne compte pas.
+ * phase : 'countdown' (`seconds` restantes), 'release' (il faut d'abord arrêter de souffler)
+ * ou 'listen'. `heard` contient les notes retenues ; `result` arrive au dernier essai :
+ * { frequency, even }.
  */
-export function createRepeatCollector(holdMs, count) {
-  let collect = createNoteCollector(holdMs)
-  const heard = []
+export function createRepeatCollector({ holdMs, pauseMs, count }) {
+  let collect = null
+  let startsAt = null
   let silentSince = null
-  let waiting = false
+  let released = true
+  const heard = []
 
   return (frequency, time) => {
-    if (waiting) {
-      if (frequency !== null) silentSince = null
-      else silentSince ??= time
-      if (silentSince === null || time - silentSince < MAX_GAP_MS) return { progress: 0, heard, waiting, result: null }
-      waiting = false
-      collect = createNoteCollector(holdMs)
-    }
+    startsAt ??= time + pauseMs
+    if (frequency !== null) silentSince = null
+    else silentSince ??= time
+    if (silentSince !== null && time - silentSince >= MAX_GAP_MS) released = true
+
+    const waiting = { progress: 0, seconds: 0, heard, result: null }
+    if (time < startsAt) return { ...waiting, phase: 'countdown', seconds: Math.ceil((startsAt - time) / 1000) }
+    if (!released) return { ...waiting, phase: 'release' }
+
+    collect ??= createNoteCollector(holdMs)
     const { progress, note } = collect(frequency, time)
-    if (note === null) return { progress, heard, waiting, result: null }
+    if (note === null) return { ...waiting, phase: 'listen', progress }
 
     heard.push(note)
-    silentSince = null
-    waiting = heard.length < count
+    collect = null
+    released = false
+    startsAt = time + pauseMs
+    if (heard.length < count) return { ...waiting, phase: 'countdown', seconds: Math.ceil(pauseMs / 1000) }
     const even = centsBetween(Math.max(...heard), Math.min(...heard)) <= UNEVEN_CENTS
-    return { progress: 0, heard, waiting, result: waiting ? null : { frequency: median(heard), even } }
+    return { ...waiting, phase: 'listen', result: { frequency: median(heard), even } }
   }
 }
