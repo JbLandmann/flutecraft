@@ -137,4 +137,15 @@ describe('parcours de perçage', () => {
     expect(widenTo).toBeLessThanOrEqual(12)
     expect(adviseHole(flute, { position: 440, diameter: 12, frequency: 356 }, 393).widenTo).toBeNull()
   })
+
+  it('ne suit qu’à moitié une note soufflée trop fort', () => {
+    const real = { length: 450, innerDiameter: 20, wallThickness: 3, temperature: 20 }
+    const hole = { position: planHoles(flute)[0].position, diameter: 9 }
+    const fair = playRealTube([hole], real, 350)
+    const shift = (frequency) =>
+      planHoles({ ...flute, holes: [{ ...hole, frequency }] })[1].position - planHoles({ ...flute, holes: [{ ...hole, frequency: fair }] })[1].position
+    // 30 cents de trop : le trou suivant bouge, mais de moins de 10 mm
+    expect(Math.abs(shift(fair * 2 ** (30 / 1200)))).toBeGreaterThan(0)
+    expect(Math.abs(shift(fair * 2 ** (30 / 1200)))).toBeLessThan(10)
+  })
 })

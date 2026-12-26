@@ -47,6 +47,10 @@ const MIN_WALL = 1
 const MAX_CORRECTION_RATIO = 0.35
 const MAX_CORRECTION_MARGIN = 80
 
+// Part de la dernière note dans le recalage. À 1, un souffle irrégulier fait zigzaguer les
+// trous ; à 1/2, le calcul reste aussi bon sur 14 flûtes mesurées et supporte mieux le souffle.
+const LATEST_NOTE_WEIGHT = 0.5
+
 const roundHalf = (value) => Math.round(value * 2) / 2
 
 export const EMPTY_FLUTE = {
@@ -172,7 +176,10 @@ export function planHoles(flute) {
     const finished = flute.holes[index]
     if (finished) {
       placed.push(finished)
-      if (!finished.replay) correction = calculateEmbouchureCorrection(finished.frequency, placed, tube)
+      if (!finished.replay) {
+        const heard = calculateEmbouchureCorrection(finished.frequency, placed, tube)
+        correction += LATEST_NOTE_WEIGHT * (heard - correction)
+      }
       solvable = true
       return { ...finished, target, planned, plannedDiameter: diameter, finished: true }
     }

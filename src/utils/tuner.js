@@ -19,11 +19,14 @@ const MAX_GAP_MS = 300
 // Niveau minimal du son, en décibels sous le maximum du micro
 export const SENSITIVITY_LEVELS = { low: -35, normal: -45, high: -60 }
 export const HOLD_DURATIONS = [1, 2, 3]
-export const DEFAULT_TUNER_SETTINGS = { sensitivity: 'normal', hold: 1, volume: 'low' }
+export const REPEAT_COUNTS = [1, 3]
+export const DEFAULT_TUNER_SETTINGS = { sensitivity: 'normal', hold: 1, repeat: 3, volume: 'low' }
+// Au-delà, les essais d'une même note se contredisent
+const UNEVEN_CENTS = 40
 
 export const centsBetween = (frequency, reference) => 1200 * Math.log2(frequency / reference)
 
-const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+export const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
 
 // Renvoie une fonction (échantillons, fréquence d'échantillonnage) => Hz, ou null sans note nette
 export function createPitchReader(sensitivity = 'normal') {
@@ -71,5 +74,34 @@ export function createNoteCollector(holdMs) {
 
     const progress = Math.min(1, (time - readings[0].time) / holdMs)
     return { progress, note: progress === 1 ? median(readings.map((r) => r.frequency)) : null }
+  }
+}
+
+/**
+ * Réunit plusieurs essais d'une même note, séparés par un silence. `heard` contient les
+ * notes déjà tenues ; `result` arrive au dernier essai : { frequency, even }.
+ */
+export function createRepeatCollector(holdMs, count) {
+  let collect = createNoteCollector(holdMs)
+  const heard = []
+  let silentSince = null
+  let waiting = false
+
+  return (frequency, time) => {
+    if (waiting) {
+      if (frequency !== null) silentSince = null
+      else silentSince ??= time
+      if (silentSince === null || time - silentSince < MAX_GAP_MS) return { progress: 0, heard, waiting, result: null }
+      waiting = false
+      collect = createNoteCollector(holdMs)
+    }
+    const { progress, note } = collect(frequency, time)
+    if (note === null) return { progress, heard, waiting, result: null }
+
+    heard.push(note)
+    silentSince = null
+    waiting = heard.length < count
+    const even = centsBetween(Math.max(...heard), Math.min(...heard)) <= UNEVEN_CENTS
+    return { progress: 0, heard, waiting, result: waiting ? null : { frequency: median(heard), even } }
   }
 }

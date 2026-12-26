@@ -251,7 +251,12 @@
         "medium": "Medium",
         "high": "Loud"
       },
-      "volume_hint": "The sound is limited and stops after 3 seconds. Turn your device down first, especially with headphones: the site cannot control it."
+      "volume_hint": "The sound is limited and stops after 3 seconds. Turn your device down first, especially with headphones: the site cannot control it.",
+      "attempt": "Try {{number}} of {{total}}.",
+      "again": "Good. Stop, then play it again…",
+      "uneven": "Your tries are too different: {{heard}} Hz. Try again with the same breath.",
+      "keep_middle": "Keep {{frequency, number}} Hz",
+      "repeat_label": "Tries per note"
     },
     "tube": {
       "title": "Measure your tube",
