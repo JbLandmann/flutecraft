@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import BaseProblem from '../../components/Site/BaseProblem'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
 import TopBar from '../../components/Site/TopBar'
+import TubeProblem from '../../components/Site/TubeProblem'
 import Tuner from '../../components/Tuner/Tuner'
 import { useFlutes } from '../../hooks/useFlutes'
 import { useNoteName } from '../../hooks/useNoteName'
 import { usePersistentState } from '../../hooks/usePersistentState'
-import { SCALES, TUBE_FIELDS, isBasePossible, isReadyToDrill, isTubeComplete, readBaseNote, readTube } from '../../utils/drilling'
+import {
+  SCALES, TUBE_FIELDS, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
+} from '../../utils/drilling'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
 import { addHole, removeHole, setFrequency, settleDraft, workshopRows } from '../../utils/workshop'
 import HoleTable from './HoleTable'
@@ -23,6 +27,7 @@ function WorkshopPage() {
 
   const ready = isReadyToDrill(flute)
   const base = readBaseNote(flute)
+  const tubeProblem = isTubeFilled(flute) ? findTubeProblem(flute) : null
   const rows = ready ? workshopRows(flute) : []
   const next = rows.findIndex((row) => row.state === 'next')
   const started = flute.holes.length > 0 || flute.draft !== null
@@ -93,11 +98,9 @@ function WorkshopPage() {
         </div>
         {options.explain && <Explanation topic="workshop_base" />}
 
-        {!ready && (
-          <p className={base && !isBasePossible(flute) ? 'g-warning' : undefined} role="status">
-            {t(base && isTubeComplete(flute) ? 'guide.note.impossible' : 'workshop.fill')}
-          </p>
-        )}
+        {tubeProblem && <TubeProblem problem={tubeProblem} onFix={change} />}
+        {!tubeProblem && base && isTubeFilled(flute) && <BaseProblem flute={flute} />}
+        {(!base || !isTubeFilled(flute)) && !tubeProblem && <p role="status">{t('workshop.fill')}</p>}
         {ready && (
           <>
             <div className="g-scroll">

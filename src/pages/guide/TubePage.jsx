@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { TUBE_FIELDS, isTubeComplete } from '../../utils/drilling'
+import { TUBE_FIELDS, findTubeProblem, isTubeFilled } from '../../utils/drilling'
+import TubeProblem from '../../components/Site/TubeProblem'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
 import TubeSketch from './TubeSketch'
 import Why from './Why'
@@ -14,13 +15,17 @@ function TubePage() {
   const navigate = useNavigate()
   const { flute, updateFlute } = useOutletContext()
   const [focused, setFocused] = useState('length')
+  // Pas d'alerte pendant la première saisie : « 45 » est peut-être le début de « 450 »
+  const [checked, setChecked] = useState(() => isTubeFilled(flute))
+  const problem = isTubeFilled(flute) ? findTubeProblem(flute) : null
 
   return (
     <form
       className="g-stack"
       onSubmit={(event) => {
         event.preventDefault()
-        navigate('/note')
+        if (problem) setChecked(true)
+        else navigate('/note')
       }}
     >
       <h1>{t('guide.tube.title')}</h1>
@@ -62,7 +67,8 @@ function TubePage() {
         </div>
       ))}
       <Why topic="wall" />
-      <button type="submit" className="g-main" disabled={!isTubeComplete(flute)}>{t('guide.tube.next')}</button>
+      {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
+      <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>
     </form>
   )
 }

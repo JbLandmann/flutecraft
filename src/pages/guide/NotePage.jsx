@@ -1,5 +1,6 @@
-import { Navigate, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import BaseProblem from '../../components/Site/BaseProblem'
 import Tuner from '../../components/Tuner/Tuner'
 import { useNoteName } from '../../hooks/useNoteName'
 import { SCALES, getSemitones, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
@@ -27,6 +28,7 @@ function NotePage() {
     <div className="g-stack">
       <h1>{t('guide.note.title')}</h1>
       <p>{t('guide.note.intro')}</p>
+      <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>
       <div className="g-tries">
         {flute.tries.map((value, index) => (
           <label key={index}>
@@ -58,7 +60,7 @@ function NotePage() {
           </span>
         </div>
       )}
-      {base && !possible && <p className="g-warning" role="status">{t('guide.note.impossible')}</p>}
+      {base && <BaseProblem flute={flute} />}
       <Why topic="base" />
 
       {base && possible && (

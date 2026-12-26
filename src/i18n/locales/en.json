@@ -280,14 +280,15 @@
       "median": "Median: {{frequency}} Hz",
       "steady": "Steady breath",
       "unsteady": "The tries differ too much, better start again",
-      "impossible": "A tube this long cannot sound that high. Check the length, or blow more gently: you may be playing the octave.",
       "scale_title": "Which scale?",
       "pentatonic": "Pentatonic, 5 holes",
       "major": "Major, 6 holes",
       "locked": "The note and scale are set, because drilling has started.",
       "next": "Drill the first hole",
       "resume": "Resume drilling",
-      "custom": "Custom scale"
+      "custom": "Custom scale",
+      "existing": "Does your flute already have holes? Cover them all to play this note, then",
+      "existing_link": "enter its holes in the Workshop."
     },
     "drill": {
       "title": "Hole {{number}} of {{total}}, {{note}}",
@@ -321,8 +322,9 @@
       "back": "Back to drilling",
       "replay": "Play the note again",
       "no_place_title": "This hole doesn’t fit",
-      "no_place": "No position gives this note without touching another hole. A tube measurement may be wrong.",
-      "check_tube": "Check the measurements"
+      "check_tube": "Check the measurements",
+      "no_place_first": "Your measurements: length {{length, number}} mm, inside {{bore, number}} mm, wall {{wall, number}} mm, bare tube at {{frequency}} Hz. With these, no spot gives the note of the first hole. One of them is probably wrong.",
+      "no_place_next": "No spot between the last drilled hole and the embouchure gives this note. The previous hole’s note may have been misheard. Otherwise, you can keep the flute with the holes it has."
     },
     "sheet": {
       "title_good": "Your flute is in tune.",
@@ -341,6 +343,15 @@
       "remake": "Make the same flute again",
       "to_workshop": "Open in the workshop",
       "drawing": "The flute and its holes"
+    },
+    "problem": {
+      "unit": "These look like centimetres. The tool works in millimetres: length {{length}}, inner diameter {{innerDiameter}}, wall {{wallThickness}}. Is that right?",
+      "fix": "Yes, correct my measurements",
+      "bore": "The inner diameter is too large for this length. Check that the two are not swapped.",
+      "wall": "The wall is thicker than the inside of the tube. Measure only the thickness of the edge, not the outer diameter.",
+      "too_high": "{{frequency}} Hz is too high: a {{length, number}} mm tube sounds between {{low}} and {{high}} Hz. You may be playing the octave, so blow more gently. Otherwise, check the length.",
+      "too_low": "{{frequency}} Hz is very low: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Check that the bottom of the tube is open, and the length. Otherwise some holes will have no room.",
+      "no_room": "With these measurements, only {{fitting}} of {{total}} holes find a place. Check the wall, the length and the note."
     }
   },
   "home": {
