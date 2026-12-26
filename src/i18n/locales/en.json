@@ -219,7 +219,7 @@
       },
       "workshop_base": {
         "question": "Where do measurements start?",
-        "answer": "The length and every position are counted from the centre of the mouth hole, or from the splitting edge. The bare tube’s note fits the calculation to your breath."
+        "answer": "The length and every position are counted from the centre of the mouth hole, or from the splitting edge. Measure along the tube, not diagonally, even for a hole set to one side. The bare tube’s note fits the calculation to your breath."
       },
       "workshop_loop": {
         "question": "How do the next holes adjust?",
@@ -306,10 +306,10 @@
       "title": "Hole {{number}} of {{total}}, {{note}}",
       "flute_label": "The flute, mouth hole at the top. Hole {{number}} at {{position}} millimetres.",
       "drill_at": "Drill at",
-      "drill_from": "from the centre of the mouth hole (or the splitting edge), with a {{diameter, number}} mm bit.",
+      "drill_from": "from the centre of the mouth hole (or the splitting edge), along the tube, with a {{diameter, number}} mm bit.",
       "drilled": "It’s drilled",
       "elsewhere": "I drilled somewhere else",
-      "actual_position": "Actual position, in mm",
+      "actual_position": "Actual position, in mm, along the tube (not diagonally)",
       "bad_position": "Enter a position between 0 and {{max, number}} mm.",
       "play_one": "Leave hole 1 open and play",
       "play": "Leave holes 1 to {{number}} open and play",
@@ -351,11 +351,12 @@
       "diameter": "Ø (mm)",
       "note": "Note",
       "cents": "Cents",
-      "origin": "Distances from the mouth hole.",
+      "origin": "Distances from the mouth hole, along the tube.",
       "print": "Print the sheet",
       "remake": "Make the same flute again",
       "to_workshop": "Open in the workshop",
-      "drawing": "The flute and its holes"
+      "drawing": "The flute and its holes",
+      "oval": "Oval hole: along the tube × across."
     },
     "problem": {
       "unit": "These look like centimetres. The tool works in millimetres: length {{length}}, inner diameter {{innerDiameter}}, wall {{wallThickness}}. Is that right?",
@@ -438,7 +439,7 @@
     "undo": "Undo the last change",
     "erase_hole": "Erase hole {{number}}",
     "remove_hole": "Remove hole {{number}}",
-    "fix_hint": "Tap a measurement to replace it, or “Listen” to play a note again. × erases the row and leaves the others alone. Enter a forgotten hole in the next row and it moves to its place.",
+    "fix_hint": "Tap a measurement to replace it, or “Listen” to play a note again. × erases the row and leaves the others alone. Enter a forgotten hole in the next row and it moves to its place. Measure positions along the tube, not diagonally.",
     "refused": {
       "end": "Too close to the bottom. The note without holes goes in “Bare tube note”.",
       "position": "In mm from the embouchure, between {{min}} and {{max}}.",
@@ -451,13 +452,21 @@
     "replay": "The diameter changed: play the note again.",
     "same_note": "The note is the same",
     "correct": "Correct a hole already drilled",
-    "correct_hint": "Retype a measurement or play the note again. The rest stays as it is.",
+    "correct_hint": "Retype a measurement or play the note again. The rest stays as it is. Measure positions along the tube, even for a hole set to one side.",
     "hole_title": "Hole {{number}}, {{note}}",
     "listen_again": "Play the note again",
     "short": {
       "position": "Position",
       "diameter": "Diameter",
       "frequency": "Note"
+    },
+    "oval": {
+      "question": "Oval hole?",
+      "title": "Hole {{number}}, oval",
+      "along": "Along the tube",
+      "across": "Across",
+      "hint": "Measure the hole both ways. If it is round, leave this empty.",
+      "same_as": "Counts as a round hole of {{diameter, number}} mm. If it is round, enter the same size twice."
     }
   },
   "share": {
@@ -472,5 +481,9 @@
     "broken_title": "This link is incomplete",
     "broken": "The sheet cannot be read. Ask the person to copy the link again.",
     "home": "Go to the home page"
+  },
+  "bamboo": {
+    "question": "Is your tube bamboo?",
+    "answer": "Before playing the first note, push a rod almost as wide as the bore through the tube. Where it catches, file away what is left of the node. Leftover node can throw several notes off. The inside does not need to be perfect."
   }
 }

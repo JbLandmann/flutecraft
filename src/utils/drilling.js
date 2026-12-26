@@ -4,9 +4,10 @@
  * flute = { type, length, innerDiameter, wallThickness, temperature, tries, scale,
  *           semitones, diameters, holes, draft }
  * Les mesures sont gardées telles que saisies (texte). `holes` contient les trous
- * terminés, du plus bas au plus haut : { position, diameter, frequency, replay? }. `replay`
+ * terminés, du plus bas au plus haut : { position, diameter, oval?, frequency, replay? }. `replay`
  * veut dire que le diamètre a changé depuis la note : elle ne sert plus à caler le calcul. `draft` est
- * le trou en cours : { step, position, diameter, frequency }.
+ * le trou en cours : { step, position, diameter, oval?, frequency }.
+ * `oval` : [le long du tube, en travers] ; `diameter` est alors celui du trou rond équivalent.
  * `semitones` ne sert que si `scale` vaut 'custom', `diameters` que s'il est renseigné.
  * `model` rappelle les mesures de la flûte copiée, s'il y en a une.
  * `position` est toujours la distance depuis l'embouchure, en mm.

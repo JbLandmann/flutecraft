@@ -13,11 +13,13 @@ const isText = (value) => typeof value === 'string' && value.length < 20
 const asText = (value) => String(value).replace('.', ',')
 const isObject = (value) => value !== null && typeof value === 'object'
 
+const isOval = (oval) => oval === undefined || (Array.isArray(oval) && oval.length === 2 && oval.every(isPositive))
+
 const isHole = (hole) =>
-  isObject(hole) && isPositive(hole.position) && isPositive(hole.diameter) && isPositive(hole.frequency)
+  isObject(hole) && isOval(hole.oval) && isPositive(hole.position) && isPositive(hole.diameter) && isPositive(hole.frequency)
 
 const isDraft = (draft) =>
-  isObject(draft) && DRAFT_STEPS.includes(draft.step) && isPositive(draft.position) && isPositive(draft.diameter) &&
+  isObject(draft) && isOval(draft.oval) && DRAFT_STEPS.includes(draft.step) && isPositive(draft.position) && isPositive(draft.diameter) &&
   (draft.step === 'play' ? draft.frequency === null : isPositive(draft.frequency))
 
 function isSemitones(list) {
@@ -55,7 +57,7 @@ export function encodeFlute(flute) {
     TUBE_FIELDS.map((field) => tube[field]),
     readBaseNote(flute).frequency,
     getSemitones(flute),
-    flute.holes.map((hole) => [hole.position, hole.diameter, hole.frequency]),
+    flute.holes.map((hole) => [hole.position, hole.diameter, hole.frequency, ...(hole.oval ?? [])]),
   ]
   return btoa(JSON.stringify(record)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
@@ -74,7 +76,7 @@ export function decodeFlute(code) {
       tries: Array(3).fill(asText(base)),
       scale: known ?? 'custom',
       semitones: known ? null : semitones,
-      holes: holes.map(([position, diameter, frequency]) => ({ position, diameter, frequency })),
+      holes: holes.map(([position, diameter, frequency, ...oval]) => ({ position, diameter, ...(oval.length > 0 && { oval }), frequency })),
     })
     return flute && isReadyToDrill(flute) ? flute : null
   } catch {

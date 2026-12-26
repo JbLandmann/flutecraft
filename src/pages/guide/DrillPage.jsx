@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import HoleCorrections from '../../components/Site/HoleCorrections'
+import OvalFields from '../../components/Site/OvalFields'
 import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
 import { useNoteName } from '../../hooks/useNoteName'
@@ -10,6 +11,7 @@ import {
   repeatsPreviousNote, suspectNote,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
+import { playedHole } from '../../utils/workshop'
 import FluteColumn from './FluteColumn'
 import Why from './Why'
 
@@ -112,8 +114,7 @@ function DrillPage() {
     setDraft({ frequency, step: widenTo ? 'widen' : 'done' })
   }
   const keepHole = () => {
-    const { position, diameter, frequency } = draft
-    updateFlute({ holes: [...flute.holes, { position, diameter, frequency }], draft: null })
+    updateFlute({ holes: [...flute.holes, playedHole(draft, draft.frequency)], draft: null })
     if (isLast) navigate('/fiche')
   }
   const goBack = () => {
@@ -139,7 +140,13 @@ function DrillPage() {
           />
         )}
         {step === 'play' && (
-          <PlayStep key={draft.diameter} flute={flute} number={index + 1} target={target} onPlayed={played} />
+          <>
+            <PlayStep flute={flute} number={index + 1} target={target} onPlayed={played} />
+            <details className="g-settings">
+              <summary>{t('workshop.oval.question')}</summary>
+              <OvalFields flute={flute} index={index} hole={draft} onChange={updateFlute} />
+            </details>
+          </>
         )}
         {step === 'widen' && (
           <>
@@ -148,7 +155,7 @@ function DrillPage() {
             <PitchGauge cents={cents} />
             <p>{t('guide.drill.missing', { cents: Math.abs(cents), note: noteName(target) })}</p>
             <Why topic="cent" />
-            <button type="button" className="g-main" onClick={() => setDraft({ step: 'play', diameter: advice.widenTo, frequency: null })}>
+            <button type="button" className="g-main" onClick={() => setDraft({ step: 'play', diameter: advice.widenTo, oval: undefined, frequency: null })}>
               {t('guide.drill.widened')}
             </button>
             <button type="button" className="g-link" onClick={() => setDraft({ step: 'done' })}>{t('guide.drill.keep')}</button>

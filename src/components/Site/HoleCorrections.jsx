@@ -6,6 +6,7 @@ import { planHoles } from '../../utils/drilling'
 import { deleteRow, setDiameter, setFrequency, setPosition } from '../../utils/workshop'
 import Tuner from '../Tuner/Tuner'
 import NumberField from './NumberField'
+import OvalFields from './OvalFields'
 
 // Trous déjà percés, à corriger sur place : chaque mesure se retape, la note se réécoute
 function HoleCorrections({ flute, onChange }) {
@@ -40,6 +41,10 @@ function HoleCorrections({ flute, onChange }) {
             {field(index, 'diameter', 'mm', refusals.diameter, setDiameter)}
             {field(index, 'frequency', 'Hz', refusals.frequency, setFrequency)}
           </div>
+          <details className="g-settings" open={hole.oval !== undefined}>
+            <summary>{t('workshop.oval.question')}</summary>
+            <OvalFields flute={flute} index={index} hole={hole} onChange={onChange} />
+          </details>
           {hole.replay && (
             <p className="g-warning">
               {t('workshop.replay')}{' '}
