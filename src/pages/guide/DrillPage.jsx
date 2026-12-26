@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import HoleCorrections from '../../components/Site/HoleCorrections'
 import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
 import { useNoteName } from '../../hooks/useNoteName'
@@ -94,6 +95,7 @@ function DrillPage() {
         </p>
         <Link className="g-main" to="/tube">{t('guide.drill.check_tube')}</Link>
         {index > 0 && <Link className="g-second" to="/fiche">{t('guide.drill.see_sheet')}</Link>}
+        <HoleCorrections flute={flute} onChange={updateFlute} />
       </div>
     )
   }
@@ -171,7 +173,7 @@ function DrillPage() {
             {t(step === 'play' ? 'guide.drill.back' : 'guide.drill.replay')}
           </button>
         )}
-        {index > 0 && <Link to="/atelier">{t('guide.drill.fix_previous')}</Link>}
+        <HoleCorrections flute={flute} onChange={updateFlute} />
       </div>
     </div>
   )

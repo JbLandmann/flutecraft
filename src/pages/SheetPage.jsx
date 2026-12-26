@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import HoleCorrections from '../components/Site/HoleCorrections'
 import FluteSheet from '../components/Site/FluteSheet'
 import TopBar from '../components/Site/TopBar'
 import { useFlutes } from '../hooks/useFlutes'
@@ -37,7 +38,7 @@ function ShareLink({ flute }) {
 function SheetPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { current, add } = useFlutes()
+  const { current, add, update } = useFlutes()
   // La copie devient la flûte ouverte avant le changement de page : elle n'a pas encore de fiche
   const [leaving, setLeaving] = useState(false)
   if (leaving) return null
@@ -58,6 +59,7 @@ function SheetPage() {
       <TopBar />
       <main className="g-stack g-after-top">
         <FluteSheet flute={flute} />
+        <HoleCorrections flute={flute} onChange={(changes) => update({ holes: flute.holes, draft: flute.draft, ...changes })} />
         {isFinished(flute) && (
           <button type="button" className="g-main" onClick={remake}>{t('guide.sheet.remake')}</button>
         )}

@@ -23,6 +23,7 @@ function judge(flute, hole, index) {
   const suspect = suspectNote(hole.frequency, hole.target)
   let kind = 'good'
   if (hole.position > positionRange(flute).max) kind = 'end'
+  else if (hole.replay) kind = 'replay'
   else if (repeatsPreviousNote(flute, index, hole.frequency)) kind = index ? 'repeat' : 'base'
   else if (suspect) kind = suspect
   else if (widenTo) kind = 'widen'
@@ -55,19 +56,17 @@ export function setPosition(flute, index, position) {
 }
 
 export function setDiameter(flute, index, diameter) {
-  const last = flute.holes.length - 1
-  if (index === last && flute.draft === null) {
-    // Le trou vient d'être agrandi : sa note est à rejouer
-    const { position } = flute.holes[last]
-    return { holes: flute.holes.slice(0, last), draft: { step: 'play', position, diameter, frequency: null } }
+  // Agrandi ou corrigé, le trou garde sa note, mais elle est à rejouer ou à confirmer
+  if (index < flute.holes.length) {
+    return { holes: replace(flute.holes, index, { ...flute.holes[index], diameter, replay: true }) }
   }
-  if (index <= last) return { holes: replace(flute.holes, index, { ...flute.holes[index], diameter }) }
   return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), diameter } }
 }
 
 export function setFrequency(flute, index, frequency) {
   if (index < flute.holes.length) {
-    return { holes: replace(flute.holes, index, { ...flute.holes[index], frequency }) }
+    const { position, diameter } = flute.holes[index]
+    return { holes: replace(flute.holes, index, { position, diameter, frequency }) }
   }
   const { position, diameter } = currentDraft(flute, workshopRows(flute)[index])
   return { holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }

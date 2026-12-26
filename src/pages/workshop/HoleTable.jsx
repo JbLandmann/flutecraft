@@ -1,15 +1,15 @@
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteName } from '../../hooks/useNoteName'
-import { MAX_FREQUENCY, MIN_FREQUENCY } from '../../utils/tuner'
-import { isPlayable, positionRange, readBaseNote, readTube } from '../../utils/drilling'
-import {
-  MIN_DIAMETER, checkDiameter, checkPosition, deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote,
-} from '../../utils/workshop'
-import NumberField from './NumberField'
+import { useRefusals } from '../../hooks/useRefusals'
+import { readBaseNote } from '../../utils/drilling'
+import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../utils/workshop'
+import NumberField from '../../components/Site/NumberField'
+import Tuner from '../../components/Tuner/Tuner'
 
 const COLUMNS = ['hole', 'note', 'planned_diameter', 'planned', 'position', 'diameter', 'frequency', 'result', 'delete']
 
-function Result({ row }) {
+function Result({ row, onSameNote }) {
   const { t } = useTranslation()
   if (row.state === 'waiting') return null
   if (row.state === 'next') {
@@ -22,20 +22,49 @@ function Result({ row }) {
   return (
     <>
       <strong className={kind === 'good' ? undefined : 'g-warning'}>{t(`workshop.result.${kind}`, { diameter: widenTo })}</strong>
-      <small>{t('workshop.cents', { cents: signed })}</small>
+      {kind === 'replay'
+        ? <button type="button" className="g-link" onClick={onSameNote}>{t('workshop.same_note')}</button>
+        : <small>{t('workshop.cents', { cents: signed })}</small>}
     </>
   )
 }
 
-function HoleTable({ flute, rows, onChange }) {
+// L'accordeur s'ouvre sous la ligne écoutée, et son résultat remplace la note de cette ligne
+function ListenRow({ title, target, autoStart, onNote }) {
+  return (
+    <tr className="listen">
+      <td colSpan={COLUMNS.length}>
+        <div>
+          <strong>{title}</strong>
+          <Tuner target={target} autoStart={autoStart} onNote={onNote} />
+        </div>
+      </td>
+    </tr>
+  )
+}
+
+/**
+ * `listening` : ligne choisie pour le micro ('base', un numéro de trou), ou null pour
+ * proposer la prochaine note attendue.
+ */
+function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const base = readBaseNote(flute).frequency
-  const limits = {
-    ...positionRange(flute), smallest: MIN_DIAMETER, widest: readTube(flute).innerDiameter, lowest: MIN_FREQUENCY, highest: MAX_FREQUENCY,
+  const refusals = useRefusals(flute)
+  const next = rows.findIndex((row) => row.state === 'next' && row.position !== null)
+  const open = listening ?? (next >= 0 ? next : null)
+  const heard = (index) => (frequency) => {
+    onListen(null)
+    const rounded = Math.round(frequency * 10) / 10
+    if (index === 'base') onBase(rounded)
+    else onChange(setFrequency(flute, index, rounded))
   }
-  const refusal = (key) => key && t(`workshop.refused.${key}`, limits)
-  const diameterRefusal = (value) => refusal(checkDiameter(flute, value))
+  const listenButton = (index, name) => (
+    <button type="button" className="g-listen" aria-label={name} aria-pressed={listening === index} onClick={() => onListen(listening === index ? null : index)}>
+      {t('workshop.listen')}
+    </button>
+  )
 
   return (
     <div className="g-scroll">
@@ -48,17 +77,19 @@ function HoleTable({ flute, rows, onChange }) {
             <th scope="row">{t('workshop.tube_row')}</th>
             <td><strong>{noteName(base)}</strong></td>
             <td colSpan="4">{t('workshop.tube_row_hint')}</td>
-            <td>{t('guide.number', { value: base })}</td>
+            <td><div className="g-shift"><strong>{t('guide.number', { value: base })}</strong>{listenButton('base', t('workshop.listen_base'))}</div></td>
             <td colSpan="2" />
           </tr>
+          {open === 'base' && <ListenRow autoStart title={t('workshop.listen_base')} onNote={heard('base')} />}
           {rows.map((row, index) => {
             const label = (column) => t('workshop.cell_label', { column: t(`workshop.columns.${column}`), number: index + 1 })
-            const open = row.state !== 'waiting'
+            const reachable = row.state !== 'waiting'
             const started = row.state === 'finished' || row.drilled
             const shift = (direction) => shiftNote(flute, index, direction)
 
             return (
-              <tr key={index} className={row.state}>
+              <Fragment key={index}>
+              <tr className={row.state}>
                 <th scope="row">{index + 1}</th>
                 <td>
                   <div className="g-shift">
@@ -73,7 +104,7 @@ function HoleTable({ flute, rows, onChange }) {
                     aria-label={label('planned_diameter')}
                     value={row.plannedDiameter}
                     disabled={started}
-                    check={diameterRefusal}
+                    check={refusals.diameter}
                     onCommit={(value) => onChange(setPlannedDiameter(flute, index, value))}
                   />
                 </td>
@@ -83,32 +114,37 @@ function HoleTable({ flute, rows, onChange }) {
                     key={started ? row.position : 'empty'}
                     aria-label={label('position')}
                     value={started ? row.position : null}
-                    disabled={!open}
-                    check={(value) => refusal(checkPosition(flute, index, value))}
+                    disabled={!reachable}
+                    check={refusals.position(index)}
                     onCommit={(value) => onChange(setPosition(flute, index, value))}
                   />
                 </td>
                 <td>
                   <NumberField
-                    key={open ? row.diameter : 'empty'}
+                    key={reachable ? row.diameter : 'empty'}
                     aria-label={label('diameter')}
-                    value={open ? row.diameter : null}
-                    disabled={!open || row.position === null}
-                    check={diameterRefusal}
+                    value={reachable ? row.diameter : null}
+                    disabled={!reachable || row.position === null}
+                    check={refusals.diameter}
                     onCommit={(value) => onChange(setDiameter(flute, index, value))}
                   />
                 </td>
                 <td>
-                  <NumberField
-                    key={row.frequency ?? 'empty'}
-                    aria-label={label('frequency')}
-                    value={row.frequency}
-                    disabled={!open || row.position === null}
-                    check={(value) => (isPlayable(value) ? null : refusal('frequency'))}
-                    onCommit={(value) => onChange(setFrequency(flute, index, value))}
-                  />
+                  <div className="g-shift">
+                    <div>
+                      <NumberField
+                        key={row.frequency ?? 'empty'}
+                        aria-label={label('frequency')}
+                        value={row.frequency}
+                        disabled={!reachable || row.position === null}
+                        check={refusals.frequency}
+                        onCommit={(value) => onChange(setFrequency(flute, index, value))}
+                      />
+                    </div>
+                    {reachable && row.position !== null && listenButton(index, t('workshop.listen_hole', { number: index + 1, note: noteName(row.target) }))}
+                  </div>
                 </td>
-                <td><Result row={row} /></td>
+                <td><Result row={row} onSameNote={() => onChange(setFrequency(flute, index, row.frequency))} /></td>
                 <td>
                   <button
                     type="button"
@@ -121,6 +157,16 @@ function HoleTable({ flute, rows, onChange }) {
                   </button>
                 </td>
               </tr>
+              {open === index && (
+                <ListenRow
+                  key={listening === index ? 'chosen' : 'next'}
+                  autoStart={listening === index}
+                  title={t('workshop.listen_hole', { number: index + 1, note: noteName(row.target) })}
+                  target={row.target}
+                  onNote={heard(index)}
+                />
+              )}
+              </Fragment>
             )
           })}
         </tbody>

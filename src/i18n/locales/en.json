@@ -283,12 +283,14 @@
       "scale_title": "Which scale?",
       "pentatonic": "Pentatonic, 5 holes",
       "major": "Major, 6 holes",
-      "locked": "The note and scale are set, because drilling has started.",
+      "locked": "The scale is fixed because drilling has started. You can change it in the workshop. Correcting the note also changes the target notes.",
       "next": "Drill the first hole",
       "resume": "Resume drilling",
       "custom": "Custom scale",
       "existing": "Does your flute already have holes? Cover them all to play this note, then",
-      "existing_link": "enter its holes in the Workshop."
+      "existing_link": "enter its holes in the Workshop.",
+      "replay": "Replay",
+      "replay_try": "Replay try {{number}}"
     },
     "drill": {
       "title": "Hole {{number}} of {{total}}, {{note}}",
@@ -325,8 +327,7 @@
       "check_tube": "Check the measurements",
       "no_place_first": "Your measurements: length {{length, number}} mm, inside {{bore, number}} mm, wall {{wall, number}} mm, bare tube at {{frequency}} Hz. With these, no spot gives the note of the first hole. One of them is probably wrong.",
       "no_place_next": "No spot between the last drilled hole and the embouchure gives this note. The previous hole’s note may have been misheard. Otherwise, you can keep the flute with the holes it has.",
-      "suspect_closed": "This is the same note as before this hole. Check that it is open.",
-      "fix_previous": "Correct a hole already drilled"
+      "suspect_closed": "This is the same note as before this hole. Check that it is open."
     },
     "sheet": {
       "title_good": "Your flute is in tune.",
@@ -414,7 +415,8 @@
       "far": "Note too far off, check it",
       "end": "At the end of the tube, erase it?",
       "base": "This is the bare tube’s note",
-      "repeat": "Same note as the hole before"
+      "repeat": "Same note as the hole before",
+      "replay": "Play again"
     },
     "listen_base": "Listen to the bare tube",
     "listen_hole": "Listen to hole {{number}}, {{note}}",
@@ -426,13 +428,26 @@
     "undo": "Undo the last change",
     "erase_hole": "Erase hole {{number}}",
     "remove_hole": "Remove hole {{number}}",
-    "fix_hint": "Made a mistake? Correct the cell, or erase the row with ×: the other measurements stay. Enter a forgotten hole in the next row and it moves to its place.",
+    "fix_hint": "Tap a measurement to replace it, or “Listen” to play a note again. × erases the row and leaves the others alone. Enter a forgotten hole in the next row and it moves to its place.",
     "refused": {
       "end": "Too close to the bottom. The note without holes goes in “Bare tube note”.",
       "position": "In mm from the embouchure, between {{min}} and {{max}}.",
       "touches": "It touches another hole.",
       "diameter": "In mm, between {{smallest}} and {{widest, number}}.",
-      "frequency": "In Hz, between {{lowest}} and {{highest}}."
+      "frequency": "In Hz, between {{lowest}} and {{highest}}.",
+      "measure": "Enter a number greater than 0."
+    },
+    "listen": "Listen",
+    "replay": "The diameter changed: play the note again.",
+    "same_note": "The note is the same",
+    "correct": "Correct a hole already drilled",
+    "correct_hint": "Retype a measurement or play the note again. The rest stays as it is.",
+    "hole_title": "Hole {{number}}, {{note}}",
+    "listen_again": "Play the note again",
+    "short": {
+      "position": "Position",
+      "diameter": "Diameter",
+      "frequency": "Note"
     }
   },
   "share": {

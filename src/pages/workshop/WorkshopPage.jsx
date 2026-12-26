@@ -4,20 +4,23 @@ import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
+import NumberField from '../../components/Site/NumberField'
 import TopBar from '../../components/Site/TopBar'
 import TubeProblem from '../../components/Site/TubeProblem'
 import Tuner from '../../components/Tuner/Tuner'
 import { useFlutes } from '../../hooks/useFlutes'
 import { useNoteName } from '../../hooks/useNoteName'
+import { useRefusals } from '../../hooks/useRefusals'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import {
   EMPTY_FLUTE, SCALES, TUBE_FIELDS, getSemitones, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
 } from '../../utils/drilling'
-import { sanitizeNumericInput } from '../../utils/inputHelpers'
-import { addHole, removeHole, setFrequency, settleDraft, workshopRows } from '../../utils/workshop'
+import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
+import { addHole, removeHole, settleDraft, workshopRows } from '../../utils/workshop'
 import HoleTable from './HoleTable'
 
 const MAX_UNDO = 50
+const asInput = (value) => sanitizeNumericInput(String(value))
 
 function WorkshopPage() {
   const { t } = useTranslation()
@@ -28,11 +31,14 @@ function WorkshopPage() {
   const flute = settleDraft(current)
   // Versions précédentes, pour rattraper une erreur sans tout ressaisir
   const [history, setHistory] = useState([])
+  const [listening, setListening] = useState(null)
+  const refusals = useRefusals(flute)
   const change = (changes) => {
     setHistory([...history.slice(1 - MAX_UNDO), Object.fromEntries(Object.keys(EMPTY_FLUTE).map((key) => [key, flute[key]]))])
     update({ holes: flute.holes, draft: flute.draft, ...changes, mode: 'workshop' })
   }
   const undo = () => {
+    setListening(null)
     update(history[history.length - 1])
     setHistory(history.slice(0, -1))
   }
@@ -42,7 +48,6 @@ function WorkshopPage() {
   const tubeProblem = isTubeFilled(flute) ? findTubeProblem(flute) : null
   const thinWall = isTubeFilled(flute) && !tubeProblem ? findThinWall(flute) : null
   const rows = ready ? workshopRows(flute) : []
-  const next = rows.findIndex((row) => row.state === 'next')
   // Changer de gamme garde les trous percés, donc il en faut au moins autant
   const started = flute.holes.length + (flute.draft ? 1 : 0)
   const more = addHole(flute)
@@ -53,15 +58,10 @@ function WorkshopPage() {
   const baseText = first === second && second === third ? first : String(base?.frequency ?? '').replace('.', ',')
   const setBase = (text) => change({ tries: [text, text, text] })
 
-  // Le micro remplit la prochaine case attendue : la note du tube nu, puis chaque trou
-  let listenFor = null
-  if (isTubeComplete(flute) && !base) listenFor = 'base'
-  else if (next >= 0 && rows[next].position !== null) listenFor = 'hole'
-  const heard = (frequency) => {
-    const rounded = Math.round(frequency * 10) / 10
-    if (listenFor === 'base') setBase(sanitizeNumericInput(String(rounded)))
-    else change(setFrequency(flute, next, rounded))
-  }
+  // Une fois le perçage commencé, une case vidée pour être retapée ne doit pas effacer la page
+  const measure = (text, check, onText, props) => (started > 0
+    ? <NumberField key={text} value={parseNumericInput(text)} check={check} onCommit={(value) => onText(asInput(value))} />
+    : <input {...props} inputMode="decimal" autoComplete="off" value={text} onChange={(event) => onText(sanitizeNumericInput(event.target.value))} />)
 
   return (
     <div className="g-page wide">
@@ -85,20 +85,19 @@ function WorkshopPage() {
             <label key={field}>
               {t(`workshop.${field}`)}
               <span className="g-unit" data-unit={field === 'temperature' ? '°C' : 'mm'}>
-                <input
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder={flute.model?.[field]}
-                  value={flute[field]}
-                  onChange={(event) => change({ [field]: sanitizeNumericInput(event.target.value) })}
-                />
+                {measure(
+                  flute[field],
+                  field === 'temperature' ? refusals.temperature : refusals.measure,
+                  (text) => change({ [field]: text }),
+                  { placeholder: flute.model?.[field] },
+                )}
               </span>
             </label>
           ))}
           <label>
             {t('workshop.base')}
             <span className="g-unit" data-unit="Hz">
-              <input inputMode="decimal" autoComplete="off" value={baseText} onChange={(event) => setBase(sanitizeNumericInput(event.target.value))} />
+              {measure(baseText, refusals.frequency, setBase)}
             </span>
           </label>
           <label>
@@ -128,14 +127,14 @@ function WorkshopPage() {
               <FluteBar ruler holes={rows} length={readTube(flute).length} label={t('workshop.drawing')} />
             </div>
             <p>{t('workshop.fix_hint')}</p>
-            <HoleTable flute={flute} rows={rows} onChange={change} />
+            <HoleTable flute={flute} rows={rows} listening={listening} onListen={setListening} onBase={(value) => setBase(asInput(value))} onChange={change} />
           </>
         )}
         <div className="g-tools">
-          {listenFor && (
+          {!base && isTubeComplete(flute) && (
             <section>
-              <h2>{listenFor === 'base' ? t('workshop.listen_base') : t('workshop.listen_hole', { number: next + 1, note: noteName(rows[next].target) })}</h2>
-              <Tuner key={`${listenFor}${next}`} target={listenFor === 'hole' ? rows[next].target : undefined} onNote={heard} />
+              <h2>{t('workshop.listen_base')}</h2>
+              <Tuner onNote={(frequency) => setBase(asInput(Math.round(frequency * 10) / 10))} />
             </section>
           )}
           {ready && (
