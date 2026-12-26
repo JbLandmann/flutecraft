@@ -29,6 +29,20 @@ export function settleDraft(flute) {
   return { ...flute, holes: sortHoles([...flute.holes, playedHole(draft, draft.frequency)]), draft: null }
 }
 
+/**
+ * Tube raccourci par le bas : toutes les notes ont changé, celle du tube nu comme celles des
+ * trous. Les trous restent où ils sont, sauf ceux partis avec le morceau coupé.
+ */
+export function cutTube(flute) {
+  const { length } = readTube(flute)
+  const { draft } = flute
+  return {
+    tries: ['', '', ''],
+    holes: flute.holes.filter((hole) => hole.position < length).map((hole) => ({ ...hole, replay: true })),
+    draft: draft && draft.position < length ? { ...draft, step: 'play', frequency: null } : null,
+  }
+}
+
 export const MIN_DIAMETER = 2
 
 function judge(flute, hole, index) {

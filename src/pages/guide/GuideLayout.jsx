@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import TopBar from '../../components/Site/TopBar'
 import { useFlutes } from '../../hooks/useFlutes'
 import { usePersistentState } from '../../hooks/usePersistentState'
-import { isFinished, isReadyToDrill, isTubeComplete } from '../../utils/drilling'
+import { isReadyToDrill, isTubeComplete } from '../../utils/drilling'
 
 function GuideLayout() {
   const { t } = useTranslation()
@@ -15,7 +15,7 @@ function GuideLayout() {
     { path: '/tube', name: 'tube', open: true },
     { path: '/note', name: 'note', open: isTubeComplete(flute) },
     { path: '/percer', name: 'drill', open: ready },
-    { path: '/fiche', name: 'sheet', open: ready && isFinished(flute) },
+    { path: '/fiche', name: 'sheet', open: ready && flute.holes.length > 0 },
   ]
   // La flûte se rouvrira là où elle a été modifiée en dernier
   const updateFlute = (changes) => update({ ...changes, mode: 'guide' })

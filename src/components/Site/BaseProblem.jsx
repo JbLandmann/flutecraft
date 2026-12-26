@@ -3,8 +3,11 @@ import { expectedBaseRange, findMisheardHole, planHoles, readBaseNote, readTube,
 import { looksLikeOctave } from '../../utils/confidence'
 import { setRemainingDiameters } from '../../utils/workshop'
 
-// Note du tube nu étonnante, ou trous qui ne trouveront pas leur place : le dire avant de percer
-function BaseProblem({ flute, onChange }) {
+/**
+ * Note du tube nu étonnante, ou trous qui ne trouveront pas leur place : le dire avant de percer.
+ * `only` : 'note' ou 'holes' pour ne montrer que l'un des deux, là où il se corrige.
+ */
+function BaseProblem({ flute, only, onChange }) {
   const { t } = useTranslation()
   const { frequency } = readBaseNote(flute)
   const { low, high } = expectedBaseRange(flute)
@@ -20,7 +23,7 @@ function BaseProblem({ flute, onChange }) {
   let key = null
   let fitting = null
   // Une note trop grave ou une octave expliquent déjà les trous sans place
-  if (surprise === null || surprise === 'too_high') {
+  if (only !== 'note' && (surprise === null || surprise === 'too_high')) {
     const holes = planHoles(flute)
     values.fitting = holes.filter((hole) => hole.position !== null).length
     values.total = holes.length
@@ -33,6 +36,7 @@ function BaseProblem({ flute, onChange }) {
       key = fitting ? 'holes_small' : 'no_room'
     }
   }
+  if (only === 'holes') surprise = null
   if (!key && !surprise) return null
   return (
     <div className="g-problem" role="status">

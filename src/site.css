@@ -59,8 +59,9 @@
 .g-unit::after { content: attr(data-unit); position: absolute; right: 11px; top: 0; line-height: 52px; color: var(--muted); font-size: 16px; font-weight: 400; }
 .g-unit input { padding-right: 44px; }
 .g-size { display: grid; gap: 10px; }
-.g-confidence { display: grid; gap: 2px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 6px; font-size: 16px; }
-.g-confidence p + p { color: var(--muted); font-size: 15px; line-height: 1.35; }
+.g-confidence { padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 6px; font-size: 16px; }
+.g-confidence summary { cursor: pointer; }
+.g-confidence p { margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.35; }
 .g-dots { display: inline-flex; gap: 3px; margin-right: 4px; }
 .g-dots i { width: 11px; height: 11px; border: 2px solid var(--green); border-radius: 50%; }
 .g-dots .on { background: var(--green); }
@@ -96,6 +97,8 @@
 .g-lead { font-size: 19px; font-weight: 600; line-height: 1.35; }
 .g-big { font-size: 80px; font-weight: 800; line-height: .86; letter-spacing: -.01em; white-space: nowrap; }
 .g-big small { font-size: 26px; letter-spacing: 0; }
+.g-tool { font-size: 19px; font-weight: 600; }
+.g-tool strong { font-size: 30px; font-weight: 800; white-space: nowrap; }
 .g-verdict { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
 
 /* Accordeur */
@@ -222,6 +225,7 @@
 .site .g-heading .g-second { width: auto; }
 .g-shift { display: flex; align-items: center; gap: 8px; }
 .g-shift strong { min-width: 40px; text-align: center; }
+.g-shift strong small { font-weight: 400; white-space: nowrap; }
 .g-shift button:not(.g-listen) { width: 44px; height: 44px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--paper); font-size: 20px; }
 .g-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 24px 40px; align-items: start; }
 .g-tools h2 { margin-bottom: 12px; font-size: 20px; }

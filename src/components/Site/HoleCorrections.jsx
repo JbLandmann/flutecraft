@@ -70,6 +70,7 @@ function HoleCorrections({ flute, onChange }) {
                 className="g-second"
                 aria-label={t('workshop.erase_hole', { number: index + 1 })}
                 onClick={() => {
+                  if (!window.confirm(t('workshop.confirm_erase', { number: index + 1, position: hole.position }))) return
                   setListening(null)
                   onChange(deleteRow(flute, index))
                 }}

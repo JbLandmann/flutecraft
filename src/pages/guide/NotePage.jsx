@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
-import Confidence from '../../components/Site/Confidence'
 import HoleSize from '../../components/Site/HoleSize'
 import NoteHint from '../../components/Site/NoteHint'
 import Tuner from '../../components/Tuner/Tuner'
@@ -36,7 +35,9 @@ function NotePage() {
     <div className="g-stack">
       <h1>{t('guide.note.title')}</h1>
       <p>{t('guide.note.intro')}</p>
-      <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>
+      {flute.holes.length > 0
+        ? <p><strong>{t('guide.note.cover')}</strong></p>
+        : <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>}
       <NoteHint values={flute.tries}>
         <div className="g-tries">
           {flute.tries.map((value, index) => (
@@ -84,8 +85,7 @@ function NotePage() {
           </span>
         </div>
       )}
-      {base && <BaseProblem flute={flute} onChange={updateFlute} />}
-      {base && <Confidence flute={flute} />}
+      {base && <BaseProblem only="note" flute={flute} onChange={updateFlute} />}
       <Why topic="base" />
 
       {base && (
@@ -113,6 +113,7 @@ function NotePage() {
               <Why topic="size" />
             </>
           )}
+          <BaseProblem only="holes" flute={flute} onChange={updateFlute} />
           <button type="button" className="g-main" onClick={() => navigate('/percer')}>
             {t(locked ? 'guide.note.resume' : 'guide.note.next')}
           </button>

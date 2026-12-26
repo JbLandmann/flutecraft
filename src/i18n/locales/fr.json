@@ -223,7 +223,7 @@
       },
       "workshop_loop": {
         "question": "Comment la suite se corrige ?",
-        "answer": "Perce petit, joue, puis agrandis au diamètre conseillé. Dès qu’une note est saisie, l’outil recale son calcul et déplace les trous encore à percer. Change la position réelle si ton foret a glissé."
+        "answer": "Perce petit, joue, puis agrandis au diamètre conseillé. Dès qu’une note est saisie, l’outil recale son calcul et déplace les trous encore à percer. Change la position réelle si ton foret a glissé. Les hertz sous chaque note visée tiennent compte des trous qui viendront au-dessus, même bouchés : ils diffèrent un peu de la gamme calculée à la main."
       },
       "size": {
         "question": "Petit ou grand ?",
@@ -265,7 +265,8 @@
       "rest": "Arrête et reprends ton souffle…",
       "release": "Arrête de souffler un instant…",
       "keep_going": "{{frequency}} Hz, tiens la note…",
-      "pause_label": "Pause avant chaque essai"
+      "pause_label": "Pause avant chaque essai",
+      "octave": "C’est l’octave : souffle plus doucement."
     },
     "tube": {
       "title": "Mesure ton tube",
@@ -306,15 +307,15 @@
       "existing": "Ta flûte a déjà des trous ? Bouche-les tous pour jouer cette note, puis",
       "existing_link": "note ses trous dans l’Atelier.",
       "replay": "Rejouer",
-      "replay_try": "Rejouer l’essai {{number}}"
+      "replay_try": "Rejouer l’essai {{number}}",
+      "cover": "Bouche tous tes trous pour jouer cette note."
     },
     "drill": {
       "title": "Trou {{number}} sur {{total}}, {{note}}",
       "flute_label": "La flûte, embouchure en haut. Trou {{number}} à {{position}} millimètres.",
       "drill_at": "Perce à",
-      "drill_from": "du centre de l’embouchure (ou du biseau), le long du tube, avec un foret de {{diameter, number}} mm.",
-      "drilled": "C’est percé à {{position, number}} mm",
-      "elsewhere": "J’ai percé ailleurs",
+      "drilled": "C’est percé : {{position, number}} mm, foret de {{diameter, number}}",
+      "elsewhere": "Autre foret, ou autre endroit ?",
       "actual_position": "Position réelle, en mm, le long du tube (pas en diagonale)",
       "play_one": "Laisse le trou 1 ouvert et joue",
       "play": "Laisse les trous 1 à {{number}} ouverts et joue",
@@ -325,14 +326,12 @@
       "validate_anyway": "Valider quand même",
       "widen_to": "Agrandis à",
       "missing": "Il manque {{cents}} cents pour arriver au {{note}}.",
-      "widened": "C’est agrandi, je rejoue",
+      "widened": "C’est agrandi à {{diameter, number}}\u00a0mm, je rejoue",
       "keep": "Garder ce trou comme il est",
       "verdict_good": "Juste.",
       "verdict_high": "Un peu haut",
       "verdict_low": "Un peu bas",
       "exact": "Pile sur la note.",
-      "over": "{{cents}} cents au-dessus de la note visée.",
-      "under": "{{cents}} cents en dessous de la note visée.",
       "next_adjusts": "L’outil en tient compte pour placer la suite.",
       "next_hole": "Passer au trou {{number}}",
       "see_sheet": "Voir la fiche",
@@ -346,7 +345,7 @@
       "verdict_over": "Bien trop haut",
       "too_high": "Un trou ne se rebouche pas facilement : rejoue pour vérifier. Si la note reste haute, garde-le, ou change la note visée dans l’Atelier.",
       "before": "Avant de percer, marque l’endroit et remesure : un trou ne se déplace plus.",
-      "confirm": "Si oui, appuie sur « C’est percé à {{position, number}} mm ».",
+      "confirm": "Si oui, appuie sur « C’est percé ».",
       "reordered": "Il est plus bas qu’un trou déjà percé : il devient le trou {{number}}. Les trous au-dessus seront à rejouer.",
       "stale_one": "Le trou {{numbers}} est à rejouer, dans « Corriger un trou déjà percé ».",
       "stale_other": "Les trous {{numbers}} sont à rejouer, dans « Corriger un trou déjà percé ».",
@@ -358,7 +357,21 @@
         "far_lower": "À cet endroit, la note sera bien plus basse que visée, et agrandir ne suffira sans doute pas. Joue-la quand même : la suite s’adapte. Tu peux aussi changer la note visée dans l’Atelier.",
         "unknown": "Si près de l’embouchure, l’outil ne sait pas prévoir la note. Joue-la quand même : la suite s’adapte si elle trouve sa place."
       },
-      "cover_above": "Bouche les trous au-dessus du trou {{number}}."
+      "cover_above": "Bouche les trous au-dessus du trou {{number}}.",
+      "drill_from_transverse": "du centre de l’embouchure, le long du tube.",
+      "drill_from_duct": "du biseau, le long du tube.",
+      "with": "Foret de",
+      "used": "Foret utilisé",
+      "early": "C’est la place prévue du trou {{number}}. Si tu l’as déjà percé, bouche-le avec du ruban adhésif et perce d’abord le trou {{current}} : les trous se jouent du bas vers l’embouchure. Tu le déclareras à son tour.",
+      "other_drill": "Pas ce foret ?",
+      "other_drill_hint": "Prends le plus proche, plutôt plus petit : tu pourras encore agrandir. Écris ici la taille réelle.",
+      "real_size": "Taille réelle du trou",
+      "not_smaller": "Ce trou fait déjà {{diameter, number}} mm.",
+      "lower_it": "Pour baisser cette note, rétrécis le trou avec un peu de cire ou de ruban adhésif sur son bord, puis rejoue.",
+      "over_one": "{{count}} cent au-dessus de la note visée.",
+      "over_other": "{{count}} cents au-dessus de la note visée.",
+      "under_one": "{{count}} cent en dessous de la note visée.",
+      "under_other": "{{count}} cents en dessous de la note visée."
     },
     "sheet": {
       "title_good": "Ta flûte est juste.",
@@ -372,12 +385,15 @@
       "diameter": "Ø (mm)",
       "note": "Note",
       "cents": "Cents",
-      "origin": "Distances depuis l’embouchure, le long du tube.",
       "print": "Imprimer la fiche",
       "remake": "Refaire la même flûte",
       "to_workshop": "Ouvrir dans l’Atelier",
       "drawing": "La flûte et ses trous",
-      "oval": "Trou ovale : le long du tube × en travers."
+      "oval": "Trou ovale : le long du tube × en travers.",
+      "frequency": "Hz",
+      "played": "Tube nu à {{frequency, number}} Hz, dans une pièce à {{temperature}} °C",
+      "origin_transverse": "Distances depuis le centre de l’embouchure, le long du tube.",
+      "origin_duct": "Distances depuis le biseau, le long du tube."
     },
     "problem": {
       "unit": "Ces mesures semblent être en centimètres. L’outil compte en millimètres : longueur {{length}}, diamètre intérieur {{innerDiameter}}, paroi {{wallThickness}}. C’est bien ça ?",
@@ -396,7 +412,10 @@
       "fix_fahrenheit": "Oui, mettre {{temperature}} °C",
       "temperature": "Cette température est impossible pour une pièce. Écris-la en degrés Celsius, entre −10 et 45.",
       "misheard": "Depuis le trou {{number}}, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie sa note et sa position. Si elles sont justes, tu peux garder la flûte avec moins de trous.",
-      "octave": "{{frequency}} Hz, c’est sans doute l’octave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Souffle plus doucement et rejoue. Si tu continues avec cette note, les positions risquent d’être fausses."
+      "octave": "{{frequency}} Hz, c’est sans doute l’octave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Souffle plus doucement et rejoue. Si tu continues avec cette note, les positions risquent d’être fausses.",
+      "swap_length": "La longueur et le diamètre intérieur semblent inversés : longueur {{length}} mm, intérieur {{innerDiameter}} mm. C’est bien ça ?",
+      "swap_wall": "Le diamètre intérieur et la paroi semblent inversés : intérieur {{innerDiameter}} mm, paroi {{wallThickness}} mm. C’est bien ça ?",
+      "fix_swap": "Oui, les remettre dans l’ordre"
     }
   },
   "home": {
@@ -415,7 +434,8 @@
     "remove": "Supprimer",
     "remove_label": "Supprimer : {{name}}",
     "confirm": "Supprimer cette flûte de cet appareil ?",
-    "local": "Tes flûtes restent dans ce navigateur. Pas de compte à créer."
+    "local": "Tes flûtes restent dans ce navigateur. Pas de compte à créer.",
+    "in_guide": "Ouvrir pas à pas"
   },
   "workshop": {
     "title": "Atelier",
@@ -482,7 +502,7 @@
     "replay": "Quelque chose a changé depuis cette note : rejoue-la.",
     "same_note": "La note n’a pas changé",
     "correct": "Corriger un trou déjà percé",
-    "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas. Les positions se mesurent le long du tube, même pour un trou décalé sur le côté.",
+    "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas. Les positions se mesurent le long du tube, même pour un trou décalé sur le côté. Trou rebouché ? Efface-le, puis perce-le à sa nouvelle place.",
     "hole_title": "Trou {{number}}, {{note}}",
     "listen_again": "Rejouer la note",
     "short": {
@@ -504,7 +524,8 @@
       "top": "C’est tout près de l’embouchure. Tu as bien percé à {{position, number}} mm ? L’outil compte en millimètres.",
       "touches": "Il touche un autre trou. Tu as bien percé à {{position, number}} mm ?",
       "far": "C’est loin des {{planned}} mm conseillés. Tu as bien percé à {{position, number}} mm ?"
-    }
+    },
+    "confirm_erase": "Effacer le trou {{number}}, à {{position, number}} mm ? Tu devras le ressaisir s’il existe encore."
   },
   "share": {
     "copy": "Copier le lien de la fiche",
@@ -538,11 +559,11 @@
       "wide_other": "Trous {{numbers}} : c’est grand, vérifie que tes doigts les bouchent bien.",
       "small_one": "Trou {{numbers}}, {{diameter, number}} mm : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
       "small_other": "Trous {{numbers}} : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
-      "close": "Les trous {{numbers}} se touchent presque. Change la taille de l’un des deux.",
+      "close": "Les trous {{numbers}} se touchent presque. Essaie une autre taille de trou.",
       "gap": "{{gap}} mm entre les trous {{number}} et {{next}} : tes doigts y arrivent ? Un trou {{number}} plus petit ou un trou {{next}} plus grand les rapproche un peu."
     },
-    "less": "{{name}} : 1 mm de moins",
-    "more": "{{name}} : 1 mm de plus"
+    "less": "{{name}} : plus petit",
+    "more": "{{name}} : plus grand"
   },
   "confidence": {
     "title": "Confiance dans le calcul :",
@@ -559,5 +580,10 @@
       "confirmed": "Les derniers trous ont sonné à {{cents}} cents ou moins de la prévision.",
       "untested": "Aucun trou n’a encore vérifié le calcul. Ça s’affine à chaque note jouée."
     }
+  },
+  "cut": {
+    "question": "Le tube est plus court qu’avant. Tu l’as coupé, ou tu corriges seulement la mesure ?",
+    "yes": "Je l’ai coupé : tout rejouer",
+    "no": "Je corrige la mesure"
   }
 }

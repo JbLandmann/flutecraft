@@ -22,12 +22,13 @@ function FluteSheet({ flute, title }) {
       <FluteBar holes={holes.map(({ position }) => ({ position }))} length={readTube(flute).length} label={t('guide.sheet.drawing')} />
       <p>
         <strong>{t(`guide.sheet.${flute.type}`, { note: noteName(readBaseNote(flute).frequency) })}</strong><br />
-        {t('guide.sheet.tube', { length: flute.length, bore: flute.innerDiameter, wall: flute.wallThickness })}
+        {t('guide.sheet.tube', { length: flute.length, bore: flute.innerDiameter, wall: flute.wallThickness })}<br />
+        {t('guide.sheet.played', { frequency: Math.round(readBaseNote(flute).frequency * 10) / 10, temperature: flute.temperature })}
       </p>
       <table className="g-sheet">
         <thead>
           <tr>
-            {['hole', 'position', 'diameter', 'note', 'cents'].map((column) => (
+            {['hole', 'position', 'diameter', 'note', 'frequency', 'cents'].map((column) => (
               <th key={column} scope="col">{t(`guide.sheet.${column}`)}</th>
             ))}
           </tr>
@@ -39,13 +40,14 @@ function FluteSheet({ flute, title }) {
               <td><strong>{t('guide.number', { value: hole.position })}</strong></td>
               <td>{(hole.oval ?? [hole.diameter]).map((value) => t('guide.number', { value })).join(' × ')}</td>
               <td>{noteName(hole.target)}</td>
+              <td>{t('guide.number', { value: Math.round(hole.frequency) })}</td>
               <td>{signed(errors[index])}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p>
-        {t('guide.sheet.origin')}
+        {t(`guide.sheet.origin_${flute.type}`)}
         {holes.some((hole) => hole.oval) && ` ${t('guide.sheet.oval')}`}
       </p>
     </>
