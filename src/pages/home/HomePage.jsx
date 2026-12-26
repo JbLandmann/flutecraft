@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import FluteBar from '../../components/Site/FluteBar'
-import TopBar from '../../components/Site/TopBar'
-import { useFlutes } from '../../hooks/useFlutes'
+import FluteBar from '../../components/flute/FluteBar'
+import TopBar from '../../components/layout/TopBar'
+import { getSemitones, isFinished, readBaseNote } from '../../flute/flute'
+import { isBlank } from '../../flute/record'
+import { isReadyToDrill } from '../../flute/tube'
 import { useNoteName } from '../../hooks/useNoteName'
-import { getSemitones, isFinished, isReadyToDrill, readBaseNote } from '../../utils/drilling'
-import { isBlank } from '../../utils/fluteRecord'
+import { useFlutes } from '../../storage/useFlutes'
 
 // Flûte dessinée en vitrine : bambou de 450 mm en gamme pentatonique
 const SHOWN_HOLES = [180, 231, 261, 327, 373].map((position) => ({ position }))

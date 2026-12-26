@@ -1,13 +1,13 @@
-import { Navigate, Routes, Route } from 'react-router-dom'
-import SiteLayout from './components/Site/SiteLayout'
-import HomePage from './pages/home/HomePage'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import SiteLayout from './components/layout/SiteLayout'
+import DrillPage from './pages/guide/drill/DrillPage'
 import GuideLayout from './pages/guide/GuideLayout'
-import TubePage from './pages/guide/TubePage'
 import NotePage from './pages/guide/NotePage'
-import DrillPage from './pages/guide/DrillPage'
+import TubePage from './pages/guide/TubePage'
+import HomePage from './pages/home/HomePage'
+import SharedPage from './pages/sheet/SharedPage'
+import SheetPage from './pages/sheet/SheetPage'
 import WorkshopPage from './pages/workshop/WorkshopPage'
-import SheetPage from './pages/SheetPage'
-import SharedPage from './pages/SharedPage'
 
 function App() {
   return (
