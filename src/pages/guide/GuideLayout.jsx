@@ -1,14 +1,15 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import TopBar from '../../components/Site/TopBar'
-import { useFlutes } from '../../hooks/useFlutes'
-import { usePersistentState } from '../../hooks/usePersistentState'
-import { isReadyToDrill, isTubeComplete } from '../../utils/drilling'
+import TopBar from '../../components/layout/TopBar'
+import { isReadyToDrill, isTubeComplete } from '../../flute/tube'
+import { KEYS } from '../../storage/storage'
+import { useFlutes } from '../../storage/useFlutes'
+import { usePersistentState } from '../../storage/usePersistentState'
 
 function GuideLayout() {
   const { t } = useTranslation()
   const { current: flute, update } = useFlutes()
-  const [options, updateOptions] = usePersistentState('flutecraft-guide', { explain: true })
+  const [options, updateOptions] = usePersistentState(KEYS.guide, { explain: true })
 
   const ready = isReadyToDrill(flute)
   const steps = [

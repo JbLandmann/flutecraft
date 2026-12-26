@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { TUBE_FIELDS, findThinWall, findTubeProblem, hasNegativeMeasure, isTubeFilled } from '../../utils/drilling'
-import BambooTip from '../../components/Site/BambooTip'
-import CutTube from '../../components/Site/CutTube'
-import TubeProblem from '../../components/Site/TubeProblem'
-import { sanitizeNumericInput } from '../../utils/inputHelpers'
+import DecimalInput from '../../components/fields/DecimalInput'
+import BambooTip from '../../components/flute/BambooTip'
+import CutTube from '../../components/flute/CutTube'
+import TubeProblem from '../../components/flute/TubeProblem'
+import { TUBE_FIELDS } from '../../flute/flute'
+import { findThinWall, findTubeProblem, hasNegativeMeasure, isTubeFilled } from '../../flute/tube'
 import TubeSketch from './TubeSketch'
 import Why from './Why'
 
@@ -58,17 +59,15 @@ function TubePage() {
             <small>{t(field === 'length' ? `guide.tube.length_hint_${flute.type}` : `guide.tube.${field}_hint`)}</small>
           </label>
           <span className="g-unit" data-unit={field === 'temperature' ? '°C' : 'mm'}>
-            <input
+            <DecimalInput
               id={field}
-              inputMode="decimal"
-              autoComplete="off"
               placeholder={flute.model?.[field] ?? PLACEHOLDERS[field]}
               value={flute[field]}
               onFocus={() => setFocused(field)}
               onBlur={() => setTyping(false)}
-              onChange={(event) => {
+              onText={(text) => {
                 setTyping(true)
-                updateFlute({ [field]: sanitizeNumericInput(event.target.value) })
+                updateFlute({ [field]: text })
               }}
             />
           </span>

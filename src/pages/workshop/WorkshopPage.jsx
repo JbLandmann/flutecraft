@@ -1,37 +1,38 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import BaseProblem from '../../components/Site/BaseProblem'
-import BambooTip from '../../components/Site/BambooTip'
-import Confidence from '../../components/Site/Confidence'
-import CutTube from '../../components/Site/CutTube'
-import Explanation from '../../components/Site/Explanation'
-import FluteBar from '../../components/Site/FluteBar'
-import HoleSize from '../../components/Site/HoleSize'
-import NoteHint from '../../components/Site/NoteHint'
-import NumberField from '../../components/Site/NumberField'
-import TopBar from '../../components/Site/TopBar'
-import TubeProblem from '../../components/Site/TubeProblem'
-import Tuner from '../../components/Tuner/Tuner'
-import { useFlutes } from '../../hooks/useFlutes'
+import DecimalInput from '../../components/fields/DecimalInput'
+import NoteHint from '../../components/fields/NoteHint'
+import NumberField from '../../components/fields/NumberField'
+import BambooTip from '../../components/flute/BambooTip'
+import BaseProblem from '../../components/flute/BaseProblem'
+import Confidence from '../../components/flute/Confidence'
+import CutTube from '../../components/flute/CutTube'
+import FluteBar from '../../components/flute/FluteBar'
+import HoleSize from '../../components/flute/HoleSize'
+import TubeProblem from '../../components/flute/TubeProblem'
+import Explanation from '../../components/layout/Explanation'
+import TopBar from '../../components/layout/TopBar'
+import Tuner from '../../components/sound/Tuner'
+import { addHole, removeHole, setScale, settleDraft } from '../../flute/edit'
+import { EMPTY_FLUTE, SCALES, TUBE_FIELDS, countStarted, readBaseNote, readTube } from '../../flute/flute'
+import { numberToText, parseNumericInput, roundTenth } from '../../flute/numbers'
+import { workshopRows } from '../../flute/rows'
+import { findThinWall, findTubeProblem, hasNegativeMeasure, isReadyToDrill, isTubeComplete, isTubeFilled } from '../../flute/tube'
 import { useNoteName } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
-import { usePersistentState } from '../../hooks/usePersistentState'
-import {
-  EMPTY_FLUTE, SCALES, TUBE_FIELDS, findThinWall, findTubeProblem, hasNegativeMeasure, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
-} from '../../utils/drilling'
-import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
-import { addHole, removeHole, setScale, settleDraft, workshopRows } from '../../utils/workshop'
+import { KEYS } from '../../storage/storage'
+import { useFlutes } from '../../storage/useFlutes'
+import { usePersistentState } from '../../storage/usePersistentState'
 import HoleTable from './HoleTable'
 
 const MAX_UNDO = 50
-const asInput = (value) => sanitizeNumericInput(String(value))
 
 function WorkshopPage() {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const { current, update } = useFlutes()
-  const [options, updateOptions] = usePersistentState('flutecraft-workshop', { explain: false })
+  const [options, updateOptions] = usePersistentState(KEYS.workshop, { explain: false })
 
   const flute = settleDraft(current)
   // Versions précédentes, pour rattraper une erreur sans tout ressaisir
@@ -54,19 +55,19 @@ function WorkshopPage() {
   const thinWall = isTubeFilled(flute) && !tubeProblem ? findThinWall(flute) : null
   const rows = ready ? workshopRows(flute) : []
   // Changer de gamme garde les trous percés, donc il en faut au moins autant
-  const started = flute.holes.length + (flute.draft ? 1 : 0)
+  const started = countStarted(flute)
   const more = addHole(flute)
   const fewer = removeHole(flute)
 
   // Une seule case ici : les trois essais du parcours guidé reçoivent la même valeur
   const [first, second, third] = flute.tries
-  const baseText = first === second && second === third ? first : String(base?.frequency ?? '').replace('.', ',')
+  const baseText = first === second && second === third ? first : numberToText(base?.frequency ?? '')
   const setBase = (text) => change({ tries: [text, text, text] })
 
   // Une fois le perçage commencé, une case vidée pour être retapée ne doit pas effacer la page
   const measure = (text, check, onText, props) => (started > 0
-    ? <NumberField key={text} value={parseNumericInput(text)} check={check} onCommit={(value) => onText(asInput(value))} />
-    : <input {...props} inputMode="decimal" autoComplete="off" value={text} onChange={(event) => onText(sanitizeNumericInput(event.target.value))} />)
+    ? <NumberField key={text} value={parseNumericInput(text)} check={check} onCommit={(value) => onText(numberToText(value))} />
+    : <DecimalInput {...props} value={text} onText={onText} />)
 
   return (
     <div className="g-page wide">
@@ -139,14 +140,14 @@ function WorkshopPage() {
               <span>{t('workshop.drilled')}</span>
             </label>
             {options.explain && <p>{t('workshop.fix_hint')}</p>}
-            <HoleTable flute={flute} rows={rows} listening={listening} onListen={setListening} onBase={(value) => setBase(asInput(value))} onChange={change} />
+            <HoleTable flute={flute} rows={rows} listening={listening} onListen={setListening} onBase={(value) => setBase(numberToText(value))} onChange={change} />
           </>
         )}
         <div className="g-tools">
           {!base && isTubeComplete(flute) && (
             <section>
               <h2>{t('workshop.listen_base')}</h2>
-              <Tuner onNote={(frequency) => setBase(asInput(Math.round(frequency * 10) / 10))} />
+              <Tuner onNote={(frequency) => setBase(numberToText(roundTenth(frequency)))} />
             </section>
           )}
           {ready && (

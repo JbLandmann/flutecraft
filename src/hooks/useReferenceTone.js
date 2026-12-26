@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { playTone } from '../utils/referenceTone'
+import { playTone } from '../sound/referenceTone'
 
 // Un seul son à la fois ; il s'arrête seul, ou quand on quitte la page
 export function useReferenceTone() {

@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import BaseProblem from '../../components/Site/BaseProblem'
-import HoleSize from '../../components/Site/HoleSize'
-import NoteHint from '../../components/Site/NoteHint'
-import Tuner from '../../components/Tuner/Tuner'
+import DecimalInput from '../../components/fields/DecimalInput'
+import NoteHint from '../../components/fields/NoteHint'
+import BaseProblem from '../../components/flute/BaseProblem'
+import HoleSize from '../../components/flute/HoleSize'
+import Tuner from '../../components/sound/Tuner'
+import { setScale } from '../../flute/edit'
+import { SCALES, getSemitones, readBaseNote } from '../../flute/flute'
+import { parseNumericInput, sanitizeNumericInput } from '../../flute/numbers'
+import { isTubeComplete } from '../../flute/tube'
 import { useNoteName } from '../../hooks/useNoteName'
-import { SCALES, getSemitones, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
-import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
-import { setScale } from '../../utils/workshop'
+import { isPlayable, noteAbove } from '../../sound/pitch'
 import Why from './Why'
 
 function NotePage() {
@@ -29,7 +32,7 @@ function NotePage() {
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
   const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
   const scaleNotes = (scale) =>
-    [0, ...getSemitones({ ...flute, scale })].map((semitones) => noteName(base.frequency * Math.pow(2, semitones / 12))).join(', ')
+    [0, ...getSemitones({ ...flute, scale })].map((semitones) => noteName(noteAbove(base.frequency, semitones))).join(', ')
 
   return (
     <div className="g-stack">
@@ -44,12 +47,7 @@ function NotePage() {
             <div key={index}>
               <label>
                 {t('guide.note.try', { number: index + 1 })}
-                <input
-                  inputMode="decimal"
-                  autoComplete="off"
-                  value={value}
-                  onChange={(event) => setTry(index, sanitizeNumericInput(event.target.value))}
-                />
+                <DecimalInput value={value} onText={(text) => setTry(index, text)} />
               </label>
               {isPlayable(parseNumericInput(value)) && (
                 <button type="button" className="g-link" aria-label={t('guide.note.replay_try', { number: index + 1 })} onClick={() => setChosen(index)}>

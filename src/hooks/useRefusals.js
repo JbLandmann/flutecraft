@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { isPlayable, isTemperaturePossible, positionRange, readTube } from '../utils/drilling'
-import { MAX_FREQUENCY, MIN_FREQUENCY } from '../utils/tuner'
-import { MIN_DIAMETER, checkDiameter, checkPosition, doubtPosition } from '../utils/workshop'
+import { MIN_DIAMETER, checkDiameter, checkPosition, doubtPosition, positionRange } from '../flute/entries'
+import { readTube } from '../flute/flute'
+import { isTemperaturePossible } from '../flute/tube'
+import { MAX_FREQUENCY, MIN_FREQUENCY, isPlayable } from '../sound/pitch'
 
 // Pour chaque mesure, la raison d'un refus dans la langue du site, ou null
 export function useRefusals(flute) {

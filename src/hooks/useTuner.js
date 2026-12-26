@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FRAME_SIZE, createRepeatCollector, createPitchReader } from '../utils/tuner'
+import { FRAME_SIZE, createPitchReader, createRepeatCollector } from '../sound/tuner'
 
 const NO_READING = { frequency: null, progress: 0, heard: [], phase: null, seconds: 0, uneven: null }
 const READ_EVERY_MS = 40
