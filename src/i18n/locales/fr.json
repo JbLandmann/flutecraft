@@ -469,6 +469,7 @@
     "undo": "Annuler la dernière modification",
     "erase_hole": "Effacer le trou {{number}}",
     "remove_hole": "Retirer le trou {{number}}",
+    "drilled": "Flûte déjà percée : j’ai joué chaque note avec les trous du haut bouchés",
     "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place. Mesure les positions le long du tube, pas en diagonale.",
     "refused": {
       "diameter": "En mm, entre {{smallest}} et {{widest, number}}.",

@@ -231,3 +231,5 @@
   .site { background: none; }
   .site :is(.g-top, .g-steps, .g-share, .g-corrections, button, .g-second) { display: none; }
 }
+.g-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.site .g-check input { width: 22px; height: 22px; flex: none; accent-color: var(--green); }
