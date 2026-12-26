@@ -216,6 +216,14 @@
       "cent": {
         "question": "C’est quoi, un cent ?",
         "answer": "Un demi-ton fait 100 cents. À moins de 20, la note sonne juste pour la plupart des oreilles. Élargir le trou fait monter la note."
+      },
+      "workshop_base": {
+        "question": "D’où partent les mesures ?",
+        "answer": "La longueur et toutes les positions se comptent depuis le centre de l’embouchure, ou depuis le biseau. La note du tube nu cale le calcul sur ton souffle."
+      },
+      "workshop_loop": {
+        "question": "Comment la suite se corrige ?",
+        "answer": "Perce petit, joue, puis agrandis au diamètre conseillé. Dès qu’une note est saisie, l’outil recale son calcul et déplace les trous encore à percer. Change la position réelle si ton foret a glissé."
       }
     },
     "tuner": {
@@ -261,7 +269,8 @@
       "wallThickness_hint": "épaisseur du tube",
       "temperature": "Température",
       "temperature_hint": "de la pièce",
-      "next": "Jouer la première note"
+      "next": "Jouer la première note",
+      "model": "Deux tubes ne sont jamais identiques : mesure celui-ci. Les valeurs grises sont celles de la flûte d’origine."
     },
     "note": {
       "title": "Joue le tube, sans aucun trou",
@@ -277,7 +286,8 @@
       "major": "Majeure, 6 trous",
       "locked": "La note et la gamme sont fixées, car le perçage a commencé.",
       "next": "Percer le premier trou",
-      "resume": "Reprendre le perçage"
+      "resume": "Reprendre le perçage",
+      "custom": "Gamme personnalisée"
     },
     "drill": {
       "title": "Trou {{number}} sur {{total}}, {{note}}",
@@ -328,8 +338,82 @@
       "cents": "Cents",
       "origin": "Distances depuis l’embouchure.",
       "print": "Imprimer la fiche",
-      "start_over": "Commencer une autre flûte",
-      "confirm": "La flûte actuelle sera effacée de cet appareil. Continuer ?"
+      "remake": "Refaire la même flûte",
+      "to_workshop": "Ouvrir dans l’Atelier",
+      "drawing": "La flûte et ses trous"
     }
+  },
+  "home": {
+    "title": "Perce ta flûte, trou par trou.",
+    "intro": "L’outil te dit où percer. Tu joues la note. Il corrige le trou suivant.",
+    "drawing": "Une flûte traversière en bambou à cinq trous",
+    "first": "C’est ma première flûte",
+    "first_hint": "Une étape à la fois. On t’explique chaque geste, et pourquoi on le fait.",
+    "again": "J’en ai déjà fait",
+    "again_hint": "Toutes les mesures et tous les trous sur une seule page. Tu saisis, ça recalcule.",
+    "mine": "Mes flûtes",
+    "progress": "Trous percés : {{done}} sur {{total}}",
+    "measuring": "Mesures à terminer",
+    "resume": "Reprendre",
+    "in_workshop": "Ouvrir dans l’Atelier",
+    "remove": "Supprimer",
+    "remove_label": "Supprimer : {{name}}",
+    "confirm": "Supprimer cette flûte de cet appareil ?",
+    "local": "Tes flûtes restent dans ce navigateur. Pas de compte à créer."
+  },
+  "workshop": {
+    "title": "Atelier",
+    "type": "Flûte",
+    "length": "Longueur",
+    "innerDiameter": "Ø intérieur",
+    "wallThickness": "Paroi",
+    "temperature": "Température",
+    "base": "Note du tube nu",
+    "scale": "Gamme",
+    "fill": "Remplis les mesures et la note du tube nu : les trous apparaîtront ici.",
+    "drawing": "La flûte et la position de ses trous",
+    "columns": {
+      "hole": "Trou",
+      "note": "Note visée",
+      "planned_diameter": "Ø prévu (mm)",
+      "planned": "Percer à (mm)",
+      "position": "Position réelle (mm)",
+      "diameter": "Ø actuel (mm)",
+      "frequency": "Note jouée (Hz)",
+      "result": "Résultat"
+    },
+    "cell_label": "{{column}}, trou {{number}}",
+    "lower": "Baisser la note du trou {{number}}",
+    "raise": "Monter la note du trou {{number}}",
+    "to_drill": "À percer",
+    "to_play": "À jouer",
+    "no_place": "Pas de place : change la note ou le Ø",
+    "cents": "{{cents}} cents",
+    "result": {
+      "good": "Juste",
+      "widen": "Agrandir à {{diameter, number}}",
+      "high": "Trop haut",
+      "low": "Trop bas",
+      "octave": "Octave ? À rejouer",
+      "far": "Note trop loin, à vérifier"
+    },
+    "listen_base": "Écouter le tube nu",
+    "listen_hole": "Écouter le trou {{number}}, {{note}}",
+    "holes": "Nombre de trous",
+    "add": "Ajouter",
+    "remove": "Retirer"
+  },
+  "share": {
+    "copy": "Copier le lien de la fiche",
+    "copied": "Lien copié.",
+    "manual": "La copie est bloquée ici. Copie ce lien à la main :",
+    "link": "Lien de la fiche",
+    "hint": "Le lien contient toute la fiche. Rien n’est envoyé à un serveur.",
+    "received": "Une flûte partagée",
+    "remake": "Faire la même flûte",
+    "keep": "Garder dans mes flûtes",
+    "broken_title": "Ce lien est incomplet",
+    "broken": "La fiche ne peut pas être lue. Demande à la personne de copier le lien à nouveau.",
+    "home": "Aller à l’accueil"
   }
 }

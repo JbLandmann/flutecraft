@@ -1,12 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import TopBar from '../../components/Site/TopBar'
+import { useFlutes } from '../../hooks/useFlutes'
 import { usePersistentState } from '../../hooks/usePersistentState'
-import { EMPTY_FLUTE, SCALES, isReadyToDrill, isTubeComplete } from '../../utils/drilling'
-import './guide.css'
+import { isFinished, isReadyToDrill, isTubeComplete } from '../../utils/drilling'
 
 function GuideLayout() {
-  const { t, i18n } = useTranslation()
-  const [flute, updateFlute] = usePersistentState('flutecraft-flute', EMPTY_FLUTE)
+  const { t } = useTranslation()
+  const { current: flute, update } = useFlutes()
   const [options, updateOptions] = usePersistentState('flutecraft-guide', { explain: true })
 
   const ready = isReadyToDrill(flute)
@@ -14,45 +15,22 @@ function GuideLayout() {
     { path: '/tube', name: 'tube', open: true },
     { path: '/note', name: 'note', open: isTubeComplete(flute) },
     { path: '/percer', name: 'drill', open: ready },
-    { path: '/fiche', name: 'sheet', open: ready && flute.holes.length === SCALES[flute.scale].length },
+    { path: '/fiche', name: 'sheet', open: ready && isFinished(flute) },
   ]
-
-  const otherLanguage = i18n.language === 'fr' ? 'en' : 'fr'
-  const switchLanguage = () => {
-    i18n.changeLanguage(otherLanguage)
-    try {
-      localStorage.setItem('flutecraft-language', otherLanguage)
-    } catch {
-      // Stockage refusé : la langue choisie vaut pour cette visite
-    }
-  }
+  // La flûte se rouvrira là où elle a été modifiée en dernier
+  const updateFlute = (changes) => update({ ...changes, mode: 'guide' })
 
   return (
-    <div className="guide" lang={i18n.language}>
-      <div className="g-page">
-        <div className="g-top">
-          <span className="g-brand">Flutecraft</span>
-          <button type="button" className="g-link" onClick={switchLanguage} lang={otherLanguage}>
-            {t('guide.other_language')}
-          </button>
-          <button
-            type="button"
-            className="g-toggle"
-            aria-pressed={options.explain}
-            onClick={() => updateOptions({ explain: !options.explain })}
-          >
-            {t('guide.explain')}
-          </button>
-        </div>
-        <nav className="g-steps" aria-label={t('guide.steps_label')}>
-          {steps.map((step) => (step.open
-            ? <NavLink key={step.name} to={step.path}>{t(`guide.steps.${step.name}`)}</NavLink>
-            : <span key={step.name}>{t(`guide.steps.${step.name}`)}</span>))}
-        </nav>
-        <main>
-          <Outlet context={{ flute, updateFlute, explain: options.explain }} />
-        </main>
-      </div>
+    <div className="g-page">
+      <TopBar explain={options.explain} onExplain={() => updateOptions({ explain: !options.explain })} />
+      <nav className="g-steps" aria-label={t('guide.steps_label')}>
+        {steps.map((step) => (step.open
+          ? <NavLink key={step.name} to={step.path}>{t(`guide.steps.${step.name}`)}</NavLink>
+          : <span key={step.name}>{t(`guide.steps.${step.name}`)}</span>))}
+      </nav>
+      <main>
+        <Outlet context={{ flute, updateFlute, explain: options.explain }} />
+      </main>
     </div>
   )
 }

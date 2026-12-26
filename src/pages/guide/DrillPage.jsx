@@ -5,7 +5,7 @@ import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
 import { useNoteName } from '../../hooks/useNoteName'
 import {
-  IN_TUNE_CENTS, adviseHole, drillSizes, isPlayable, isReadyToDrill, planHoles, readTube, suspectNote,
+  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, readTube, suspectNote,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
 import FluteColumn from './FluteColumn'
@@ -77,10 +77,8 @@ function DrillPage() {
 
   const { draft } = flute
   const tube = readTube(flute)
-  const { pilot } = drillSizes(tube.innerDiameter)
   const isLast = index === holes.length - 1
-  const { target } = holes[index]
-  if (draft) holes[index] = { ...holes[index], position: draft.position }
+  const { target, pilot } = holes[index]
 
   // Avant le premier trou, un plan impossible vient des mesures ; ensuite, des trous précédents
   if (holes[index].position === null) {
