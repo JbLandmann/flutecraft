@@ -469,6 +469,7 @@
     "undo": "Undo the last change",
     "erase_hole": "Erase hole {{number}}",
     "remove_hole": "Remove hole {{number}}",
+    "drilled": "Flute already drilled: I played each note with the upper holes covered",
     "fix_hint": "Tap a measurement to replace it, or “Listen” to play a note again. × erases the row and leaves the others alone. Enter a forgotten hole in the next row and it moves to its place. Measure positions along the tube, not diagonally.",
     "refused": {
       "diameter": "In mm, between {{smallest}} and {{widest, number}}.",

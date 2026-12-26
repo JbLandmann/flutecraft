@@ -123,6 +123,32 @@ describe('parcours de perçage', () => {
     })
   }
 
+  it('donne une flûte finie juste, une fois les trous du haut percés et bouchés', () => {
+    // Tube étroit et épais : ne rien corriger laisserait la dernière note trop haute de plus de 10 cents
+    const real = { length: 330, innerDiameter: 13, wallThickness: 5, temperature: 20 }
+    const start = { ...flute, length: '330', innerDiameter: '13', wallThickness: '5', tries: ['470', '470', '470'], scale: 'major' }
+    const holes = planHoles(start)
+    const play = (open) => playRealTube(holes.map((hole, i) => ({ ...hole, closed: i >= open })), real, 470)
+    const base = play(0)
+    expect(centsBetween(470, base)).toBeGreaterThan(10)
+    SCALES.major.forEach((semitones, i) => {
+      expect(Math.abs(centsBetween(play(i + 1), base) - semitones * 100)).toBeLessThan(3)
+    })
+  })
+
+  it('retrouve une flûte déjà percée, jouée avec les trous du haut bouchés', () => {
+    const real = { length: 330, innerDiameter: 13, wallThickness: 5, temperature: 20 }
+    const holes = [[260, 6], [235, 7], [215, 6], [190, 6]].map(([position, diameter]) => ({ position, diameter }))
+    const play = (open) => playRealTube(holes.map((hole, i) => ({ ...hole, closed: i >= open })), real, 470)
+    const known = {
+      ...flute, length: '330', innerDiameter: '13', wallThickness: '5', tries: Array(3).fill(String(play(0))),
+      holes: holes.map((hole, i) => ({ ...hole, frequency: play(i + 1) })),
+    }
+    const worst = (one) => Math.max(...predictionErrors(one).map(Math.abs))
+    expect(worst({ ...known, drilled: true })).toBeLessThan(0.5)
+    expect(worst(known)).toBeGreaterThan(3)
+  })
+
   it('déplace les trous à venir quand un trou a été percé ailleurs', () => {
     const planned = planHoles(flute)
     const real = { length: 450, innerDiameter: 20, wallThickness: 3, temperature: 20 }
@@ -130,7 +156,7 @@ describe('parcours de perçage', () => {
     shifted.frequency = playRealTube([shifted], real, 350)
     const after = planHoles({ ...flute, holes: [shifted] })
     expect(after[1].position).not.toBe(planned[1].position)
-    expect(after[1].target).toBe(planned[1].target)
+    expect(Math.abs(centsBetween(after[1].target, planned[1].target))).toBeLessThan(1)
   })
 
   it('ne conseille pas un trou impossible à boucher', () => {
@@ -224,8 +250,8 @@ describe('trou percé ailleurs que prévu', () => {
 
   it('donne son rang et sa note visée à un trou percé plus bas', () => {
     const started = { ...flute, holes: [holeOne] }
-    expect(previewPosition(started, second.position)).toMatchObject({ rank: 1, target: second.target })
-    expect(previewPosition(started, first.position + 20)).toMatchObject({ rank: 0, target: first.target })
+    expect(previewPosition(started, second.position)).toMatchObject({ rank: 1, target: expect.closeTo(second.target, 0) })
+    expect(previewPosition(started, first.position + 20)).toMatchObject({ rank: 0, target: expect.closeTo(first.target, 0) })
   })
 
   it('mesure l’écart entre la note prévue et la note entendue', () => {
