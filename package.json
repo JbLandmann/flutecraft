@@ -15,7 +15,8 @@
     "test:ui": "vitest --ui",
     "check": "npm run lint && npm run test && npm run build",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "test:browsers": "playwright test"
   },
   "dependencies": {
     "i18next": "^24.2.1",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@playwright/test": "1.63.0",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
