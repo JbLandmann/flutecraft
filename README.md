@@ -30,6 +30,8 @@ npm run check   # lint, tests and build: the one command to run before pushing
 
 Tests live next to the code they cover, as `*.test.js`, and `npm run check` runs all of them. GitHub runs the same command on every pull request and on every push to `dev` or `main`.
 
+GitHub also runs `npm run test:browsers`: the whole path from tube to sheet, in the engines of Chrome, Firefox and Safari, at computer and phone sizes, with a simulated flute and microphone (`e2e/`). There is no need to run it by hand. It does not replace a try on a real phone.
+
 ### Branches
 
 - `main`: the stable version, the one to deploy.
