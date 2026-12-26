@@ -4,12 +4,14 @@ A web application for calculating precise hole positions when crafting tradition
 
 ## Features
 
-- **1 Calculation Method**:
-  - Acoustical Physics Method (with measurement feedback)
+- **Guided path** for a first flute: measure the tube, play its note, drill hole by hole, with an explanation at each step
+- **Workshop** for experienced makers: every measurement and every hole on one page
+- **Measurement feedback**: each note played corrects the position of the next holes
+- **Built-in tuner** through the microphone, and a reference tone limited in volume, length and pitch
+- **No server**: flutes stay in the browser, and a link can carry a whole flute sheet
+- **Bilingual**: French and English
 
-- **Bilingual Support**: French and English
-- **Real-time Calculations**: Instant feedback as you adjust parameters
-- **Measurement Workflow**: Iterative refinement with actual measurements
+The calculation lives in `src/utils/acoustics.js` and is tested against 14 measured flutes.
 
 ## Technology Stack
 

@@ -216,6 +216,14 @@
       "cent": {
         "question": "What is a cent?",
         "answer": "A semitone is 100 cents. Within 20, the note sounds in tune to most ears. Widening the hole raises the note."
+      },
+      "workshop_base": {
+        "question": "Where do measurements start?",
+        "answer": "The length and every position are counted from the centre of the mouth hole, or from the splitting edge. The bare tube’s note fits the calculation to your breath."
+      },
+      "workshop_loop": {
+        "question": "How do the next holes adjust?",
+        "answer": "Drill small, play, then widen to the suggested diameter. Once a note is entered, the tool refits its calculation and moves the holes still to drill. Change the actual position if your bit slipped."
       }
     },
     "tuner": {
@@ -261,7 +269,8 @@
       "wallThickness_hint": "thickness of the tube",
       "temperature": "Temperature",
       "temperature_hint": "of the room",
-      "next": "Play the first note"
+      "next": "Play the first note",
+      "model": "No two tubes are the same, so measure this one. The grey values are those of the original flute."
     },
     "note": {
       "title": "Play the tube with no holes",
@@ -277,7 +286,8 @@
       "major": "Major, 6 holes",
       "locked": "The note and scale are set, because drilling has started.",
       "next": "Drill the first hole",
-      "resume": "Resume drilling"
+      "resume": "Resume drilling",
+      "custom": "Custom scale"
     },
     "drill": {
       "title": "Hole {{number}} of {{total}}, {{note}}",
@@ -328,8 +338,82 @@
       "cents": "Cents",
       "origin": "Distances from the mouth hole.",
       "print": "Print the sheet",
-      "start_over": "Start another flute",
-      "confirm": "The current flute will be erased from this device. Continue?"
+      "remake": "Make the same flute again",
+      "to_workshop": "Open in the workshop",
+      "drawing": "The flute and its holes"
     }
+  },
+  "home": {
+    "title": "Drill your flute, hole by hole.",
+    "intro": "The tool tells you where to drill. You play the note. It corrects the next hole.",
+    "drawing": "A side-blown bamboo flute with five holes",
+    "first": "This is my first flute",
+    "first_hint": "One step at a time. Each move is explained, and why it matters.",
+    "again": "I’ve made some before",
+    "again_hint": "Every measurement and every hole on one page. You type, it recalculates.",
+    "mine": "My flutes",
+    "progress": "Holes drilled: {{done}} of {{total}}",
+    "measuring": "Measurements to finish",
+    "resume": "Resume",
+    "in_workshop": "Open in the workshop",
+    "remove": "Delete",
+    "remove_label": "Delete: {{name}}",
+    "confirm": "Delete this flute from this device?",
+    "local": "Your flutes stay in this browser. No account needed."
+  },
+  "workshop": {
+    "title": "Workshop",
+    "type": "Flute",
+    "length": "Length",
+    "innerDiameter": "Inner Ø",
+    "wallThickness": "Wall",
+    "temperature": "Temperature",
+    "base": "Bare tube note",
+    "scale": "Scale",
+    "fill": "Fill in the measurements and the bare tube’s note, and the holes will appear here.",
+    "drawing": "The flute and the position of its holes",
+    "columns": {
+      "hole": "Hole",
+      "note": "Target note",
+      "planned_diameter": "Planned Ø (mm)",
+      "planned": "Drill at (mm)",
+      "position": "Actual position (mm)",
+      "diameter": "Current Ø (mm)",
+      "frequency": "Note played (Hz)",
+      "result": "Result"
+    },
+    "cell_label": "{{column}}, hole {{number}}",
+    "lower": "Lower the note of hole {{number}}",
+    "raise": "Raise the note of hole {{number}}",
+    "to_drill": "To drill",
+    "to_play": "To play",
+    "no_place": "No room: change the note or the Ø",
+    "cents": "{{cents}} cents",
+    "result": {
+      "good": "In tune",
+      "widen": "Widen to {{diameter, number}}",
+      "high": "Too high",
+      "low": "Too low",
+      "octave": "Octave? Play again",
+      "far": "Note too far off, check it"
+    },
+    "listen_base": "Listen to the bare tube",
+    "listen_hole": "Listen to hole {{number}}, {{note}}",
+    "holes": "Number of holes",
+    "add": "Add",
+    "remove": "Remove"
+  },
+  "share": {
+    "copy": "Copy the sheet’s link",
+    "copied": "Link copied.",
+    "manual": "Copying is blocked here. Copy this link by hand:",
+    "link": "Sheet link",
+    "hint": "The link holds the whole sheet. Nothing is sent to a server.",
+    "received": "A shared flute",
+    "remake": "Make the same flute",
+    "keep": "Keep in my flutes",
+    "broken_title": "This link is incomplete",
+    "broken": "The sheet cannot be read. Ask the person to copy the link again.",
+    "home": "Go to the home page"
   }
 }

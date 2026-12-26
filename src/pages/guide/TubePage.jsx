@@ -24,6 +24,7 @@ function TubePage() {
       }}
     >
       <h1>{t('guide.tube.title')}</h1>
+      {flute.model && <p>{t('guide.tube.model')}</p>}
       <div className="g-pair">
         {['transverse', 'duct'].map((type) => (
           <button
@@ -52,7 +53,7 @@ function TubePage() {
               id={field}
               inputMode="decimal"
               autoComplete="off"
-              placeholder={PLACEHOLDERS[field]}
+              placeholder={flute.model?.[field] ?? PLACEHOLDERS[field]}
               value={flute[field]}
               onFocus={() => setFocused(field)}
               onChange={(event) => updateFlute({ [field]: sanitizeNumericInput(event.target.value) })}

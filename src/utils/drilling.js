@@ -1,9 +1,13 @@
 /**
  * Parcours de perçage : où percer le trou suivant, et que faire de la note jouée.
  *
- * flute = { type, length, innerDiameter, wallThickness, temperature, tries, scale, holes }
+ * flute = { type, length, innerDiameter, wallThickness, temperature, tries, scale,
+ *           semitones, diameters, holes, draft }
  * Les mesures sont gardées telles que saisies (texte). `holes` contient les trous
- * terminés, du plus bas au plus haut : { position, diameter, frequency }.
+ * terminés, du plus bas au plus haut : { position, diameter, frequency }. `draft` est
+ * le trou en cours : { step, position, diameter, frequency }.
+ * `semitones` ne sert que si `scale` vaut 'custom', `diameters` que s'il est renseigné.
+ * `model` rappelle les mesures de la flûte copiée, s'il y en a une.
  * `position` est toujours la distance depuis l'embouchure, en mm.
  */
 import { calculateEmbouchureCorrection, solveHolePosition } from './acoustics.js'
@@ -15,6 +19,9 @@ export const SCALES = {
   pentatonic: [2, 4, 7, 9, 12],
   major: [2, 4, 5, 7, 9, 11],
 }
+// Bornes d'une gamme personnalisée, en trous et en demi-tons
+export const MAX_HOLES = 8
+export const MAX_SEMITONES = 14
 export const TUBE_FIELDS = ['length', 'innerDiameter', 'wallThickness', 'temperature']
 
 // En dessous de cet écart on n'agrandit plus ; en dessous du second, la note sonne juste
@@ -36,9 +43,16 @@ export const EMPTY_FLUTE = {
   temperature: '20',
   tries: ['', '', ''],
   scale: 'pentatonic',
+  semitones: null,
+  diameters: null,
   holes: [],
   draft: null,
+  model: null,
 }
+
+export const getSemitones = (flute) => (flute.scale === 'custom' ? flute.semitones : SCALES[flute.scale])
+
+export const isFinished = (flute) => flute.holes.length === getSemitones(flute).length
 
 export const isPlayable = (frequency) => frequency >= MIN_FREQUENCY && frequency <= MAX_FREQUENCY
 
@@ -67,38 +81,42 @@ export function isBasePossible(flute) {
 
 export const isReadyToDrill = (flute) => isTubeComplete(flute) && isBasePossible(flute)
 
-// Diamètres de l'avant-trou et du trou visé, proportionnés aux petits tubes
-export function drillSizes(innerDiameter) {
-  const final = Math.min(9, roundHalf(innerDiameter * 0.45))
-  return { pilot: roundHalf((final * 2) / 3), final }
-}
+// Diamètre visé par défaut, plus petit sur les petits tubes, et avant-trou correspondant
+const defaultDiameter = (innerDiameter) => Math.min(9, roundHalf(innerDiameter * 0.45))
+const pilotFor = (diameter) => roundHalf((diameter * 2) / 3)
 
-// Tous les trous, terminés puis à venir. `position` est null si un trou ne trouve pas sa place.
+/**
+ * Tous les trous, terminés puis à venir. Pour chacun :
+ * planned : position calculée pour le diamètre visé, ou null s'il ne trouve pas sa place ;
+ * pilot : diamètre de l'avant-trou ;
+ * position : position réelle si le trou est percé, sinon la position calculée.
+ */
 export function planHoles(flute) {
   const tube = readTube(flute)
   const base = readBaseNote(flute).frequency
-  const { final } = drillSizes(tube.innerDiameter)
   const placed = []
   let correction = calculateEmbouchureCorrection(base, [], tube)
   let solvable = true
 
-  return SCALES[flute.scale].map((semitones, index) => {
+  return getSemitones(flute).map((semitones, index) => {
     const target = base * Math.pow(2, semitones / 12)
+    const diameter = flute.diameters?.[index] ?? defaultDiameter(tube.innerDiameter)
+    const solved = solvable ? solveHolePosition(target, diameter, placed, correction, tube) : null
+    const planned = solved === null ? null : Math.round(solved)
+
     const finished = flute.holes[index]
     if (finished) {
       placed.push(finished)
       correction = calculateEmbouchureCorrection(finished.frequency, placed, tube)
-      return { ...finished, target, finished: true }
+      solvable = true
+      return { ...finished, target, planned, plannedDiameter: diameter, finished: true }
     }
 
-    const position = solvable ? solveHolePosition(target, final, placed, correction, tube) : null
-    if (position === null) {
-      solvable = false
-      return { target, position, diameter: final, finished: false }
-    }
-    const hole = { position: Math.round(position), diameter: final }
-    placed.push(hole)
-    return { ...hole, target, finished: false }
+    const drilled = index === flute.holes.length ? flute.draft?.position : undefined
+    const position = drilled ?? planned
+    if (position === null) solvable = false
+    else placed.push({ position, diameter })
+    return { target, position, diameter, planned, plannedDiameter: diameter, pilot: pilotFor(diameter), finished: false }
   })
 }
 

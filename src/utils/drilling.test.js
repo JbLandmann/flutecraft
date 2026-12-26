@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import {
-  EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, drillSizes, isBasePossible, isReadyToDrill, isTubeComplete,
-  planHoles, readBaseNote, readTube, suspectNote,
+  EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isBasePossible, isReadyToDrill, isTubeComplete,
+  planHoles, readBaseNote, suspectNote,
 } from './drilling.js'
 import { centsBetween } from './tuner.js'
 
@@ -27,9 +27,8 @@ function playRealTube(holes, realTube, baseFrequency) {
 function drillWholeFlute(start, realTube) {
   let current = start
   const base = readBaseNote(start).frequency
-  const { pilot } = drillSizes(readTube(start).innerDiameter)
   for (let i = 0; i < SCALES[start.scale].length; i++) {
-    const { position, target } = planHoles(current)[i]
+    const { position, target, pilot } = planHoles(current)[i]
     const hole = { position, diameter: pilot }
     for (let turn = 0; turn < 10; turn++) {
       hole.frequency = playRealTube([...current.holes, hole], realTube, base)

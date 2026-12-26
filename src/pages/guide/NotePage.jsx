@@ -2,7 +2,7 @@ import { Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Tuner from '../../components/Tuner/Tuner'
 import { useNoteName } from '../../hooks/useNoteName'
-import { SCALES, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
+import { SCALES, getSemitones, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
 import Why from './Why'
 
@@ -19,8 +19,9 @@ function NotePage() {
   const possible = isBasePossible(flute)
   const nextTry = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
+  const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
   const scaleNotes = (scale) =>
-    [0, ...SCALES[scale]].map((semitones) => noteName(base.frequency * Math.pow(2, semitones / 12))).join(', ')
+    [0, ...getSemitones({ ...flute, scale })].map((semitones) => noteName(base.frequency * Math.pow(2, semitones / 12))).join(', ')
 
   return (
     <div className="g-stack">
@@ -63,14 +64,14 @@ function NotePage() {
       {base && possible && (
         <>
           <h2>{t('guide.note.scale_title')}</h2>
-          {Object.keys(SCALES).map((scale) => (
+          {scales.map((scale) => (
             <button
               key={scale}
               type="button"
               className="g-card"
               aria-pressed={flute.scale === scale}
               disabled={locked}
-              onClick={() => updateFlute({ scale })}
+              onClick={() => scale !== flute.scale && updateFlute({ scale, diameters: null })}
             >
               <strong>{t(`guide.note.${scale}`)}</strong>
               <span>{scaleNotes(scale)}</span>
