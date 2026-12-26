@@ -324,7 +324,9 @@
       "no_place_title": "This hole doesn’t fit",
       "check_tube": "Check the measurements",
       "no_place_first": "Your measurements: length {{length, number}} mm, inside {{bore, number}} mm, wall {{wall, number}} mm, bare tube at {{frequency}} Hz. With these, no spot gives the note of the first hole. One of them is probably wrong.",
-      "no_place_next": "No spot between the last drilled hole and the embouchure gives this note. The previous hole’s note may have been misheard. Otherwise, you can keep the flute with the holes it has."
+      "no_place_next": "No spot between the last drilled hole and the embouchure gives this note. The previous hole’s note may have been misheard. Otherwise, you can keep the flute with the holes it has.",
+      "suspect_closed": "This is the same note as before this hole. Check that it is open.",
+      "fix_previous": "Correct a hole already drilled"
     },
     "sheet": {
       "title_good": "Your flute is in tune.",
@@ -393,7 +395,8 @@
       "position": "Actual position (mm)",
       "diameter": "Current Ø (mm)",
       "frequency": "Note played (Hz)",
-      "result": "Result"
+      "result": "Result",
+      "delete": "Erase"
     },
     "cell_label": "{{column}}, hole {{number}}",
     "lower": "Lower the note of hole {{number}}",
@@ -408,13 +411,29 @@
       "high": "Too high",
       "low": "Too low",
       "octave": "Octave? Play again",
-      "far": "Note too far off, check it"
+      "far": "Note too far off, check it",
+      "end": "At the end of the tube, erase it?",
+      "base": "This is the bare tube’s note",
+      "repeat": "Same note as the hole before"
     },
     "listen_base": "Listen to the bare tube",
     "listen_hole": "Listen to hole {{number}}, {{note}}",
     "holes": "Number of holes",
     "add": "Add",
-    "remove": "Remove"
+    "remove": "Remove",
+    "tube_row": "Tube",
+    "tube_row_hint": "All holes covered",
+    "undo": "Undo the last change",
+    "erase_hole": "Erase hole {{number}}",
+    "remove_hole": "Remove hole {{number}}",
+    "fix_hint": "Made a mistake? Correct the cell, or erase the row with ×: the other measurements stay. Enter a forgotten hole in the next row and it moves to its place.",
+    "refused": {
+      "end": "Too close to the bottom. The note without holes goes in “Bare tube note”.",
+      "position": "In mm from the embouchure, between {{min}} and {{max}}.",
+      "touches": "It touches another hole.",
+      "diameter": "In mm, between {{smallest}} and {{widest, number}}.",
+      "frequency": "In Hz, between {{lowest}} and {{highest}}."
+    }
   },
   "share": {
     "copy": "Copy the sheet’s link",

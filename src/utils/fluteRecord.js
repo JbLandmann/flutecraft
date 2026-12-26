@@ -2,7 +2,7 @@
  * Lecture et partage d'une flûte. Les données viennent du navigateur ou d'un lien reçu :
  * rien n'est repris sans être vérifié.
  */
-import { EMPTY_FLUTE, MAX_HOLES, MAX_SEMITONES, SCALES, TUBE_FIELDS, getSemitones, isReadyToDrill, readBaseNote, readTube } from './drilling.js'
+import { EMPTY_FLUTE, MAX_HOLES, MAX_SEMITONES, SCALES, TUBE_FIELDS, getSemitones, isReadyToDrill, readBaseNote, readTube, sortHoles } from './drilling.js'
 
 const LINK_VERSION = 1
 const MAX_LINK_LENGTH = 2000
@@ -40,7 +40,7 @@ export function cleanFlute(raw) {
     (flute.draft === null || isDraft(flute.draft))
   if (!valid) return null
   const hasModel = isObject(flute.model) && TUBE_FIELDS.every((field) => isText(flute.model[field]))
-  return hasModel ? flute : { ...flute, model: null }
+  return { ...flute, holes: sortHoles(flute.holes), model: hasModel ? flute.model : null }
 }
 
 // Une flûte sans aucune saisie ne mérite pas d'être gardée dans la liste
