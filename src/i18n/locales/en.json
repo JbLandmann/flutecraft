@@ -351,7 +351,9 @@
       "wall": "The wall is thicker than the inside of the tube. Measure only the thickness of the edge, not the outer diameter.",
       "too_high": "{{frequency}} Hz is too high: a {{length, number}} mm tube sounds between {{low}} and {{high}} Hz. You may be playing the octave, so blow more gently. Otherwise, check the length.",
       "too_low": "{{frequency}} Hz is very low: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Check that the bottom of the tube is open, and the length. Otherwise some holes will have no room.",
-      "no_room": "With these measurements, only {{fitting}} of {{total}} holes find a place. Check the wall, the length and the note."
+      "no_room": "With these measurements, only {{fitting}} of {{total}} holes find a place. Check the wall, the length and the note.",
+      "thin": "A wall under 1 mm is very thin. If you measured it in centimetres, enter {{wallThickness}} mm.",
+      "fix_thin": "Yes, set it to {{wallThickness}} mm"
     }
   },
   "home": {

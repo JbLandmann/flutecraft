@@ -351,7 +351,9 @@
       "wall": "La paroi est plus épaisse que l’intérieur du tube. Mesure seulement l’épaisseur du bord, pas le diamètre extérieur.",
       "too_high": "{{frequency}} Hz, c’est trop haut : un tube de {{length, number}} mm sonne entre {{low}} et {{high}} Hz. Tu joues peut-être l’octave, alors souffle plus doucement. Sinon, vérifie la longueur.",
       "too_low": "{{frequency}} Hz, c’est très grave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Vérifie que le bas du tube est ouvert, et la longueur. Sinon, certains trous n’auront pas de place.",
-      "no_room": "Avec ces mesures, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie la paroi, la longueur et la note."
+      "no_room": "Avec ces mesures, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie la paroi, la longueur et la note.",
+      "thin": "Une paroi de moins de 1 mm, c’est très fin. Si tu l’as mesurée en centimètres, écris {{wallThickness}} mm.",
+      "fix_thin": "Oui, mettre {{wallThickness}} mm"
     }
   },
   "home": {
