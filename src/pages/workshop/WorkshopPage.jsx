@@ -6,6 +6,7 @@ import BambooTip from '../../components/Site/BambooTip'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
 import HoleSize from '../../components/Site/HoleSize'
+import NoteHint from '../../components/Site/NoteHint'
 import NumberField from '../../components/Site/NumberField'
 import TopBar from '../../components/Site/TopBar'
 import TubeProblem from '../../components/Site/TubeProblem'
@@ -15,7 +16,7 @@ import { useNoteName } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import {
-  EMPTY_FLUTE, SCALES, TUBE_FIELDS, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
+  EMPTY_FLUTE, SCALES, TUBE_FIELDS, findThinWall, findTubeProblem, hasNegativeMeasure, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
 import { addHole, removeHole, setScale, settleDraft, workshopRows } from '../../utils/workshop'
@@ -98,9 +99,11 @@ function WorkshopPage() {
           ))}
           <label>
             {t('workshop.base')}
-            <span className="g-unit" data-unit="Hz">
-              {measure(baseText, refusals.frequency, setBase)}
-            </span>
+            <NoteHint values={[baseText]}>
+              <span className="g-unit" data-unit="Hz">
+                {measure(baseText, refusals.frequency, setBase)}
+              </span>
+            </NoteHint>
           </label>
           <label>
             {t('workshop.scale')}
@@ -119,7 +122,7 @@ function WorkshopPage() {
         {tubeProblem && <TubeProblem problem={tubeProblem} onFix={change} />}
         {thinWall && <TubeProblem problem={thinWall} onFix={change} />}
         {!tubeProblem && base && isTubeFilled(flute) && <BaseProblem flute={flute} onChange={change} />}
-        {(!base || !isTubeFilled(flute)) && !tubeProblem && <p role="status">{t('workshop.fill')}</p>}
+        {(!base || !isTubeFilled(flute)) && !tubeProblem && <p role="status">{t(hasNegativeMeasure(flute) ? 'workshop.refused.measure' : 'workshop.fill')}</p>}
         {ready && (
           <>
             <div className="g-scroll">

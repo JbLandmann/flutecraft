@@ -3,12 +3,14 @@ import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import HoleCorrections from '../../components/Site/HoleCorrections'
 import HoleSize from '../../components/Site/HoleSize'
+import NoteHint from '../../components/Site/NoteHint'
 import OvalFields from '../../components/Site/OvalFields'
 import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
 import { useNoteName } from '../../hooks/useNoteName'
+import { useRefusals } from '../../hooks/useRefusals'
 import {
-  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, positionRange, readBaseNote, readTube,
+  IN_TUNE_CENTS, TOO_HIGH_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, positionRange, readBaseNote, readTube,
   repeatsPreviousNote, suspectNote,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
@@ -20,8 +22,12 @@ function DrillStep({ flute, index, hole, max, onDrilled, onChange }) {
   const { t } = useTranslation()
   const { pilot, plannedDiameter } = hole
   const [actual, setActual] = useState('')
+  const [typing, setTyping] = useState(false)
   const typed = parseNumericInput(actual)
-  const valid = actual === '' || (typed > 0 && typed <= max)
+  // Dans le parcours, on perce du bas vers l'embouchure : pas plus bas que le trou d'avant
+  const refusePosition = useRefusals(flute).position(index)
+  let refused = null
+  if (actual !== '') refused = typed > max ? t('guide.drill.bad_position', { min: positionRange(flute).min, max }) : refusePosition(typed)
 
   return (
     <>
@@ -29,7 +35,7 @@ function DrillStep({ flute, index, hole, max, onDrilled, onChange }) {
       <p className="g-big">{hole.position}<small> mm</small></p>
       <p>{t('guide.drill.drill_from', { diameter: pilot })}</p>
       <Why topic="pilot" />
-      <button type="button" className="g-main" disabled={!valid} onClick={() => onDrilled(actual === '' ? hole.position : typed)}>
+      <button type="button" className="g-main" disabled={refused !== null} onClick={() => onDrilled(actual === '' ? hole.position : typed)}>
         {t('guide.drill.drilled')}
       </button>
       <details className="g-settings">
@@ -40,9 +46,16 @@ function DrillStep({ flute, index, hole, max, onDrilled, onChange }) {
         <summary>{t('guide.drill.elsewhere')}</summary>
         <label>
           {t('guide.drill.actual_position')}
-          <input inputMode="decimal" autoComplete="off" value={actual} onChange={(event) => setActual(sanitizeNumericInput(event.target.value))} />
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            value={actual}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTyping(false)}
+            onChange={(event) => setActual(sanitizeNumericInput(event.target.value))}
+          />
         </label>
-        {!valid && <p className="g-warning">{t('guide.drill.bad_position', { max })}</p>}
+        {refused && !typing && <p className="g-warning" role="status">{refused}</p>}
       </details>
     </>
   )
@@ -60,12 +73,14 @@ function PlayStep({ flute, number, target, onPlayed }) {
     <>
       <p className="g-lead">{t(number === 1 ? 'guide.drill.play_one' : 'guide.drill.play', { number })}</p>
       <Tuner target={target} onNote={(heard) => setTyped(sanitizeNumericInput(heard.toFixed(1)))} />
-      <label className="g-heard">
-        {t('guide.drill.heard', { target: Math.round(target) })}
-        <span className="g-unit" data-unit="Hz">
-          <input inputMode="decimal" autoComplete="off" value={typed} onChange={(event) => setTyped(sanitizeNumericInput(event.target.value))} />
-        </span>
-      </label>
+      <NoteHint values={[typed]}>
+        <label className="g-heard">
+          {t('guide.drill.heard', { target: Math.round(target) })}
+          <span className="g-unit" data-unit="Hz">
+            <input inputMode="decimal" autoComplete="off" value={typed} onChange={(event) => setTyped(sanitizeNumericInput(event.target.value))} />
+          </span>
+        </label>
+      </NoteHint>
       {suspect && <p className="g-warning" role="status">{t(`guide.drill.suspect_${suspect}`)}</p>}
       <button type="button" className={usable ? 'g-main' : 'g-second'} disabled={!usable} onClick={() => onPlayed(frequency)}>
         {t(suspect ? 'guide.drill.validate_anyway' : 'guide.drill.validate')}
@@ -112,7 +127,8 @@ function DrillPage() {
   const advice = draft?.frequency ? adviseHole(flute, draft, target) : null
   const cents = advice ? Math.round(advice.cents) : 0
   const inTune = Math.abs(cents) <= IN_TUNE_CENTS
-  const verdict = inTune ? 'good' : cents > 0 ? 'high' : 'low'
+  const tooHigh = cents > TOO_HIGH_CENTS
+  const verdict = inTune ? 'good' : tooHigh ? 'over' : cents > 0 ? 'high' : 'low'
   const setDraft = (changes) => updateFlute({ draft: { ...draft, ...changes } })
 
   const played = (frequency) => {
@@ -177,7 +193,7 @@ function DrillPage() {
             <p>
               {t(cents === 0 ? 'guide.drill.exact' : cents > 0 ? 'guide.drill.over' : 'guide.drill.under', { cents: Math.abs(cents) })}
               {' '}
-              {!isLast && t('guide.drill.next_adjusts')}
+              {tooHigh ? t('guide.drill.too_high') : !isLast && t('guide.drill.next_adjusts')}
             </p>
             <button type="button" className="g-main" onClick={keepHole}>
               {isLast ? t('guide.drill.see_sheet') : t('guide.drill.next_hole', { number: index + 2 })}

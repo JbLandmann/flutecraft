@@ -314,7 +314,7 @@
       "drilled": "It’s drilled",
       "elsewhere": "I drilled somewhere else",
       "actual_position": "Actual position, in mm, along the tube (not diagonally)",
-      "bad_position": "Enter a position between 0 and {{max, number}} mm.",
+      "bad_position": "Enter a position between {{min, number}} and {{max, number}} mm.",
       "play_one": "Leave hole 1 open and play",
       "play": "Leave holes 1 to {{number}} open and play",
       "heard": "Note heard, target {{target}} Hz",
@@ -341,7 +341,9 @@
       "check_tube": "Check the measurements",
       "no_place_first": "Your measurements: length {{length, number}} mm, inside {{bore, number}} mm, wall {{wall, number}} mm, bare tube at {{frequency}} Hz. With these, no spot gives the note of the first hole. One of them is probably wrong.",
       "no_place_next": "No spot between the last drilled hole and the embouchure gives this note. The previous hole’s note may have been misheard. Otherwise, you can keep the flute with the holes it has.",
-      "suspect_closed": "This is the same note as before this hole. Check that it is open."
+      "suspect_closed": "This is the same note as before this hole. Check that it is open.",
+      "verdict_over": "Much too high",
+      "too_high": "A hole is not easily filled: play again to check. If the note is still high, keep the hole, or change the target note in the Workshop."
     },
     "sheet": {
       "title_good": "Your flute is in tune.",
@@ -373,7 +375,12 @@
       "thin": "A wall under 1 mm is very thin. If you measured it in centimetres, enter {{wallThickness}} mm.",
       "fix_thin": "Yes, set it to {{wallThickness}} mm",
       "holes_small": "With holes of this size, only {{fitting}} of {{total}} find a place. From {{diameter, number}} mm, they all do.",
-      "fix_small": "Set {{diameter, number}} mm everywhere"
+      "fix_small": "Set {{diameter, number}} mm everywhere",
+      "range": "The tool reads notes between {{lowest}} and {{highest}} Hz.",
+      "fahrenheit": "That is too hot for a room. If you read it in degrees Fahrenheit, it is {{temperature}} °C.",
+      "fix_fahrenheit": "Yes, set it to {{temperature}} °C",
+      "temperature": "That temperature is impossible for a room. Enter it in degrees Celsius, between −10 and 45.",
+      "misheard": "The note of hole {{number}} is probably wrong: with it, only {{fitting}} of {{total}} holes find a place. Play it again and check its position."
     }
   },
   "home": {
@@ -433,7 +440,8 @@
       "end": "At the end of the tube, erase it?",
       "base": "This is the bare tube’s note",
       "repeat": "Same note as the hole before",
-      "replay": "Play again"
+      "replay": "Play again",
+      "over": "Much too high: play again, or change the target note"
     },
     "listen_base": "Listen to the bare tube",
     "listen_hole": "Listen to hole {{number}}, {{note}}",
@@ -452,7 +460,8 @@
       "touches": "It touches another hole.",
       "diameter": "In mm, between {{smallest}} and {{widest, number}}.",
       "frequency": "In Hz, between {{lowest}} and {{highest}}.",
-      "measure": "Enter a number greater than 0."
+      "measure": "Enter a number greater than 0.",
+      "temperature": "In °C, between −10 and 45."
     },
     "listen": "Listen",
     "replay": "The diameter changed: play the note again.",
@@ -501,10 +510,14 @@
     "change": "Final size: {{diameter, number}} mm. Change it",
     "beyond": "That is larger than the {{diameter, number}} mm you wanted. You can also keep this hole as it is: the next ones adapt.",
     "problem": {
-      "margin": "Hole {{number}}, {{diameter, number}} mm: very large for this tube. If the note is too low, you will hardly be able to widen it.",
-      "wide": "Hole {{number}}, {{diameter, number}} mm: that is large, check that your finger covers it.",
-      "small": "Hole {{number}}, {{diameter, number}} mm: smaller than on most flutes. The sound may be weak and muffled.",
-      "close": "Holes {{number}} and {{next}} almost touch. Change the size of one of them."
+      "margin_one": "Hole {{numbers}}, {{diameter, number}} mm: very large for this tube. If the note is too low, you will hardly be able to widen it.",
+      "margin_other": "Holes {{numbers}}: very large for this tube. If a note is too low, you will hardly be able to widen them.",
+      "wide_one": "Hole {{numbers}}, {{diameter, number}} mm: that is large, check that your finger covers it.",
+      "wide_other": "Holes {{numbers}}: that is large, check that your fingers cover them.",
+      "small_one": "Hole {{numbers}}, {{diameter, number}} mm: smaller than on most flutes. The sound may be weak and muffled.",
+      "small_other": "Holes {{numbers}}: smaller than on most flutes. The sound may be weak and muffled.",
+      "close": "Holes {{numbers}} almost touch. Change the size of one of them.",
+      "gap": "{{gap}} mm between holes {{number}} and {{next}}: can your fingers reach? A smaller hole {{number}} or a larger hole {{next}} brings them a little closer."
     },
     "less": "{{name}}: 1 mm less",
     "more": "{{name}}: 1 mm more"

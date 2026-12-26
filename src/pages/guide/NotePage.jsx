@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
 import HoleSize from '../../components/Site/HoleSize'
+import NoteHint from '../../components/Site/NoteHint'
 import Tuner from '../../components/Tuner/Tuner'
 import { useNoteName } from '../../hooks/useNoteName'
 import { SCALES, getSemitones, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
@@ -36,26 +37,28 @@ function NotePage() {
       <h1>{t('guide.note.title')}</h1>
       <p>{t('guide.note.intro')}</p>
       <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>
-      <div className="g-tries">
-        {flute.tries.map((value, index) => (
-          <div key={index}>
-            <label>
-              {t('guide.note.try', { number: index + 1 })}
-              <input
-                inputMode="decimal"
-                autoComplete="off"
-                value={value}
-                onChange={(event) => setTry(index, sanitizeNumericInput(event.target.value))}
-              />
-            </label>
-            {isPlayable(parseNumericInput(value)) && (
-              <button type="button" className="g-link" aria-label={t('guide.note.replay_try', { number: index + 1 })} onClick={() => setChosen(index)}>
-                {t('guide.note.replay')}
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
+      <NoteHint values={flute.tries}>
+        <div className="g-tries">
+          {flute.tries.map((value, index) => (
+            <div key={index}>
+              <label>
+                {t('guide.note.try', { number: index + 1 })}
+                <input
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={value}
+                  onChange={(event) => setTry(index, sanitizeNumericInput(event.target.value))}
+                />
+              </label>
+              {isPlayable(parseNumericInput(value)) && (
+                <button type="button" className="g-link" aria-label={t('guide.note.replay_try', { number: index + 1 })} onClick={() => setChosen(index)}>
+                  {t('guide.note.replay')}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </NoteHint>
       {nextTry >= 0 && (
         <Tuner
           key={chosen === null ? 'next' : `again${chosen}`}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import {
   EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isBasePossible, isReadyToDrill, isTubeComplete,
-  expectedBaseRange, findSizeProblem, findThinWall, findTubeProblem, planHoles, readBaseNote, smallestFittingDiameter, suspectNote,
+  expectedBaseRange, findMisheardHole, findSizeProblems, findThinWall, findTubeProblem, findWideGaps, planHoles, readBaseNote, smallestFittingDiameter, suspectNote,
 } from './drilling.js'
 import { centsBetween } from './tuner.js'
 
@@ -157,20 +157,56 @@ describe('taille des trous', () => {
   it('propose 7 mm, et moins sur un petit tube', () => {
     expect(planHoles(flute)[0].plannedDiameter).toBe(7)
     expect(planHoles({ ...flute, innerDiameter: '12' })[0].plannedDiameter).toBe(5.5)
-    expect(findSizeProblem(flute)).toBeNull()
+    expect(findSizeProblems(flute)).toEqual([])
   })
 
   it('prévient quand un trou est trop grand, trop petit ou trop près du suivant', () => {
-    expect(findSizeProblem(sized(12))).toMatchObject({ kind: 'margin', number: 1 })
-    expect(findSizeProblem(sized(10))).toMatchObject({ kind: 'wide' })
-    expect(findSizeProblem(sized(4.5))).toMatchObject({ kind: 'small' })
-    expect(findSizeProblem(sized(5, 'major'))).toMatchObject({ kind: 'close', number: 2 })
-    expect(findSizeProblem({ ...sized(8), innerDiameter: '12' })).toMatchObject({ kind: 'margin' })
+    const all = [1, 2, 3, 4, 5]
+    expect(findSizeProblems(sized(12))).toEqual([{ kind: 'margin', numbers: all, diameter: 12 }])
+    expect(findSizeProblems(sized(10))).toEqual([{ kind: 'wide', numbers: all, diameter: 10 }])
+    expect(findSizeProblems({ ...sized(8), innerDiameter: '12' })).toMatchObject([{ kind: 'margin' }])
+    expect(findSizeProblems(sized(5, 'major'))).toEqual([{ kind: 'close', numbers: [2, 3] }])
+  })
+
+  it('montre tous les trous à problème à la fois', () => {
+    expect(findSizeProblems({ ...flute, diameters: [10, 7, 7, 4, 12] })).toEqual([
+      { kind: 'margin', numbers: [5], diameter: 12 },
+      { kind: 'wide', numbers: [1], diameter: 10 },
+      { kind: 'small', numbers: [4], diameter: 4 },
+    ])
   })
 
   it('trouve la plus petite taille qui laisse une place à chaque trou', () => {
     expect(planHoles(sized(4)).some((hole) => hole.position === null)).toBe(true)
     expect(smallestFittingDiameter(sized(4))).toBe(5)
     expect(smallestFittingDiameter({ ...flute, tries: ['216', '216', '216'] })).toBeNull()
+  })
+
+  it('signale un écart trop grand, sauf entre les deux mains', () => {
+    const [first, second, third] = planHoles(flute).map((hole) => hole.position)
+    expect(second - third).toBeGreaterThan(60)
+    expect(first - second).toBeLessThan(60)
+    expect(findWideGaps(flute)).toEqual([])
+    const long = { ...flute, length: '1000', innerDiameter: '25', tries: ['163', '163', '163'] }
+    expect(findWideGaps(long).length).toBeGreaterThan(0)
+    expect(findWideGaps(long).every(({ gap }) => gap > 60)).toBe(true)
+  })
+})
+
+describe('mesures et notes douteuses', () => {
+  it('reconnaît des degrés Fahrenheit et refuse les températures impossibles', () => {
+    expect(findTubeProblem({ ...flute, temperature: '68' })).toEqual({ kind: 'fahrenheit', fix: { temperature: '20' } })
+    expect(findTubeProblem({ ...flute, temperature: '200' })).toEqual({ kind: 'temperature' })
+    expect(findTubeProblem({ ...flute, temperature: '-50' })).toEqual({ kind: 'temperature' })
+    expect(findTubeProblem({ ...flute, temperature: '35' })).toBeNull()
+  })
+
+  it('accuse la note du trou, pas le tube, quand la suite ne trouve plus sa place', () => {
+    const [first, second] = planHoles(flute)
+    const good = { position: first.position, diameter: 7, frequency: first.target }
+    const wrong = { position: second.position, diameter: 7, frequency: second.target * 0.7 }
+    expect(findMisheardHole({ ...flute, holes: [good] })).toBeNull()
+    expect(findMisheardHole({ ...flute, holes: [good, wrong] })).toEqual({ number: 2 })
+    expect(findMisheardHole({ ...flute, diameters: Array(5).fill(4) })).toBeNull()
   })
 })

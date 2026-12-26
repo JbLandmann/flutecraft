@@ -59,6 +59,9 @@
 .g-unit::after { content: attr(data-unit); position: absolute; right: 11px; top: 0; line-height: 52px; color: var(--muted); font-size: 16px; font-weight: 400; }
 .g-unit input { padding-right: 44px; }
 .g-size { display: grid; gap: 10px; }
+.g-hinted { display: grid; gap: 8px; }
+.g-measures .g-hinted { gap: 5px; }
+.g-measures .g-hinted p { font-size: 15px; line-height: 1.25; }
 .g-sizefield { display: grid; gap: 6px; font-size: 16px; }
 .g-sizefield label { font-weight: 600; }
 .g-sizefield label small { color: var(--muted); font-weight: 400; }

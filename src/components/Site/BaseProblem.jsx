@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { expectedBaseRange, isBasePossible, planHoles, readBaseNote, readTube, smallestFittingDiameter } from '../../utils/drilling'
+import { expectedBaseRange, findMisheardHole, isBasePossible, planHoles, readBaseNote, readTube, smallestFittingDiameter } from '../../utils/drilling'
 import { setRemainingDiameters } from '../../utils/workshop'
 
 // Note du tube nu invraisemblable, ou trous qui ne trouveront pas leur place : le dire avant de percer
@@ -19,7 +19,11 @@ function BaseProblem({ flute, onChange }) {
     const holes = planHoles(flute)
     values.fitting = holes.filter((hole) => hole.position !== null).length
     values.total = holes.length
-    if (values.fitting < values.total) {
+    const misheard = findMisheardHole(flute)
+    if (misheard) {
+      values.number = misheard.number
+      key = 'misheard'
+    } else if (values.fitting < values.total) {
       fitting = smallestFittingDiameter(flute)
       key = fitting ? 'holes_small' : 'no_room'
     }

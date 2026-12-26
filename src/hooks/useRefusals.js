@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { isPlayable, positionRange, readTube } from '../utils/drilling'
+import { isPlayable, isTemperaturePossible, positionRange, readTube } from '../utils/drilling'
 import { MAX_FREQUENCY, MIN_FREQUENCY } from '../utils/tuner'
 import { MIN_DIAMETER, checkDiameter, checkPosition } from '../utils/workshop'
 
@@ -16,6 +16,6 @@ export function useRefusals(flute) {
     diameter: (value) => explain(checkDiameter(flute, value)),
     frequency: (value) => explain(isPlayable(value) ? null : 'frequency'),
     measure: (value) => explain(value > 0 ? null : 'measure'),
-    temperature: (value) => explain(Number.isFinite(value) ? null : 'measure'),
+    temperature: (value) => explain(isTemperaturePossible(value) ? null : 'temperature'),
   }
 }
