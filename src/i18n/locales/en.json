@@ -187,7 +187,7 @@
     "why": {
       "transverse": {
         "question": "What does it change?",
-        "answer": "The holes are calculated the same way. But a side-blown flute’s note moves with your lips, so always blow the same way."
+        "answer": "The holes are calculated the same way. But a side-blown flute’s note moves with your lips, so keep them in the same position when you replay a note."
       },
       "duct": {
         "question": "What does it change?",
@@ -210,8 +210,8 @@
         "answer": "A hole can be widened but not easily filled. Drill small, listen, then widen until you reach the note."
       },
       "breath": {
-        "question": "Why blow the same way?",
-        "answer": "Blowing harder raises the note. If your breath changes, the tool thinks the hole is in the wrong place."
+        "question": "How should I blow?",
+        "answer": "Naturally, the way you play. Blowing a little harder for high notes is normal. What matters is repeating the same gesture each time you replay this note. Otherwise the tool thinks the hole is in the wrong place."
       },
       "cent": {
         "question": "What is a cent?",
@@ -254,7 +254,7 @@
       "volume_hint": "The sound is limited and stops after 3 seconds. Turn your device down first, especially with headphones: the site cannot control it.",
       "attempt": "Try {{number}} of {{total}}.",
       "again": "Good. Stop, then play it again…",
-      "uneven": "Your tries are too different: {{heard}} Hz. Try again with the same breath.",
+      "uneven": "Your tries are too different: {{heard}} Hz. Try again with your natural breath, without forcing.",
       "keep_middle": "Keep {{frequency, number}} Hz",
       "repeat_label": "Tries per note"
     },

@@ -187,7 +187,7 @@
     "why": {
       "transverse": {
         "question": "Qu’est-ce que ça change ?",
-        "answer": "Le calcul des trous est le même. Mais la note d’une traversière bouge avec tes lèvres : il faudra souffler toujours pareil."
+        "answer": "Le calcul des trous est le même. Mais la note d’une traversière bouge avec tes lèvres : garde la même position des lèvres quand tu rejoues une note."
       },
       "duct": {
         "question": "Qu’est-ce que ça change ?",
@@ -210,8 +210,8 @@
         "answer": "Un trou s’agrandit, mais ne se rebouche pas facilement. On perce petit, on écoute, puis on élargit jusqu’à la note."
       },
       "breath": {
-        "question": "Pourquoi souffler pareil ?",
-        "answer": "Souffler plus fort fait monter la note. Si ton souffle change, l’outil croit que c’est le trou qui est mal placé."
+        "question": "Comment souffler ?",
+        "answer": "Naturellement, comme quand tu joues. Il est normal de souffler un peu plus fort dans l’aigu. L’important est de refaire le même geste chaque fois que tu rejoues cette note, sinon l’outil croit que le trou est mal placé."
       },
       "cent": {
         "question": "C’est quoi, un cent ?",
@@ -254,7 +254,7 @@
       "volume_hint": "Le son est limité et s’arrête après 3 secondes. Baisse d’abord le volume de ton appareil, surtout avec un casque : le site ne peut pas le régler.",
       "attempt": "Essai {{number}} sur {{total}}.",
       "again": "Bien. Arrête-toi, puis rejoue…",
-      "uneven": "Tes essais sont trop différents : {{heard}} Hz. Réessaie en soufflant toujours pareil.",
+      "uneven": "Tes essais sont trop différents : {{heard}} Hz. Réessaie avec ton souffle naturel, sans forcer.",
       "keep_middle": "Garder {{frequency, number}} Hz",
       "repeat_label": "Essais par note"
     },
