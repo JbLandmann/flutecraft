@@ -314,7 +314,7 @@
       "drilled": "C’est percé",
       "elsewhere": "J’ai percé ailleurs",
       "actual_position": "Position réelle, en mm, le long du tube (pas en diagonale)",
-      "bad_position": "Entre une position entre 0 et {{max, number}} mm.",
+      "bad_position": "Entre une position entre {{min, number}} et {{max, number}} mm.",
       "play_one": "Laisse le trou 1 ouvert et joue",
       "play": "Laisse les trous 1 à {{number}} ouverts et joue",
       "heard": "Note entendue, pour {{target}} Hz visés",
@@ -341,7 +341,9 @@
       "check_tube": "Vérifier les mesures",
       "no_place_first": "Tes mesures : longueur {{length, number}} mm, intérieur {{bore, number}} mm, paroi {{wall, number}} mm, tube nu à {{frequency}} Hz. Avec elles, aucun endroit ne donne la note du premier trou. L’une d’elles est sans doute fausse.",
       "no_place_next": "Entre le dernier trou percé et l’embouchure, aucun endroit ne donne cette note. La note du trou précédent a peut-être été mal entendue. Sinon, tu peux garder la flûte avec ses trous actuels.",
-      "suspect_closed": "C’est la même note qu’avant ce trou. Vérifie qu’il est bien ouvert."
+      "suspect_closed": "C’est la même note qu’avant ce trou. Vérifie qu’il est bien ouvert.",
+      "verdict_over": "Bien trop haut",
+      "too_high": "Un trou ne se rebouche pas facilement : rejoue pour vérifier. Si la note reste haute, garde-le, ou change la note visée dans l’Atelier."
     },
     "sheet": {
       "title_good": "Ta flûte est juste.",
@@ -373,7 +375,12 @@
       "thin": "Une paroi de moins de 1 mm, c’est très fin. Si tu l’as mesurée en centimètres, écris {{wallThickness}} mm.",
       "fix_thin": "Oui, mettre {{wallThickness}} mm",
       "holes_small": "Avec des trous de cette taille, seuls {{fitting}} sur {{total}} trouvent leur place. À partir de {{diameter, number}} mm, ils la trouvent tous.",
-      "fix_small": "Mettre {{diameter, number}} mm partout"
+      "fix_small": "Mettre {{diameter, number}} mm partout",
+      "range": "L’outil lit les notes entre {{lowest}} et {{highest}} Hz.",
+      "fahrenheit": "C’est trop chaud pour une pièce. Si tu l’as lue en degrés Fahrenheit, ça fait {{temperature}} °C.",
+      "fix_fahrenheit": "Oui, mettre {{temperature}} °C",
+      "temperature": "Cette température est impossible pour une pièce. Écris-la en degrés Celsius, entre −10 et 45.",
+      "misheard": "La note du trou {{number}} est sans doute fausse : avec elle, seuls {{fitting}} trous sur {{total}} trouvent leur place. Rejoue-la et vérifie sa position."
     }
   },
   "home": {
@@ -433,7 +440,8 @@
       "end": "Au bout du tube, à effacer ?",
       "base": "C’est la note du tube nu",
       "repeat": "Même note que le trou d’avant",
-      "replay": "À rejouer"
+      "replay": "À rejouer",
+      "over": "Bien trop haut : rejoue, ou change la note visée"
     },
     "listen_base": "Écouter le tube nu",
     "listen_hole": "Écouter le trou {{number}}, {{note}}",
@@ -452,7 +460,8 @@
       "touches": "Il touche un autre trou.",
       "diameter": "En mm, entre {{smallest}} et {{widest, number}}.",
       "frequency": "En Hz, entre {{lowest}} et {{highest}}.",
-      "measure": "Écris un nombre plus grand que 0."
+      "measure": "Écris un nombre plus grand que 0.",
+      "temperature": "En °C, entre −10 et 45."
     },
     "listen": "Écouter",
     "replay": "Le diamètre a changé : rejoue la note.",
@@ -501,10 +510,14 @@
     "change": "Taille finale : {{diameter, number}} mm. La changer",
     "beyond": "C’est plus grand que les {{diameter, number}} mm que tu voulais. Tu peux aussi garder ce trou comme il est : la suite s’adapte.",
     "problem": {
-      "margin": "Trou {{number}}, {{diameter, number}} mm : c’est très grand pour ce tube. Si la note est trop basse, tu ne pourras presque plus l’agrandir.",
-      "wide": "Trou {{number}}, {{diameter, number}} mm : c’est grand, vérifie que ton doigt le bouche bien.",
-      "small": "Trou {{number}}, {{diameter, number}} mm : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
-      "close": "Les trous {{number}} et {{next}} se touchent presque. Change la taille de l’un des deux."
+      "margin_one": "Trou {{numbers}}, {{diameter, number}} mm : c’est très grand pour ce tube. Si la note est trop basse, tu ne pourras presque plus l’agrandir.",
+      "margin_other": "Trous {{numbers}} : c’est très grand pour ce tube. Si une note est trop basse, tu ne pourras presque plus agrandir.",
+      "wide_one": "Trou {{numbers}}, {{diameter, number}} mm : c’est grand, vérifie que ton doigt le bouche bien.",
+      "wide_other": "Trous {{numbers}} : c’est grand, vérifie que tes doigts les bouchent bien.",
+      "small_one": "Trou {{numbers}}, {{diameter, number}} mm : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
+      "small_other": "Trous {{numbers}} : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
+      "close": "Les trous {{numbers}} se touchent presque. Change la taille de l’un des deux.",
+      "gap": "{{gap}} mm entre les trous {{number}} et {{next}} : tes doigts y arrivent ? Un trou {{number}} plus petit ou un trou {{next}} plus grand les rapproche un peu."
     },
     "less": "{{name}} : 1 mm de moins",
     "more": "{{name}} : 1 mm de plus"

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { TUBE_FIELDS, findThinWall, findTubeProblem, isTubeFilled } from '../../utils/drilling'
+import { TUBE_FIELDS, findThinWall, findTubeProblem, hasNegativeMeasure, isTubeFilled } from '../../utils/drilling'
 import BambooTip from '../../components/Site/BambooTip'
 import TubeProblem from '../../components/Site/TubeProblem'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
@@ -16,6 +16,7 @@ function TubePage() {
   const navigate = useNavigate()
   const { flute, updateFlute } = useOutletContext()
   const [focused, setFocused] = useState('length')
+  const [typing, setTyping] = useState(false)
   // Pas d'alerte pendant la première saisie : « 45 » est peut-être le début de « 450 »
   const [checked, setChecked] = useState(() => isTubeFilled(flute))
   const problem = isTubeFilled(flute) ? findTubeProblem(flute) : null
@@ -63,13 +64,18 @@ function TubePage() {
               placeholder={flute.model?.[field] ?? PLACEHOLDERS[field]}
               value={flute[field]}
               onFocus={() => setFocused(field)}
-              onChange={(event) => updateFlute({ [field]: sanitizeNumericInput(event.target.value) })}
+              onBlur={() => setTyping(false)}
+              onChange={(event) => {
+                setTyping(true)
+                updateFlute({ [field]: sanitizeNumericInput(event.target.value) })
+              }}
             />
           </span>
         </div>
       ))}
       <Why topic="wall" />
       <BambooTip />
+      {!typing && hasNegativeMeasure(flute) && <p className="g-warning" role="status">{t('workshop.refused.measure')}</p>}
       {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
       {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
       <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>

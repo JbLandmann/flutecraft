@@ -29,6 +29,8 @@ export const TUBE_FIELDS = ['length', 'innerDiameter', 'wallThickness', 'tempera
 // En dessous de cet écart on n'agrandit plus ; en dessous du second, la note sonne juste
 export const STOP_CENTS = 10
 export const IN_TUNE_CENTS = 20
+// Au-delà, un trou trop haut ne se rattrape pas sur la suite : mieux vaut rejouer
+export const TOO_HIGH_CENTS = 50
 // Au-delà, la note vient sans doute d'un autre doigté ou d'un autre souffle
 const SUSPECT_CENTS = 250
 const STEADY_TRIES_CENTS = 20
@@ -45,6 +47,12 @@ const SMALL_HOLE = 5
 // À garder pour agrandir à l'oreille, et bois à laisser entre deux trous, en mm
 const WIDENING_MARGIN = 1
 const MIN_WOOD = 3
+// Entre deux doigts voisins, en mm. Les 14 vraies flûtes ne dépassent pas 48 mm
+const MAX_FINGER_GAP = 60
+const FINGERS = 4
+// Températures plausibles pour jouer, en °C
+const MIN_TEMPERATURE = -10
+const MAX_TEMPERATURE = 45
 
 // Des mesures plus petites sont sans doute en centimètres : aucune flûte n'est aussi petite
 const MIN_LENGTH = 100
@@ -90,6 +98,10 @@ export function isTubeFilled(flute) {
   return tube.length > 0 && tube.innerDiameter > 0 && tube.wallThickness > 0 && Number.isFinite(tube.temperature)
 }
 
+// Un champ rempli avec 0 ou un nombre négatif : aucune mesure du tube ne peut l'être
+export const hasNegativeMeasure = (flute) =>
+  ['length', 'innerDiameter', 'wallThickness'].some((field) => flute[field] !== '' && !(parseNumericInput(flute[field]) > 0))
+
 function factorTo(value, minimum) {
   let factor = 1
   while (value * factor < minimum) factor *= 10
@@ -98,13 +110,16 @@ function factorTo(value, minimum) {
 
 const inText = (value) => String(Number(value.toPrecision(6))).replace('.', ',')
 
+export const isTemperaturePossible = (value) => value >= MIN_TEMPERATURE && value <= MAX_TEMPERATURE
+
 /**
  * Mesure du tube impossible, ou null. À appeler sur un tube rempli.
  * kind : 'unit' (centimètres ou mètres, `fix` donne les champs corrigés),
- *        'wall' (diamètre extérieur à la place de la paroi) ou 'bore'.
+ *        'wall' (diamètre extérieur à la place de la paroi), 'bore',
+ *        'fahrenheit' (`fix` donne les degrés Celsius) ou 'temperature'.
  */
 export function findTubeProblem(flute) {
-  const { length, innerDiameter, wallThickness } = readTube(flute)
+  const { length, innerDiameter, wallThickness, temperature } = readTube(flute)
   if (length < MIN_LENGTH || innerDiameter < MIN_BORE) {
     return {
       kind: 'unit',
@@ -118,6 +133,12 @@ export function findTubeProblem(flute) {
   }
   if (innerDiameter >= length / 2) return { kind: 'bore' }
   if (wallThickness >= innerDiameter) return { kind: 'wall' }
+  if (!isTemperaturePossible(temperature)) {
+    const celsius = Math.round(((temperature - 32) * 5) / 9)
+    return temperature > 0 && isTemperaturePossible(celsius)
+      ? { kind: 'fahrenheit', fix: { temperature: inText(celsius) } }
+      : { kind: 'temperature' }
+  }
   return null
 }
 
@@ -204,25 +225,62 @@ export function planHoles(flute) {
 const widestHole = (tube) => Math.min(MAX_HOLE_DIAMETER, tube.innerDiameter * 0.7)
 
 /**
- * Premier trou à percer dont la taille voulue pose problème, ou null.
- * kind : 'margin' (plus rien à agrandir si la note est basse), 'wide' (difficile à boucher),
- *        'small' (plus petit que sur les vraies flûtes) ou 'close' (trop près du suivant).
+ * Tailles qui posent problème parmi les trous à percer : [{ kind, numbers, diameter }].
+ * kind : 'margin' (plus rien à agrandir si la note est basse), 'wide' (difficile à boucher)
+ *        ou 'small' (plus petit que sur les vraies flûtes), un seul groupe par sorte ;
+ *        'close' (trou trop près du suivant), un groupe par paire.
  */
-export function findSizeProblem(flute) {
+export function findSizeProblems(flute) {
   const widest = widestHole(readTube(flute))
   const holes = planHoles(flute)
-  for (const [index, hole] of holes.entries()) {
-    if (index < flute.holes.length || (index === flute.holes.length && flute.draft)) continue
-    const diameter = hole.plannedDiameter
-    const next = holes[index + 1]
-    const found = (kind) => ({ kind, number: index + 1, diameter })
-    if (diameter > widest - WIDENING_MARGIN) return found('margin')
-    if (diameter > WIDE_HOLE) return found('wide')
-    if (diameter < SMALL_HOLE) return found('small')
-    if (hole.position !== null && next && next.position !== null &&
-      hole.position - next.position - (diameter + next.plannedDiameter) / 2 < MIN_WOOD) return found('close')
+  const started = flute.holes.length + (flute.draft ? 1 : 0)
+  const judge = (diameter) => {
+    if (diameter > widest - WIDENING_MARGIN) return 'margin'
+    if (diameter > WIDE_HOLE) return 'wide'
+    return diameter < SMALL_HOLE ? 'small' : null
   }
-  return null
+  const sized = ['margin', 'wide', 'small'].map((kind) => {
+    const numbers = holes.flatMap((hole, i) => (i >= started && judge(hole.plannedDiameter) === kind ? [i + 1] : []))
+    return { kind, numbers, diameter: holes[numbers[0] - 1]?.plannedDiameter }
+  })
+  const close = holes.flatMap((hole, i) => {
+    const next = holes[i + 1]
+    if (i < started || hole.position === null || !next || next.position === null) return []
+    const wood = hole.position - next.position - (hole.plannedDiameter + next.plannedDiameter) / 2
+    return wood < MIN_WOOD ? [{ kind: 'close', numbers: [i + 1, i + 2] }] : []
+  })
+  return [...sized.filter(({ numbers }) => numbers.length > 0), ...close]
+}
+
+/**
+ * Trous voisins peut-être trop écartés pour les doigts : [{ number, gap }], du trou
+ * `number` au suivant. L'écart entre les deux mains ne compte pas : on suppose que le
+ * joueur les place au mieux. Ne regarde que les écarts qui peuvent encore changer.
+ */
+export function findWideGaps(flute) {
+  const holes = planHoles(flute).filter((hole) => hole.position !== null)
+  const started = flute.holes.length + (flute.draft ? 1 : 0)
+  const gaps = holes.slice(1).map((hole, i) => ({ number: i + 1, gap: Math.round(holes[i].position - hole.position) }))
+  // `number` trous pour la main du bas, le reste pour celle du haut
+  const splits = gaps.filter(({ number }) => number <= FINGERS && holes.length - number <= FINGERS)
+  const widest = Math.max(...splits.map(({ gap }) => gap))
+  const betweenHands = splits.find(({ gap }) => gap === widest)
+  return gaps.filter((item) => item !== betweenHands && item.gap > MAX_FINGER_GAP && item.number >= started)
+}
+
+/**
+ * Trou percé après lequel la suite ne trouve plus sa place, alors que le tube seul le
+ * permettait : { number }, ou null. Sa note est sans doute fausse.
+ */
+export function findMisheardHole(flute) {
+  const total = getSemitones(flute).length
+  const fitting = (count) =>
+    planHoles({ ...flute, holes: flute.holes.slice(0, count), draft: count < flute.holes.length ? null : flute.draft })
+      .filter((hole) => hole.position !== null).length
+  if (flute.holes.length === 0 || fitting(flute.holes.length) === total) return null
+  if (planHoles({ ...flute, holes: [], draft: null }).some((hole) => hole.position === null)) return null
+  const index = flute.holes.findIndex((_, i) => fitting(i + 1) < total)
+  return index < 0 ? null : { number: index + 1 }
 }
 
 // Plus petite taille avec laquelle tous les trous à percer trouvent leur place, ou null
