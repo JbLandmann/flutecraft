@@ -67,4 +67,9 @@ describe('flûtes gardées', () => {
     expect(isBlank(copy)).toBe(true)
     expect(cleanFlute(copy)).toEqual(copy)
   })
+
+  it('garde dans le lien qu’une flûte était déjà percée', () => {
+    expect(decodeFlute(encodeFlute({ ...flute, drilled: true })).drilled).toBe(true)
+    expect(decodeFlute(encodeFlute(flute)).drilled).toBe(false)
+  })
 })

@@ -72,7 +72,7 @@ export function calculateEmbouchureCorrection(frequency, holes, flute) {
 
 /**
  * Position (depuis l'embouchure) d'un nouveau trou pour jouer `targetFrequency`.
- * `lowerHoles` : trous ouverts déjà placés plus bas.
+ * `lowerHoles` : trous ouverts déjà placés plus bas, et trous bouchés plus haut s'il y en a.
  * Renvoie null si aucune position ne donne cette note sans chevaucher un autre trou.
  */
 export function solveHolePosition(targetFrequency, diameter, lowerHoles, embouchureCorrection, flute) {
@@ -83,7 +83,7 @@ export function solveHolePosition(targetFrequency, diameter, lowerHoles, embouch
     calculateEmbouchureCorrection(targetFrequency, [...lowerHoles, { position, diameter }], flute) -
     embouchureCorrection;
 
-  const lowest = lowerHoles.reduce(
+  const lowest = lowerHoles.filter((hole) => !hole.closed).reduce(
     (limit, hole) => Math.min(limit, hole.position - (hole.diameter + diameter) / 2),
     flute.length - diameter / 2
   );

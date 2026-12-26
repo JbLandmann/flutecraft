@@ -132,6 +132,10 @@ function WorkshopPage() {
             <Confidence flute={flute} />
             <HoleSize flute={flute} onChange={change} />
             {options.explain && <Explanation topic="size" />}
+            <label className="g-check">
+              <input type="checkbox" checked={flute.drilled} onChange={(event) => change({ drilled: event.target.checked })} />
+              <span>{t('workshop.drilled')}</span>
+            </label>
             <p>{t('workshop.fix_hint')}</p>
             <HoleTable flute={flute} rows={rows} listening={listening} onListen={setListening} onBase={(value) => setBase(asInput(value))} onChange={change} />
           </>

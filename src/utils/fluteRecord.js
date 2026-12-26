@@ -42,7 +42,7 @@ export function cleanFlute(raw) {
     (flute.draft === null || isDraft(flute.draft))
   if (!valid) return null
   const hasModel = isObject(flute.model) && TUBE_FIELDS.every((field) => isText(flute.model[field]))
-  return { ...flute, holes: sortHoles(flute.holes), model: hasModel ? flute.model : null }
+  return { ...flute, holes: sortHoles(flute.holes), drilled: flute.drilled === true, model: hasModel ? flute.model : null }
 }
 
 // Une flûte sans aucune saisie ne mérite pas d'être gardée dans la liste
@@ -58,6 +58,7 @@ export function encodeFlute(flute) {
     readBaseNote(flute).frequency,
     getSemitones(flute),
     flute.holes.map((hole) => [hole.position, hole.diameter, hole.frequency, ...(hole.oval ?? [])]),
+    ...(flute.drilled ? [1] : []),
   ]
   return btoa(JSON.stringify(record)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
@@ -67,13 +68,14 @@ export function decodeFlute(code) {
   if (code.length > MAX_LINK_LENGTH) return null
   try {
     const record = JSON.parse(atob(code.replace(/-/g, '+').replace(/_/g, '/')))
-    const [version, type, tube, base, semitones, holes] = record
+    const [version, type, tube, base, semitones, holes, drilled] = record
     if (version !== LINK_VERSION || holes.length === 0) return null
     const known = Object.keys(SCALES).find((name) => SCALES[name].join() === semitones.join())
     const flute = cleanFlute({
       type: type === 0 ? 'transverse' : 'duct',
       ...Object.fromEntries(TUBE_FIELDS.map((field, i) => [field, asText(tube[i])])),
       tries: Array(3).fill(asText(base)),
+      drilled: drilled === 1,
       scale: known ?? 'custom',
       semitones: known ? null : semitones,
       holes: holes.map(([position, diameter, frequency, ...oval]) => ({ position, diameter, ...(oval.length > 0 && { oval }), frequency })),
