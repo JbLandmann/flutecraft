@@ -3,9 +3,29 @@ import { useTranslation } from 'react-i18next'
 // Part du dessin réservée au bouchon, au-dessus de l'embouchure
 const CORK = 0.08
 
+// Hauteur du dessin (site.css) et écart minimal entre deux distances écrites, en px
+const HEIGHT = 600
+const LABEL_GAP = 19
+
+// De combien remonter chaque distance écrite pour qu'elle ne couvre pas celle du dessous
+function labelShifts(holes, length) {
+  const shifts = holes.map(() => 0)
+  let last = Infinity
+  holes
+    .map(({ position }, index) => ({ index, y: (position / length) * (1 - CORK) * HEIGHT, placed: position !== null }))
+    .filter(({ placed }) => placed)
+    .sort((a, b) => b.y - a.y)
+    .forEach(({ index, y }) => {
+      last = Math.min(y, last - LABEL_GAP)
+      shifts[index] = last - y
+    })
+  return shifts
+}
+
 // La flûte vue de face, embouchure en haut, avec ses trous à l'échelle
 function FluteColumn({ holes, current, drilled, length }) {
   const { t } = useTranslation()
+  const shifts = labelShifts(holes, length)
   const top = (position) => `${(CORK + (position / length) * (1 - CORK)) * 100}%`
 
   return (
@@ -19,7 +39,7 @@ function FluteColumn({ holes, current, drilled, length }) {
         return (
           <span key={index} className={state} style={{ top: top(hole.position) }}>
             <i />
-            <b>{Math.round(hole.position)}</b>
+            <b style={{ marginTop: shifts[index] }}>{Math.round(hole.position)}</b>
           </span>
         )
       })}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
 import BambooTip from '../../components/Site/BambooTip'
 import Confidence from '../../components/Site/Confidence'
+import CutTube from '../../components/Site/CutTube'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
 import HoleSize from '../../components/Site/HoleSize'
@@ -118,7 +119,8 @@ function WorkshopPage() {
           </label>
         </div>
         {options.explain && <Explanation topic="workshop_base" />}
-        {flute.holes.length === 0 && <BambooTip />}
+        {options.explain && flute.holes.length === 0 && <BambooTip />}
+        <CutTube flute={flute} hidden={tubeProblem !== null} onChange={change} />
 
         {tubeProblem && <TubeProblem problem={tubeProblem} onFix={change} />}
         {thinWall && <TubeProblem problem={thinWall} onFix={change} />}
@@ -136,7 +138,7 @@ function WorkshopPage() {
               <input type="checkbox" checked={flute.drilled} onChange={(event) => change({ drilled: event.target.checked })} />
               <span>{t('workshop.drilled')}</span>
             </label>
-            <p>{t('workshop.fix_hint')}</p>
+            {options.explain && <p>{t('workshop.fix_hint')}</p>}
             <HoleTable flute={flute} rows={rows} listening={listening} onListen={setListening} onBase={(value) => setBase(asInput(value))} onChange={change} />
           </>
         )}

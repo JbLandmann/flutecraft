@@ -7,6 +7,7 @@ import { VOLUME_GAINS, canPlayTone } from '../../utils/referenceTone'
 import {
   DEFAULT_TUNER_SETTINGS, HOLD_SECONDS, PAUSE_SECONDS, REPEAT_COUNTS, SENSITIVITY_LEVELS, centsBetween,
 } from '../../utils/tuner'
+import { suspectNote } from '../../utils/drilling'
 import { useNoteName } from '../../hooks/useNoteName'
 import PitchGauge from './PitchGauge'
 
@@ -34,7 +35,7 @@ function Choice({ label, options, value, onChange }) {
 // `autoStart` : le clic qui a affiché l'accordeur vaut déjà demande d'écoute.
 // Un seul appui suffit pour tous les essais : les mains restent sur la flûte.
 // `tries` et `onEach` : la page fixe le nombre d'essais et reçoit chaque note séparément.
-function Tuner({ target, autoStart = false, tries, onNote, onEach }) {
+function Tuner({ target, autoStart = false, tries, onStart, onNote, onEach }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const [settings, update] = usePersistentState('flutecraft-tuner', DEFAULT_TUNER_SETTINGS)
@@ -44,6 +45,7 @@ function Tuner({ target, autoStart = false, tries, onNote, onEach }) {
   const [total, setTotal] = useState(tries ?? settings.repeat)
   const begin = () => {
     setTotal(tries ?? settings.repeat)
+    onStart?.()
     start()
   }
 
@@ -54,6 +56,8 @@ function Tuner({ target, autoStart = false, tries, onNote, onEach }) {
     return () => clearTimeout(timer)
   }, [])
 
+  // À dire pendant l'essai : après trois essais, il est trop tard
+  const octave = target && reading.frequency && suspectNote(reading.frequency, target) === 'octave'
   const active = status === 'asking' || status === 'listening'
   const problem = ['silent', 'uneven', 'denied', 'unavailable'].includes(status)
   const heardText = reading.heard.map((frequency) => t('guide.number', { value: Math.round(frequency * 10) / 10 })).join(' · ')
@@ -81,7 +85,7 @@ function Tuner({ target, autoStart = false, tries, onNote, onEach }) {
           {reading.phase === 'listen' && (
             <p className="g-countdown">
               {reading.frequency
-                ? <><strong>{noteName(reading.frequency)}</strong> {t('guide.tuner.keep_going', { frequency: Math.round(reading.frequency) })}</>
+                ? <><strong>{noteName(reading.frequency)}</strong> {t(octave ? 'guide.tuner.octave' : 'guide.tuner.keep_going', { frequency: Math.round(reading.frequency) })}</>
                 : t('guide.tuner.waiting')}
             </p>
           )}

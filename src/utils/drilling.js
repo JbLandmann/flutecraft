@@ -59,6 +59,8 @@ const MAX_TEMPERATURE = 45
 const MIN_LENGTH = 100
 const MIN_BORE = 4
 const MIN_WALL = 1
+// Une paroi au moins aussi épaisse, sur un intérieur minuscule, est sans doute le diamètre
+const MIN_SWAPPED_BORE = 8
 // Une embouchure allonge rarement la colonne d'air davantage : la note serait trop grave
 const MAX_CORRECTION_RATIO = 0.35
 const MAX_CORRECTION_MARGIN = 80
@@ -116,12 +118,20 @@ export const isTemperaturePossible = (value) => value >= MIN_TEMPERATURE && valu
 
 /**
  * Mesure du tube impossible, ou null. À appeler sur un tube rempli.
- * kind : 'unit' (centimètres ou mètres, `fix` donne les champs corrigés),
+ * kind : 'swap_length' (longueur et diamètre intervertis) ou 'swap_wall' (diamètre et paroi),
+ *        `fix` les remet dans l'ordre, 'unit' (centimètres ou mètres, `fix` donne les champs corrigés),
  *        'wall' (diamètre extérieur à la place de la paroi), 'bore',
  *        'fahrenheit' (`fix` donne les degrés Celsius) ou 'temperature'.
  */
 export function findTubeProblem(flute) {
   const { length, innerDiameter, wallThickness, temperature } = readTube(flute)
+  if (innerDiameter >= MIN_LENGTH && length >= MIN_BORE && length < innerDiameter / 2) {
+    return { kind: 'swap_length', fix: { length: inText(innerDiameter), innerDiameter: inText(length) } }
+  }
+  // Une vraie paroi dépasse rarement le tiers de l'intérieur ; « 2 et 4 » reste sans doute 2 cm et 4 mm
+  if (length >= MIN_LENGTH && innerDiameter >= MIN_WALL && wallThickness >= MIN_SWAPPED_BORE && wallThickness > innerDiameter * 3) {
+    return { kind: 'swap_wall', fix: { innerDiameter: inText(wallThickness), wallThickness: inText(innerDiameter) } }
+  }
   if (length < MIN_LENGTH || innerDiameter < MIN_BORE) {
     return {
       kind: 'unit',

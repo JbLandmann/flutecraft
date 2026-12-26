@@ -2,10 +2,8 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import NumberField from './NumberField'
 
-const STEP = 1
-
 /**
- * Taille en mm : − et + changent de 1 mm, une valeur plus fine se tape. Les boutons
+ * Taille en mm : − et + vont au millimètre entier voisin (de 7,5 à 7 ou 8), le reste se tape. Les boutons
  * restent hors du champ, recréé à chaque nouvelle valeur, pour garder le focus.
  * `label` s'affiche au-dessus ; dans un tableau, passer `aria-label` à la place.
  */
@@ -13,7 +11,7 @@ function SizeField({ label, 'aria-label': name = label, value, disabled = false,
   const { t } = useTranslation()
   const id = useId()
   const button = (direction) => {
-    const next = Math.round((value + direction * STEP) * 100) / 100
+    const next = direction < 0 ? Math.ceil(value) - 1 : Math.floor(value) + 1
     return (
       <button
         type="button"

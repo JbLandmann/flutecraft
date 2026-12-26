@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_FLUTE, planHoles } from './drilling.js'
 import {
-  addHole, checkPosition, deleteRow, doubtPosition, finishDraft, removeHole, setDiameter, setFrequency, setOval, setPlannedDiameter, setPosition, setRemainingDiameters, setScale, settleDraft, shiftNote, workshopRows,
+  addHole, checkPosition, cutTube, deleteRow, doubtPosition, finishDraft, removeHole, setDiameter, setFrequency, setOval, setPlannedDiameter, setPosition, setRemainingDiameters, setScale, settleDraft, shiftNote, workshopRows,
 } from './workshop.js'
 
 const empty = { ...EMPTY_FLUTE, length: '450', innerDiameter: '20', wallThickness: '3', tries: ['350', '350', '350'] }
@@ -153,5 +153,18 @@ describe('Atelier', () => {
     const guided = { ...empty, draft: { step: 'widen', position: 373, diameter: 6, frequency: 383 } }
     expect(settleDraft(guided)).toMatchObject({ draft: null, holes: [{ position: 373, diameter: 6, frequency: 383 }] })
     expect(settleDraft(empty)).toBe(empty)
+  })
+})
+
+describe('cutTube', () => {
+  it('garde les trous restants mais fait rejouer toutes les notes', () => {
+    const cut = cutTube({
+      ...EMPTY_FLUTE, length: '500', innerDiameter: '20', wallThickness: '4', tries: ['216', '216', '216'],
+      holes: [{ position: 525, diameter: 7, frequency: 267 }, { position: 488, diameter: 7, frequency: 286 }],
+      draft: { step: 'done', position: 417, diameter: 7, frequency: 324 },
+    })
+    expect(cut.tries).toEqual(['', '', ''])
+    expect(cut.holes).toEqual([{ position: 488, diameter: 7, frequency: 286, replay: true }])
+    expect(cut.draft).toEqual({ step: 'play', position: 417, diameter: 7, frequency: null })
   })
 })

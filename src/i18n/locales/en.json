@@ -223,7 +223,7 @@
       },
       "workshop_loop": {
         "question": "How do the next holes adjust?",
-        "answer": "Drill small, play, then widen to the suggested diameter. Once a note is entered, the tool refits its calculation and moves the holes still to drill. Change the actual position if your bit slipped."
+        "answer": "Drill small, play, then widen to the suggested diameter. Once a note is entered, the tool refits its calculation and moves the holes still to drill. Change the actual position if your bit slipped. The hertz under each target note allow for the holes still to come above, even when covered, so they differ slightly from a scale worked out by hand."
       },
       "size": {
         "question": "Small or large?",
@@ -265,7 +265,8 @@
       "rest": "Stop and catch your breath…",
       "release": "Stop blowing for a moment…",
       "keep_going": "{{frequency}} Hz, hold the note…",
-      "pause_label": "Pause before each try"
+      "pause_label": "Pause before each try",
+      "octave": "That’s the octave: blow more gently."
     },
     "tube": {
       "title": "Measure your tube",
@@ -306,15 +307,15 @@
       "existing": "Does your flute already have holes? Cover them all to play this note, then",
       "existing_link": "enter its holes in the Workshop.",
       "replay": "Replay",
-      "replay_try": "Replay try {{number}}"
+      "replay_try": "Replay try {{number}}",
+      "cover": "Cover all your holes to play this note."
     },
     "drill": {
       "title": "Hole {{number}} of {{total}}, {{note}}",
       "flute_label": "The flute, mouth hole at the top. Hole {{number}} at {{position}} millimetres.",
       "drill_at": "Drill at",
-      "drill_from": "from the centre of the mouth hole (or the splitting edge), along the tube, with a {{diameter, number}} mm bit.",
-      "drilled": "It’s drilled at {{position, number}} mm",
-      "elsewhere": "I drilled somewhere else",
+      "drilled": "Drilled: {{position, number}} mm, {{diameter, number}} bit",
+      "elsewhere": "Another bit, or another spot?",
       "actual_position": "Actual position, in mm, along the tube (not diagonally)",
       "play_one": "Leave hole 1 open and play",
       "play": "Leave holes 1 to {{number}} open and play",
@@ -325,14 +326,12 @@
       "validate_anyway": "Confirm anyway",
       "widen_to": "Widen to",
       "missing": "{{cents}} cents short of {{note}}.",
-      "widened": "Widened, play again",
+      "widened": "Widened to {{diameter, number}} mm, play again",
       "keep": "Keep this hole as it is",
       "verdict_good": "In tune.",
       "verdict_high": "A bit high",
       "verdict_low": "A bit low",
       "exact": "Right on the note.",
-      "over": "{{cents}} cents above the target.",
-      "under": "{{cents}} cents below the target.",
       "next_adjusts": "The tool uses this to place the next holes.",
       "next_hole": "Go to hole {{number}}",
       "see_sheet": "See the sheet",
@@ -346,7 +345,7 @@
       "verdict_over": "Much too high",
       "too_high": "A hole is not easily filled: play again to check. If the note is still high, keep the hole, or change the target note in the Workshop.",
       "before": "Before drilling, mark the spot and measure again: a hole cannot be moved.",
-      "confirm": "If so, press “It’s drilled at {{position, number}} mm”.",
+      "confirm": "If so, press “Drilled”.",
       "reordered": "It is lower than a hole already drilled: it becomes hole {{number}}. The holes above it will need playing again.",
       "stale_one": "Hole {{numbers}} needs playing again, under “Correct a hole already drilled”.",
       "stale_other": "Holes {{numbers}} need playing again, under “Correct a hole already drilled”.",
@@ -358,7 +357,21 @@
         "far_lower": "Here, the note will be much lower than the target, and widening will probably not be enough. Play it anyway: the next holes adapt. You can also change the target note in the Workshop.",
         "unknown": "This close to the mouth hole, the tool cannot predict the note. Play it anyway: the next holes adapt if they find a place."
       },
-      "cover_above": "Cover the holes above hole {{number}}."
+      "cover_above": "Cover the holes above hole {{number}}.",
+      "drill_from_transverse": "from the centre of the mouth hole, along the tube.",
+      "drill_from_duct": "from the splitting edge, along the tube.",
+      "with": "Drill bit:",
+      "used": "Bit used",
+      "early": "This is where hole {{number}} is planned. If you have already drilled it, cover it with tape and drill hole {{current}} first: holes are played from the bottom up. You will enter this one when its turn comes.",
+      "other_drill": "Don’t have that bit?",
+      "other_drill_hint": "Take the closest one, smaller if possible: you can still widen later. Enter the real size here.",
+      "real_size": "Real size of the hole",
+      "not_smaller": "This hole is already {{diameter, number}} mm.",
+      "lower_it": "To lower this note, narrow the hole with a little wax or tape on its edge, then play again.",
+      "over_one": "{{count}} cent above the target note.",
+      "over_other": "{{count}} cents above the target note.",
+      "under_one": "{{count}} cent below the target note.",
+      "under_other": "{{count}} cents below the target note."
     },
     "sheet": {
       "title_good": "Your flute is in tune.",
@@ -372,12 +385,15 @@
       "diameter": "Ø (mm)",
       "note": "Note",
       "cents": "Cents",
-      "origin": "Distances from the mouth hole, along the tube.",
       "print": "Print the sheet",
       "remake": "Make the same flute again",
       "to_workshop": "Open in the workshop",
       "drawing": "The flute and its holes",
-      "oval": "Oval hole: along the tube × across."
+      "oval": "Oval hole: along the tube × across.",
+      "frequency": "Hz",
+      "played": "Bare tube at {{frequency, number}} Hz, in a room at {{temperature}} °C",
+      "origin_transverse": "Distances from the centre of the mouth hole, along the tube.",
+      "origin_duct": "Distances from the splitting edge, along the tube."
     },
     "problem": {
       "unit": "These look like centimetres. The tool works in millimetres: length {{length}}, inner diameter {{innerDiameter}}, wall {{wallThickness}}. Is that right?",
@@ -396,7 +412,10 @@
       "fix_fahrenheit": "Yes, set it to {{temperature}} °C",
       "temperature": "That temperature is impossible for a room. Enter it in degrees Celsius, between −10 and 45.",
       "misheard": "From hole {{number}} on, only {{fitting}} of {{total}} holes find a place. Check its note and its position. If they are right, you can keep the flute with fewer holes.",
-      "octave": "{{frequency}} Hz is probably the octave: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Blow more gently and play again. If you go on with this note, the positions may be wrong."
+      "octave": "{{frequency}} Hz is probably the octave: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Blow more gently and play again. If you go on with this note, the positions may be wrong.",
+      "swap_length": "The length and the inner diameter look swapped: length {{length}} mm, inside {{innerDiameter}} mm. Is that right?",
+      "swap_wall": "The inner diameter and the wall look swapped: inside {{innerDiameter}} mm, wall {{wallThickness}} mm. Is that right?",
+      "fix_swap": "Yes, swap them back"
     }
   },
   "home": {
@@ -415,7 +434,8 @@
     "remove": "Delete",
     "remove_label": "Delete: {{name}}",
     "confirm": "Delete this flute from this device?",
-    "local": "Your flutes stay in this browser. No account needed."
+    "local": "Your flutes stay in this browser. No account needed.",
+    "in_guide": "Open step by step"
   },
   "workshop": {
     "title": "Workshop",
@@ -482,7 +502,7 @@
     "replay": "Something has changed since this note: play it again.",
     "same_note": "The note is the same",
     "correct": "Correct a hole already drilled",
-    "correct_hint": "Retype a measurement or play the note again. The rest stays as it is. Measure positions along the tube, even for a hole set to one side.",
+    "correct_hint": "Retype a measurement or play the note again. The rest stays as it is. Measure positions along the tube, even for a hole set to one side. Plugged a hole? Erase it, then drill it in its new place.",
     "hole_title": "Hole {{number}}, {{note}}",
     "listen_again": "Play the note again",
     "short": {
@@ -504,7 +524,8 @@
       "top": "That is very close to the mouth hole. Did you really drill at {{position, number}} mm? The tool counts in millimetres.",
       "touches": "It touches another hole. Did you really drill at {{position, number}} mm?",
       "far": "That is far from the advised {{planned}} mm. Did you really drill at {{position, number}} mm?"
-    }
+    },
+    "confirm_erase": "Erase hole {{number}}, at {{position, number}} mm? You will have to enter it again if it still exists."
   },
   "share": {
     "copy": "Copy the sheet’s link",
@@ -538,11 +559,11 @@
       "wide_other": "Holes {{numbers}}: that is large, check that your fingers cover them.",
       "small_one": "Hole {{numbers}}, {{diameter, number}} mm: smaller than on most flutes. The sound may be weak and muffled.",
       "small_other": "Holes {{numbers}}: smaller than on most flutes. The sound may be weak and muffled.",
-      "close": "Holes {{numbers}} almost touch. Change the size of one of them.",
+      "close": "Holes {{numbers}} almost touch. Try another hole size.",
       "gap": "{{gap}} mm between holes {{number}} and {{next}}: can your fingers reach? A smaller hole {{number}} or a larger hole {{next}} brings them a little closer."
     },
-    "less": "{{name}}: 1 mm less",
-    "more": "{{name}}: 1 mm more"
+    "less": "{{name}}: smaller",
+    "more": "{{name}}: larger"
   },
   "confidence": {
     "title": "Confidence in the calculation:",
@@ -559,5 +580,10 @@
       "confirmed": "The last holes sounded within {{cents}} cents of the prediction.",
       "untested": "No hole has tested the calculation yet. It gets better with each note played."
     }
+  },
+  "cut": {
+    "question": "The tube is shorter than before. Did you cut it, or are you only correcting the measurement?",
+    "yes": "I cut it: play everything again",
+    "no": "Just correcting it"
   }
 }
