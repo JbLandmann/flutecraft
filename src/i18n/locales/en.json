@@ -284,7 +284,9 @@
       "temperature": "Temperature",
       "temperature_hint": "of the room",
       "next": "Play the first note",
-      "model": "No two tubes are the same, so measure this one. The grey values are those of the original flute."
+      "model": "No two tubes are the same, so measure this one. The grey values are those of the original flute.",
+      "checks": "What does the tool check?",
+      "checks_answer": "It only refuses what looks like no flute at all: under 100 mm long, under 4 mm inside, an inside wider than half the length, a wall thicker than the inside, or a temperature outside −10 to 45 °C. It cannot know whether your measurements are right."
     },
     "note": {
       "title": "Play the tube with no holes",
@@ -311,10 +313,9 @@
       "flute_label": "The flute, mouth hole at the top. Hole {{number}} at {{position}} millimetres.",
       "drill_at": "Drill at",
       "drill_from": "from the centre of the mouth hole (or the splitting edge), along the tube, with a {{diameter, number}} mm bit.",
-      "drilled": "It’s drilled",
+      "drilled": "It’s drilled at {{position, number}} mm",
       "elsewhere": "I drilled somewhere else",
       "actual_position": "Actual position, in mm, along the tube (not diagonally)",
-      "bad_position": "Enter a position between {{min, number}} and {{max, number}} mm.",
       "play_one": "Leave hole 1 open and play",
       "play": "Leave holes 1 to {{number}} open and play",
       "heard": "Note heard, target {{target}} Hz",
@@ -343,7 +344,21 @@
       "no_place_next": "No spot between the last drilled hole and the embouchure gives this note. The previous hole’s note may have been misheard. Otherwise, you can keep the flute with the holes it has.",
       "suspect_closed": "This is the same note as before this hole. Check that it is open.",
       "verdict_over": "Much too high",
-      "too_high": "A hole is not easily filled: play again to check. If the note is still high, keep the hole, or change the target note in the Workshop."
+      "too_high": "A hole is not easily filled: play again to check. If the note is still high, keep the hole, or change the target note in the Workshop.",
+      "before": "Before drilling, mark the spot and measure again: a hole cannot be moved.",
+      "confirm": "If so, press “It’s drilled at {{position, number}} mm”.",
+      "reordered": "It is lower than a hole already drilled: it becomes hole {{number}}. The holes above it will need playing again.",
+      "stale_one": "Hole {{numbers}} needs playing again, under “Correct a hole already drilled”.",
+      "stale_other": "Holes {{numbers}} need playing again, under “Correct a hole already drilled”.",
+      "effect": {
+        "same": "The note will hardly change.",
+        "higher": "Here, the note will be about {{cents}} cents higher at the planned size. You will probably widen less.",
+        "lower": "Here, the note will be about {{cents}} cents lower at the planned size. You will probably widen more.",
+        "far_higher": "Here, the note will be much higher than the target, and the size will probably not make up for it. Play it anyway: the next holes adapt. You can also change the target note in the Workshop.",
+        "far_lower": "Here, the note will be much lower than the target, and widening will probably not be enough. Play it anyway: the next holes adapt. You can also change the target note in the Workshop.",
+        "unknown": "This close to the mouth hole, the tool cannot predict the note. Play it anyway: the next holes adapt if they find a place."
+      },
+      "cover_above": "Cover the holes above hole {{number}}."
     },
     "sheet": {
       "title_good": "Your flute is in tune.",
@@ -369,7 +384,7 @@
       "fix": "Yes, correct my measurements",
       "bore": "The inner diameter is too large for this length. Check that the two are not swapped.",
       "wall": "The wall is thicker than the inside of the tube. Measure only the thickness of the edge, not the outer diameter.",
-      "too_high": "{{frequency}} Hz is too high: a {{length, number}} mm tube sounds between {{low}} and {{high}} Hz. You may be playing the octave, so blow more gently. Otherwise, check the length.",
+      "too_high": "{{frequency}} Hz is higher than expected: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Check the length. If it is right, go on: the calculation starts from your note.",
       "too_low": "{{frequency}} Hz is very low: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Check that the bottom of the tube is open, and the length. Otherwise some holes will have no room.",
       "no_room": "With these measurements, only {{fitting}} of {{total}} holes find a place. Check the wall, the length and the note.",
       "thin": "A wall under 1 mm is very thin. If you measured it in centimetres, enter {{wallThickness}} mm.",
@@ -380,7 +395,8 @@
       "fahrenheit": "That is too hot for a room. If you read it in degrees Fahrenheit, it is {{temperature}} °C.",
       "fix_fahrenheit": "Yes, set it to {{temperature}} °C",
       "temperature": "That temperature is impossible for a room. Enter it in degrees Celsius, between −10 and 45.",
-      "misheard": "The note of hole {{number}} is probably wrong: with it, only {{fitting}} of {{total}} holes find a place. Play it again and check its position."
+      "misheard": "From hole {{number}} on, only {{fitting}} of {{total}} holes find a place. Check its note and its position. If they are right, you can keep the flute with fewer holes.",
+      "octave": "{{frequency}} Hz is probably the octave: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Blow more gently and play again. If you go on with this note, the positions may be wrong."
     }
   },
   "home": {
@@ -455,16 +471,14 @@
     "remove_hole": "Remove hole {{number}}",
     "fix_hint": "Tap a measurement to replace it, or “Listen” to play a note again. × erases the row and leaves the others alone. Enter a forgotten hole in the next row and it moves to its place. Measure positions along the tube, not diagonally.",
     "refused": {
-      "end": "Too close to the bottom. The note without holes goes in “Bare tube note”.",
-      "position": "In mm from the embouchure, between {{min}} and {{max}}.",
-      "touches": "It touches another hole.",
       "diameter": "In mm, between {{smallest}} and {{widest, number}}.",
       "frequency": "In Hz, between {{lowest}} and {{highest}}.",
       "measure": "Enter a number greater than 0.",
-      "temperature": "In °C, between −10 and 45."
+      "temperature": "In °C, between −10 and 45.",
+      "outside": "Outside the tube, which is {{length, number}} mm long."
     },
     "listen": "Listen",
-    "replay": "The diameter changed: play the note again.",
+    "replay": "Something has changed since this note: play it again.",
     "same_note": "The note is the same",
     "correct": "Correct a hole already drilled",
     "correct_hint": "Retype a measurement or play the note again. The rest stays as it is. Measure positions along the tube, even for a hole set to one side.",
@@ -482,6 +496,13 @@
       "across": "Across",
       "hint": "Measure the hole both ways. If it is round, leave this empty.",
       "same_as": "Counts as a round hole of {{diameter, number}} mm. If it is round, enter the same size twice."
+    },
+    "doubt": {
+      "yes": "Yes",
+      "end": "That is almost at the end of the tube. Did you really drill at {{position, number}} mm?",
+      "top": "That is very close to the mouth hole. Did you really drill at {{position, number}} mm? The tool counts in millimetres.",
+      "touches": "It touches another hole. Did you really drill at {{position, number}} mm?",
+      "far": "That is far from the advised {{planned}} mm. Did you really drill at {{position, number}} mm?"
     }
   },
   "share": {
@@ -521,5 +542,19 @@
     },
     "less": "{{name}}: 1 mm less",
     "more": "{{name}}: 1 mm more"
+  },
+  "confidence": {
+    "title": "Confidence in the calculation:",
+    "low": "low",
+    "medium": "medium",
+    "good": "good",
+    "reason": {
+      "octave": "You may have played the octave of the bare tube.",
+      "surprising": "The bare tube’s note is surprising for this length.",
+      "unsteady": "Your bare tube tries differ by {{cents}} cents.",
+      "holes": "One of the last holes sounded {{cents}} cents away from the prediction.",
+      "confirmed": "The last holes sounded within {{cents}} cents of the prediction.",
+      "untested": "No hole has tested the calculation yet. It gets better with each note played."
+    }
   }
 }
