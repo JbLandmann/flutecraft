@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FRAME_SIZE, centsBetween, createNoteCollector, createPitchReader } from './tuner.js'
+import { FRAME_SIZE, centsBetween, createNoteCollector, createPitchReader, createRepeatCollector } from './tuner.js'
 
 const SAMPLE_RATE = 48000
 
@@ -85,5 +85,38 @@ describe('note tenue', () => {
   it('repart de zéro après un silence, mais tolère une lecture manquée', () => {
     expect(play([...held(440, 15), ...held(null, 10), ...held(440, 15)])).toBeNull()
     expect(play([...held(440, 15), null, ...held(440, 15)]).note).toBe(440)
+  })
+})
+
+describe('plusieurs essais de la même note', () => {
+  // Joue chaque note 1,2 s, avec un silence entre deux ; renvoie la dernière réponse
+  function playTries(frequencies, silenceMs = 500) {
+    const collect = createRepeatCollector(1000, 3)
+    let time = 0
+    let answer
+    for (const frequency of frequencies) {
+      for (const [value, duration] of [[frequency, 1200], [null, silenceMs]]) {
+        for (let elapsed = 0; elapsed < duration; elapsed += 40) {
+          answer = collect(value, time)
+          time += 40
+          if (answer.result) return answer
+        }
+      }
+    }
+    return answer
+  }
+
+  it('garde la note du milieu', () => {
+    expect(playTries([266.9, 269.6, 268]).result).toEqual({ frequency: 268, even: true })
+  })
+
+  it('signale des essais qui se contredisent, comme le trou 5 de la première vraie flûte', () => {
+    expect(playTries([441.3, 419.4, 420]).result).toEqual({ frequency: 420, even: false })
+  })
+
+  it('ne compte pas trois fois la même note tenue sans pause', () => {
+    const { heard, result } = playTries([268, 268, 268], 0)
+    expect(heard).toEqual([268])
+    expect(result).toBeNull()
   })
 })

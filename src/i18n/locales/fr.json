@@ -251,7 +251,12 @@
         "medium": "Moyen",
         "high": "Fort"
       },
-      "volume_hint": "Le son est limité et s’arrête après 3 secondes. Baisse d’abord le volume de ton appareil, surtout avec un casque : le site ne peut pas le régler."
+      "volume_hint": "Le son est limité et s’arrête après 3 secondes. Baisse d’abord le volume de ton appareil, surtout avec un casque : le site ne peut pas le régler.",
+      "attempt": "Essai {{number}} sur {{total}}.",
+      "again": "Bien. Arrête-toi, puis rejoue…",
+      "uneven": "Tes essais sont trop différents : {{heard}} Hz. Réessaie en soufflant toujours pareil.",
+      "keep_middle": "Garder {{frequency, number}} Hz",
+      "repeat_label": "Essais par note"
     },
     "tube": {
       "title": "Mesure ton tube",

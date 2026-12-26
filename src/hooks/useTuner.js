@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FRAME_SIZE, createNoteCollector, createPitchReader } from '../utils/tuner'
+import { FRAME_SIZE, createRepeatCollector, createPitchReader } from '../utils/tuner'
 
+const NO_READING = { frequency: null, progress: 0, heard: [], waiting: false, uneven: null }
 const READ_EVERY_MS = 40
 const GIVE_UP_MS = 30000
 
@@ -15,12 +16,13 @@ function release(session) {
 }
 
 /**
- * Écoute le micro jusqu'à entendre une note tenue, puis appelle `onNote(Hz)` et coupe le micro.
- * status : 'idle' | 'asking' | 'listening' | 'silent' | 'denied' | 'unavailable'
+ * Écoute le micro jusqu'à entendre `repeat` notes tenues, puis appelle `onNote(Hz)` avec leur
+ * médiane et coupe le micro. Si elles se contredisent, `reading.uneven` propose la médiane.
+ * status : 'idle' | 'asking' | 'listening' | 'silent' | 'uneven' | 'denied' | 'unavailable'
  */
-export function useTuner({ sensitivity, hold }, onNote) {
+export function useTuner({ sensitivity, hold, repeat }, onNote) {
   const [status, setStatus] = useState('idle')
-  const [reading, setReading] = useState({ frequency: null, progress: 0 })
+  const [reading, setReading] = useState(NO_READING)
   const current = useRef(null)
   const latestOnNote = useRef(onNote)
 
@@ -29,11 +31,11 @@ export function useTuner({ sensitivity, hold }, onNote) {
     latestOnNote.current = onNote
   }, [onNote])
 
-  const finish = useCallback((nextStatus) => {
+  const finish = useCallback((nextStatus, lastReading = NO_READING) => {
     release(current.current)
     current.current = null
     setStatus(nextStatus)
-    setReading({ frequency: null, progress: 0 })
+    setReading(lastReading)
   }, [])
 
   useEffect(() => () => {
@@ -73,22 +75,29 @@ export function useTuner({ sensitivity, hold }, onNote) {
 
     const samples = new Float32Array(FRAME_SIZE)
     const readPitch = createPitchReader(sensitivity)
-    const collect = createNoteCollector(hold * 1000)
-    const startedAt = performance.now()
+    const collect = createRepeatCollector(hold * 1000, repeat)
+    let lastNoteAt = performance.now()
+    let count = 0
 
     setStatus('listening')
     session.timer = setInterval(() => {
       const now = performance.now()
       analyser.getFloatTimeDomainData(samples)
       const frequency = readPitch(samples, context.sampleRate)
-      const { progress, note } = collect(frequency, now)
-      if (note !== null) {
+      const { progress, heard, waiting, result } = collect(frequency, now)
+      if (heard.length > count) {
+        count = heard.length
+        lastNoteAt = now
+      }
+      if (result?.even) {
         finish('idle')
-        latestOnNote.current(note)
-      } else if (now - startedAt > GIVE_UP_MS) {
+        latestOnNote.current(result.frequency)
+      } else if (result) {
+        finish('uneven', { ...NO_READING, heard: [...heard], uneven: result.frequency })
+      } else if (now - lastNoteAt > GIVE_UP_MS) {
         finish('silent')
       } else {
-        setReading({ frequency, progress })
+        setReading({ frequency, progress, heard: [...heard], waiting, uneven: null })
       }
     }, READ_EVERY_MS)
   }

@@ -55,6 +55,7 @@ function NotePage() {
       </div>
       {nextTry >= 0 && (
         <Tuner
+          single
           key={chosen === null ? 'next' : `again${chosen}`}
           autoStart={chosen !== null}
           onNote={(frequency) => {

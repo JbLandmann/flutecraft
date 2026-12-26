@@ -4,7 +4,7 @@ import { useTuner } from '../../hooks/useTuner'
 import { useReferenceTone } from '../../hooks/useReferenceTone'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import { VOLUME_GAINS, canPlayTone } from '../../utils/referenceTone'
-import { DEFAULT_TUNER_SETTINGS, HOLD_DURATIONS, SENSITIVITY_LEVELS, centsBetween } from '../../utils/tuner'
+import { DEFAULT_TUNER_SETTINGS, HOLD_DURATIONS, REPEAT_COUNTS, SENSITIVITY_LEVELS, centsBetween } from '../../utils/tuner'
 import { useNoteName } from '../../hooks/useNoteName'
 import PitchGauge from './PitchGauge'
 
@@ -30,11 +30,12 @@ function Choice({ label, options, value, onChange }) {
 
 // Écoute une note au micro. Avec `target`, montre l'écart et peut faire entendre la note visée.
 // `autoStart` : le clic qui a affiché l'accordeur vaut déjà demande d'écoute.
-function Tuner({ target, autoStart = false, onNote }) {
+// `single` : une seule note par écoute, quand la page demande elle-même plusieurs essais.
+function Tuner({ target, autoStart = false, single = false, onNote }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const [settings, update] = usePersistentState('flutecraft-tuner', DEFAULT_TUNER_SETTINGS)
-  const { status, reading, start, stop } = useTuner(settings, onNote)
+  const { status, reading, start, stop } = useTuner({ ...settings, repeat: single ? 1 : settings.repeat }, onNote)
   const tone = useReferenceTone()
 
   const startNow = useRef(autoStart ? start : null)
@@ -45,17 +46,24 @@ function Tuner({ target, autoStart = false, onNote }) {
   }, [])
 
   const active = status === 'asking' || status === 'listening'
-  const problem = ['silent', 'denied', 'unavailable'].includes(status)
+  const problem = ['silent', 'uneven', 'denied', 'unavailable'].includes(status)
+  const heardText = reading.heard.map((frequency) => t('guide.number', { value: Math.round(frequency * 10) / 10 })).join(' · ')
   const choices = (group, values) => values.map((value) => ({ value, label: t(`guide.tuner.${group}.${value}`) }))
 
   return (
     <div className="g-tuner">
       {active ? (
         <div className="g-live">
+          {!single && settings.repeat > 1 && (
+            <p>
+              <strong>{t('guide.tuner.attempt', { number: Math.min(reading.heard.length + 1, settings.repeat), total: settings.repeat })}</strong>
+              {heardText && ` ${heardText} Hz`}
+            </p>
+          )}
           <p className="g-live-note">
             {reading.frequency
               ? <><strong>{noteName(reading.frequency)}</strong> {Math.round(reading.frequency)} Hz</>
-              : t(status === 'asking' ? 'guide.tuner.asking' : 'guide.tuner.waiting')}
+              : t(status === 'asking' ? 'guide.tuner.asking' : reading.waiting ? 'guide.tuner.again' : 'guide.tuner.waiting')}
           </p>
           {target && <PitchGauge cents={reading.frequency ? centsBetween(reading.frequency, target) : null} />}
           <progress max="1" value={reading.progress} aria-label={t('guide.tuner.hold_progress')} />
@@ -74,7 +82,12 @@ function Tuner({ target, autoStart = false, onNote }) {
           {t('guide.tuner.listen')}
         </button>
       )}
-      {problem && <p className="g-warning" role="status">{t(`guide.tuner.${status}`)}</p>}
+      {problem && <p className="g-warning" role="status">{t(`guide.tuner.${status}`, { heard: heardText })}</p>}
+      {status === 'uneven' && (
+        <button type="button" className="g-second" onClick={() => onNote(reading.uneven)}>
+          {t('guide.tuner.keep_middle', { frequency: Math.round(reading.uneven * 10) / 10 })}
+        </button>
+      )}
 
       {canPlayTone(target) && !active && (
         <button
@@ -101,6 +114,14 @@ function Tuner({ target, autoStart = false, onNote }) {
             value={settings.hold}
             onChange={(hold) => update({ hold })}
           />
+          {!single && (
+            <Choice
+              label={t('guide.tuner.repeat_label')}
+              options={REPEAT_COUNTS.map((value) => ({ value, label: String(value) }))}
+              value={settings.repeat}
+              onChange={(repeat) => update({ repeat })}
+            />
+          )}
           {canPlayTone(target) && (
             <>
               <Choice
