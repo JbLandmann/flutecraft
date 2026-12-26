@@ -6,6 +6,7 @@ import { readBaseNote } from '../../utils/drilling'
 import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../utils/workshop'
 import NumberField from '../../components/Site/NumberField'
 import OvalFields from '../../components/Site/OvalFields'
+import SizeField from '../../components/Site/SizeField'
 import Tuner from '../../components/Tuner/Tuner'
 
 const COLUMNS = ['hole', 'note', 'planned_diameter', 'planned', 'position', 'diameter', 'frequency', 'result', 'delete']
@@ -101,8 +102,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                   </div>
                 </td>
                 <td>
-                  <NumberField
-                    key={row.plannedDiameter}
+                  <SizeField
                     aria-label={label('planned_diameter')}
                     value={row.plannedDiameter}
                     disabled={started}
@@ -122,8 +122,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                   />
                 </td>
                 <td>
-                  <NumberField
-                    key={reachable ? row.diameter : 'empty'}
+                  <SizeField
                     aria-label={label('diameter')}
                     value={reachable ? row.diameter : null}
                     disabled={!reachable || row.position === null}

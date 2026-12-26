@@ -505,6 +505,8 @@
       "wide": "Hole {{number}}, {{diameter, number}} mm: that is large, check that your finger covers it.",
       "small": "Hole {{number}}, {{diameter, number}} mm: smaller than on most flutes. The sound may be weak and muffled.",
       "close": "Holes {{number}} and {{next}} almost touch. Change the size of one of them."
-    }
+    },
+    "less": "{{name}}: 1 mm less",
+    "more": "{{name}}: 1 mm more"
   }
 }

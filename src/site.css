@@ -59,8 +59,14 @@
 .g-unit::after { content: attr(data-unit); position: absolute; right: 11px; top: 0; line-height: 52px; color: var(--muted); font-size: 16px; font-weight: 400; }
 .g-unit input { padding-right: 44px; }
 .g-size { display: grid; gap: 10px; }
-.g-size label { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 16px; font-weight: 600; }
-.g-workshop .g-size .g-pair { max-width: 460px; }
+.g-sizefield { display: grid; gap: 6px; font-size: 16px; }
+.g-sizefield label { font-weight: 600; }
+.g-sizefield label small { color: var(--muted); font-weight: 400; }
+.g-stepper { display: flex; gap: 8px; max-width: 260px; }
+.g-stepper > div { flex: 1; min-width: 0; }
+.g-stepper button { flex: none; width: 52px; height: 52px; border: 1.5px solid var(--muted); border-radius: 6px; background: var(--paper); font-size: 24px; font-weight: 700; touch-action: manipulation; }
+.g-stepper button:disabled { opacity: .4; }
+.site .g-stepper input { padding: 0 6px; text-align: center; }
 .g-tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .g-tries label, .g-heard { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
 
@@ -197,12 +203,12 @@
 .site .g-holes .g-link { min-height: 0; padding: 0; font-size: 15px; text-align: left; }
 .site .g-holes .g-shape { display: block; min-height: 32px; }
 .g-oval { display: grid; gap: 10px; }
-.g-oval label { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
-.g-oval label small { display: inline; color: var(--muted); font-weight: 400; }
-.site .g-oval input { width: 100%; }
+.g-holes .g-stepper { gap: 4px; }
+.g-holes .g-stepper button { width: 44px; height: 44px; border-color: var(--line); font-size: 20px; }
+.site .g-holes .g-stepper input { width: 100%; min-width: 58px; text-align: center; }
 .g-corrections fieldset { display: grid; gap: 12px; min-width: 0; margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1.5px solid var(--line); }
 .g-corrections legend { float: left; font-weight: 700; }
-.g-corrections label small { display: block; color: var(--muted); font-weight: 400; }
+.g-corrections .g-pair label small { display: block; color: var(--muted); font-weight: 400; }
 .site .g-corrections input { width: 100%; padding: 0 6px; font-size: 18px; }
 .g-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .site .g-heading .g-second { width: auto; }

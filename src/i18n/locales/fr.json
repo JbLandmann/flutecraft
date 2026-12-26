@@ -505,6 +505,8 @@
       "wide": "Trou {{number}}, {{diameter, number}} mm : c’est grand, vérifie que ton doigt le bouche bien.",
       "small": "Trou {{number}}, {{diameter, number}} mm : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
       "close": "Les trous {{number}} et {{next}} se touchent presque. Change la taille de l’un des deux."
-    }
+    },
+    "less": "{{name}} : 1 mm de moins",
+    "more": "{{name}} : 1 mm de plus"
   }
 }
