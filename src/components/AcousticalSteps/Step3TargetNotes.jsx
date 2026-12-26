@@ -52,6 +52,12 @@ function DiameterInput({ value, onChange }) {
   )
 }
 
+// Gap between the note played and the note aimed at (100 cents = 1 semitone)
+function CentsOff({ note }) {
+  const cents = Math.round(1200 * Math.log2(note.measuredFrequency / note.frequency))
+  return <span style={{ fontWeight: 'normal', fontSize: '0.85em' }}>({cents > 0 ? '+' : ''}{cents} cents)</span>
+}
+
 function Step3TargetNotes({
   targetNotes,
   maxNotes,
@@ -198,14 +204,14 @@ function Step3TargetNotes({
                 </div>
               ) : (
                 <div style={{ alignSelf: 'center' }}>
-                  <label style={{ display: 'block', marginBottom: '5px', fontSize: '0.95em', color: '#6d5738', fontWeight: 600, textAlign: 'center' }}>{t('step3_target_frequency')}</label>
+                  <label style={{ display: 'block', marginBottom: '5px', fontSize: '0.95em', color: '#6d5738', fontWeight: 600, textAlign: 'center' }}>{t('step3_measured_frequency')}</label>
                   <div style={{
                     padding: '12px 15px',
                     width: '120px',
                     fontWeight: 'bold',
                     textAlign: 'center'
                   }}>
-                    {roundToHalf(note.frequency)}
+                    {roundToHalf(note.measuredFrequency)} <CentsOff note={note} />
                   </div>
                 </div>
               )}

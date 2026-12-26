@@ -1,0 +1,212 @@
+[
+  {
+    "name": "Fifre érable Sib",
+    "length": 337.0,
+    "innerDiameter": 12.4,
+    "temperature": 20,
+    "baseFrequency": 464.48,
+    "holes": [
+      {"position": 277.0, "diameter": 6.4, "wallThickness": 3.0, "frequency": 535.92},
+      {"position": 252.0, "diameter": 8.1, "wallThickness": 3.3, "frequency": 596.41},
+      {"position": 230.5, "diameter": 6.2, "wallThickness": 3.6, "frequency": 631.89},
+      {"position": 197.5, "diameter": 7.0, "wallThickness": 3.9, "frequency": 721.31},
+      {"position": 173.5, "diameter": 7.0, "wallThickness": 4.1, "frequency": 806.78},
+      {"position": 150.5, "diameter": 6.2, "wallThickness": 4.2, "frequency": 865.81}
+    ]
+  },
+  {
+    "name": "Whistle Feadog ré",
+    "length": 265.5,
+    "innerDiameter": 12.0,
+    "temperature": 20,
+    "baseFrequency": 579.66,
+    "holes": [
+      {"position": 226.5, "diameter": 6.9, "wallThickness": 0.35, "frequency": 654.52},
+      {"position": 201.0, "diameter": 7.7, "wallThickness": 0.35, "frequency": 729.86},
+      {"position": 183.5, "diameter": 5.7, "wallThickness": 0.35, "frequency": 780.65},
+      {"position": 161.0, "diameter": 5.6, "wallThickness": 0.35, "frequency": 857.6},
+      {"position": 138.0, "diameter": 6.6, "wallThickness": 0.35, "frequency": 991.58},
+      {"position": 117.5, "diameter": 5.0, "wallThickness": 0.35, "frequency": 1108.26}
+    ]
+  },
+  {
+    "name": "Whistle PVC ré",
+    "length": 267.5,
+    "innerDiameter": 11.9,
+    "temperature": 20,
+    "baseFrequency": 574.32,
+    "holes": [
+      {"position": 227.5, "diameter": 7.57, "wallThickness": 1.9, "frequency": 643.2},
+      {"position": 203.0, "diameter": 7.95, "wallThickness": 1.9, "frequency": 715.08},
+      {"position": 186.5, "diameter": 5.97, "wallThickness": 1.9, "frequency": 763.0},
+      {"position": 158.5, "diameter": 5.92, "wallThickness": 1.9, "frequency": 861.89},
+      {"position": 139.5, "diameter": 5.9, "wallThickness": 1.9, "frequency": 949.16},
+      {"position": 117.0, "diameter": 5.55, "wallThickness": 1.9, "frequency": 1087.87}
+    ]
+  },
+  {
+    "name": "Whistle PVC BP8",
+    "length": 269.0,
+    "innerDiameter": 11.9,
+    "temperature": 20,
+    "baseFrequency": 587.0,
+    "holes": [
+      {"position": 229.0, "diameter": 6.35, "wallThickness": 2.0, "frequency": 652.0},
+      {"position": 205.0, "diameter": 6.35, "wallThickness": 2.0, "frequency": 719.0},
+      {"position": 188.0, "diameter": 4.76, "wallThickness": 2.0, "frequency": 764.0},
+      {"position": 162.5, "diameter": 5.56, "wallThickness": 2.0, "frequency": 861.0},
+      {"position": 144.0, "diameter": 5.56, "wallThickness": 2.0, "frequency": 954.0},
+      {"position": 123.0, "diameter": 4.76, "wallThickness": 2.0, "frequency": 1060.0}
+    ]
+  },
+  {
+    "name": "NAF Switzer La 0.75",
+    "length": 333.2,
+    "innerDiameter": 19.0,
+    "temperature": 21.1,
+    "baseFrequency": 436.46,
+    "holes": [
+      {"position": 220.3, "diameter": 5.61, "wallThickness": 4.78, "frequency": 515.15},
+      {"position": 194.1, "diameter": 5.89, "wallThickness": 4.78, "frequency": 576.91},
+      {"position": 167.8, "diameter": 5.84, "wallThickness": 4.78, "frequency": 641.23},
+      {"position": 137.7, "diameter": 5.69, "wallThickness": 4.78},
+      {"position": 118.7, "diameter": 6.43, "wallThickness": 4.78},
+      {"position": 99.6, "diameter": 5.87, "wallThickness": 4.78}
+    ]
+  },
+  {
+    "name": "NAF Switzer La 0.8",
+    "length": 328.5,
+    "innerDiameter": 20.3,
+    "temperature": 21.1,
+    "baseFrequency": 436.2,
+    "holes": [
+      {"position": 215.4, "diameter": 6.1, "wallThickness": 4.78, "frequency": 513.67},
+      {"position": 189.9, "diameter": 6.45, "wallThickness": 4.78, "frequency": 574.91},
+      {"position": 164.4, "diameter": 6.48, "wallThickness": 4.78, "frequency": 640.86},
+      {"position": 135.6, "diameter": 6.4, "wallThickness": 4.78},
+      {"position": 116.6, "diameter": 7.21, "wallThickness": 4.78},
+      {"position": 97.5, "diameter": 6.48, "wallThickness": 4.78}
+    ]
+  },
+  {
+    "name": "NAF Switzer Sol",
+    "length": 376.2,
+    "innerDiameter": 20.3,
+    "temperature": 22.2,
+    "baseFrequency": 388.39,
+    "holes": [
+      {"position": 249.7, "diameter": 5.69, "wallThickness": 4.72, "frequency": 457.63},
+      {"position": 220.5, "diameter": 5.99, "wallThickness": 4.72, "frequency": 513.08},
+      {"position": 191.3, "diameter": 5.94, "wallThickness": 4.72, "frequency": 559.19},
+      {"position": 155.4, "diameter": 5.61, "wallThickness": 4.72},
+      {"position": 134.7, "diameter": 6.4, "wallThickness": 4.72},
+      {"position": 114.1, "diameter": 5.89, "wallThickness": 4.72}
+    ]
+  },
+  {
+    "name": "NAF test La étroit",
+    "length": 301.4,
+    "innerDiameter": 19.6,
+    "temperature": 20.3,
+    "baseFrequency": 434.95,
+    "holes": [
+      {"position": 209.0, "diameter": 7.85, "wallThickness": 4.22, "frequency": 517.24},
+      {"position": 181.5, "diameter": 8.0, "wallThickness": 4.22, "frequency": 579.91},
+      {"position": 152.8, "diameter": 7.85, "wallThickness": 4.22, "frequency": 651.68},
+      {"position": 128.7, "diameter": 7.21, "wallThickness": 4.22, "frequency": 726.02},
+      {"position": 107.1, "diameter": 7.37, "wallThickness": 4.22, "frequency": 811.64},
+      {"position": 85.5, "diameter": 6.25, "wallThickness": 4.22, "frequency": 903.17}
+    ]
+  },
+  {
+    "name": "NAF test La large",
+    "length": 309.2,
+    "innerDiameter": 18.5,
+    "temperature": 20.3,
+    "baseFrequency": 445.11,
+    "holes": [
+      {"position": 221.3, "diameter": 7.62, "wallThickness": 3.96, "frequency": 526.28},
+      {"position": 192.6, "diameter": 7.54, "wallThickness": 3.96, "frequency": 592.44},
+      {"position": 163.4, "diameter": 7.62, "wallThickness": 3.96, "frequency": 663.07},
+      {"position": 136.4, "diameter": 6.78, "wallThickness": 3.96, "frequency": 737.85},
+      {"position": 116.6, "diameter": 7.32, "wallThickness": 3.96, "frequency": 825.83},
+      {"position": 96.3, "diameter": 6.3, "wallThickness": 3.96, "frequency": 913.67}
+    ]
+  },
+  {
+    "name": "NAF Ken Light Fa#",
+    "length": 391.1,
+    "innerDiameter": 21.6,
+    "temperature": 19.4,
+    "baseFrequency": 367.0,
+    "holes": [
+      {"position": 280.1, "diameter": 7.87, "wallThickness": 3.35, "frequency": 436.0},
+      {"position": 243.6, "diameter": 7.87, "wallThickness": 3.35, "frequency": 489.0},
+      {"position": 208.8, "diameter": 7.87, "wallThickness": 3.35, "frequency": 548.3},
+      {"position": 177.5, "diameter": 7.87, "wallThickness": 3.35, "frequency": 613.5},
+      {"position": 146.3, "diameter": 7.87, "wallThickness": 3.35, "frequency": 687.5},
+      {"position": 115.0, "diameter": 7.87, "wallThickness": 3.35, "frequency": 788.0}
+    ]
+  },
+  {
+    "name": "NAF Ken Light Sol PVC",
+    "length": 363.0,
+    "innerDiameter": 21.6,
+    "temperature": 23.3,
+    "baseFrequency": 393.13,
+    "holes": [
+      {"position": 255.4, "diameter": 7.76, "wallThickness": 3.33, "frequency": 466.7},
+      {"position": 223.9, "diameter": 7.76, "wallThickness": 3.33, "frequency": 520.24},
+      {"position": 192.4, "diameter": 7.76, "wallThickness": 3.33, "frequency": 580.58},
+      {"position": 160.9, "diameter": 7.76, "wallThickness": 3.33, "frequency": 649.8},
+      {"position": 129.4, "diameter": 7.76, "wallThickness": 3.33, "frequency": 742.13},
+      {"position": 97.9, "diameter": 7.76, "wallThickness": 3.33, "frequency": 845.13}
+    ]
+  },
+  {
+    "name": "NAF Prairie Sol",
+    "length": 370.4,
+    "innerDiameter": 20.8,
+    "temperature": 21.3,
+    "baseFrequency": 394.5,
+    "holes": [
+      {"position": 271.3, "diameter": 7.94, "wallThickness": 2.97, "frequency": 462.8},
+      {"position": 236.1, "diameter": 7.94, "wallThickness": 2.97, "frequency": 516.5},
+      {"position": 201.3, "diameter": 7.94, "wallThickness": 2.97, "frequency": 578.0},
+      {"position": 181.4, "diameter": 7.94, "wallThickness": 2.97, "frequency": 627.0},
+      {"position": 152.3, "diameter": 7.94, "wallThickness": 2.97},
+      {"position": 130.5, "diameter": 7.94, "wallThickness": 2.97}
+    ]
+  },
+  {
+    "name": "NAF Ré merisier",
+    "length": 464.8,
+    "innerDiameter": 27.8,
+    "temperature": 22,
+    "baseFrequency": 289.42,
+    "holes": [
+      {"position": 301.5, "diameter": 6.35, "wallThickness": 4.83, "frequency": 331.14},
+      {"position": 269.7, "diameter": 6.35, "wallThickness": 4.72, "frequency": 366.98},
+      {"position": 237.7, "diameter": 7.94, "wallThickness": 4.6, "frequency": 413.4},
+      {"position": 190.1, "diameter": 6.35, "wallThickness": 4.62, "frequency": 455.79},
+      {"position": 159.8, "diameter": 6.35, "wallThickness": 4.67, "frequency": 500.58},
+      {"position": 128.3, "diameter": 6.35, "wallThickness": 4.7, "frequency": 549.33}
+    ]
+  },
+  {
+    "name": "NAF Mi",
+    "length": 406.8,
+    "innerDiameter": 26.2,
+    "temperature": 22,
+    "baseFrequency": 328.62,
+    "holes": [
+      {"position": 267.4, "diameter": 8.18, "wallThickness": 4.57, "frequency": 392.03},
+      {"position": 239.4, "diameter": 8.89, "wallThickness": 4.57, "frequency": 440.74},
+      {"position": 201.3, "diameter": 8.42, "wallThickness": 4.57, "frequency": 491.84},
+      {"position": 158.4, "diameter": 7.83, "wallThickness": 4.57, "frequency": 554.8},
+      {"position": 133.0, "diameter": 8.39, "wallThickness": 4.57, "frequency": 624.51},
+      {"position": 107.6, "diameter": 7.93, "wallThickness": 4.57, "frequency": 694.9}
+    ]
+  }
+]
