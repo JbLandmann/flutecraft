@@ -87,6 +87,14 @@ describe('saisies', () => {
     expect(findTubeProblem(flute)).toBeNull()
   })
 
+  it('reconnaît deux mesures inversées, sans les confondre avec des centimètres', () => {
+    const tube = { ...flute, length: '267,5', innerDiameter: '1,9', wallThickness: '11,9' }
+    expect(findTubeProblem(tube)).toEqual({ kind: 'swap_wall', fix: { innerDiameter: '11,9', wallThickness: '1,9' } })
+    expect(findTubeProblem({ ...flute, length: '20', innerDiameter: '720', wallThickness: '4' }))
+      .toEqual({ kind: 'swap_length', fix: { length: '720', innerDiameter: '20' } })
+    expect(findTubeProblem({ ...flute, length: '720', innerDiameter: '2', wallThickness: '4' }).kind).toBe('unit')
+  })
+
   it.each([['180', '10', '2'], ['300', '12', '2'], ['450', '20', '3'], ['600', '19', '4']])(
     'trouve une place à chaque trou pour toute note vraisemblable (%s mm)', (length, innerDiameter, wallThickness) => {
       const tube = { ...flute, length, innerDiameter, wallThickness }

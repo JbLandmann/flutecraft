@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TUBE_FIELDS, findThinWall, findTubeProblem, hasNegativeMeasure, isTubeFilled } from '../../utils/drilling'
 import BambooTip from '../../components/Site/BambooTip'
+import CutTube from '../../components/Site/CutTube'
 import TubeProblem from '../../components/Site/TubeProblem'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
 import TubeSketch from './TubeSketch'
@@ -80,6 +81,7 @@ function TubePage() {
         <p>{t('guide.tube.checks_answer')}</p>
       </details>
       {!typing && hasNegativeMeasure(flute) && <p className="g-warning" role="status">{t('workshop.refused.measure')}</p>}
+      <CutTube flute={flute} hidden={typing || problem !== null} onChange={updateFlute} />
       {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
       {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
       <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>

@@ -46,8 +46,7 @@ function ListenRow({ title, target, autoStart, onNote }) {
 }
 
 /**
- * `listening` : ligne choisie pour le micro ('base', un numéro de trou), ou null pour
- * proposer la prochaine note attendue.
+ * `listening` : ligne choisie pour le micro ('base', un numéro de trou), ou null.
  */
 function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
   const { t } = useTranslation()
@@ -55,8 +54,6 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
   const base = readBaseNote(flute).frequency
   const refusals = useRefusals(flute)
   const [shaping, setShaping] = useState(null)
-  const next = rows.findIndex((row) => row.state === 'next' && row.position !== null)
-  const open = listening ?? (next >= 0 ? next : null)
   const heard = (index) => (frequency) => {
     onListen(null)
     const rounded = Math.round(frequency * 10) / 10
@@ -83,7 +80,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
             <td><div className="g-shift"><strong>{t('guide.number', { value: base })}</strong>{listenButton('base', t('workshop.listen_base'))}</div></td>
             <td colSpan="2" />
           </tr>
-          {open === 'base' && <ListenRow autoStart title={t('workshop.listen_base')} onNote={heard('base')} />}
+          {listening === 'base' && <ListenRow autoStart title={t('workshop.listen_base')} onNote={heard('base')} />}
           {rows.map((row, index) => {
             const label = (column) => t('workshop.cell_label', { column: t(`workshop.columns.${column}`), number: index + 1 })
             const reachable = row.state !== 'waiting'
@@ -97,7 +94,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                 <td>
                   <div className="g-shift">
                     <button type="button" aria-label={t('workshop.lower', { number: index + 1 })} disabled={!shift(-1)} onClick={() => onChange(shift(-1))}>−</button>
-                    <strong>{noteName(row.target)}</strong>
+                    <strong>{noteName(row.target)}<small>{Math.round(row.target)} Hz</small></strong>
                     <button type="button" aria-label={t('workshop.raise', { number: index + 1 })} disabled={!shift(1)} onClick={() => onChange(shift(1))}>+</button>
                   </div>
                 </td>
@@ -180,10 +177,9 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                   </td>
                 </tr>
               )}
-              {open === index && (
+              {listening === index && (
                 <ListenRow
-                  key={listening === index ? 'chosen' : 'next'}
-                  autoStart={listening === index}
+                  autoStart
                   title={t('workshop.listen_hole', { number: index + 1, note: noteName(row.target) })}
                   target={row.target}
                   onNote={heard(index)}

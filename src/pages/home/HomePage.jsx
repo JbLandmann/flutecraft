@@ -27,7 +27,8 @@ function FluteRow({ flute }) {
   }
 
   const workshop = flute.mode === 'workshop'
-  let action = { path: ready ? '/percer' : '/tube', label: t('home.resume') }
+  const guided = ready ? '/percer' : '/tube'
+  let action = { path: guided, label: t('home.resume') }
   if (ready && isFinished(flute)) action = { path: '/fiche', label: t('guide.drill.see_sheet') }
   else if (workshop) action = { path: '/atelier', label: t('home.resume') }
 
@@ -46,7 +47,7 @@ function FluteRow({ flute }) {
         >
           {t('home.remove')}
         </button>
-        {!workshop && <button type="button" className="g-link" onClick={() => go('/atelier')}>{t('home.in_workshop')}</button>}
+        <button type="button" className="g-link" onClick={() => go(workshop ? guided : '/atelier')}>{t(workshop ? 'home.in_guide' : 'home.in_workshop')}</button>
         <button type="button" className="g-second" onClick={() => go(action.path)}>{action.label}</button>
       </span>
     </li>
@@ -72,6 +73,12 @@ function HomePage() {
           <p>{t('home.intro')}</p>
         </div>
         <FluteBar holes={SHOWN_HOLES} length={450} label={t('home.drawing')} />
+        {kept.length > 0 && (
+          <section>
+            <h2>{t('home.mine')}</h2>
+            <ul>{kept.map((flute) => <FluteRow key={flute.id} flute={flute} />)}</ul>
+          </section>
+        )}
         <div className="g-doors">
           <button type="button" className="first" onClick={() => start('/tube')}>
             <strong>{t('home.first')}</strong>
@@ -82,12 +89,6 @@ function HomePage() {
             <span>{t('home.again_hint')}</span>
           </button>
         </div>
-        {kept.length > 0 && (
-          <section>
-            <h2>{t('home.mine')}</h2>
-            <ul>{kept.map((flute) => <FluteRow key={flute.id} flute={flute} />)}</ul>
-          </section>
-        )}
         <p className="g-note">{t('home.local')}</p>
       </main>
     </div>
