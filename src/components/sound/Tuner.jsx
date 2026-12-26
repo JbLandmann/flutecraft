@@ -36,7 +36,9 @@ function Choice({ label, options, value, onChange }) {
 // `autoStart` : le clic qui a affiché l'accordeur vaut déjà demande d'écoute.
 // Un seul appui suffit pour tous les essais : les mains restent sur la flûte.
 // `tries` et `onEach` : la page fixe le nombre d'essais et reçoit chaque note séparément.
-function Tuner({ target, autoStart = false, tries, onStart, onNote, onEach }) {
+// `title` et `action` : pour jouer des notes différentes à la suite, ce qu'il faut jouer
+// maintenant et le texte du bouton.
+function Tuner({ target, autoStart = false, tries, title, action, onStart, onNote, onEach }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const [settings, update] = usePersistentState(KEYS.tuner, DEFAULT_TUNER_SETTINGS)
@@ -69,7 +71,8 @@ function Tuner({ target, autoStart = false, tries, onStart, onNote, onEach }) {
     <div className="g-tuner">
       {active ? (
         <div className="g-live">
-          {total > 1 && (
+          {title && <p className="g-lead">{title}</p>}
+          {!title && total > 1 && (
             <p>
               <strong>{t('guide.tuner.attempt', { number: Math.min(reading.heard.length + 1, total), total })}</strong>
               {heardText && ` ${heardText} Hz`}
@@ -104,7 +107,7 @@ function Tuner({ target, autoStart = false, tries, onStart, onNote, onEach }) {
             begin()
           }}
         >
-          {t((tries ?? settings.repeat) > 1 ? 'guide.tuner.listen_all' : 'guide.tuner.listen', { count: tries ?? settings.repeat })}
+          {action ?? t((tries ?? settings.repeat) > 1 ? 'guide.tuner.listen_all' : 'guide.tuner.listen', { count: tries ?? settings.repeat })}
         </button>
       )}
       {problem && <p className="g-warning" role="status">{t(`guide.tuner.${status}`, { heard: heardText })}</p>}

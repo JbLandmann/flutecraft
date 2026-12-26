@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { TUBE, blow, inFrench, installMicrophone, play } from './virtualFlute.js'
+import { TUBE, blow, finished, inFrench, installMicrophone, play } from './virtualFlute.js'
 
 let errors
 
@@ -45,20 +45,30 @@ test('du tube à la fiche, en écrivant les notes', async ({ page }) => {
     holes.push(hole)
     await page.getByRole('button', { name: 'C’est percé' }).click()
 
-    const finished = page.locator('.g-verdict')
+    const verdict = page.locator('.g-verdict')
     const widen = page.getByRole('button', { name: 'C’est agrandi' })
     for (let i = 0; i < 6; i += 1) {
       await page.getByLabel('Note entendue').fill(inFrench(play(holes)))
       await page.getByRole('button', { name: 'Valider la note' }).click()
-      await expect(finished.or(widen)).toBeVisible()
-      if (await finished.isVisible()) break
+      await expect(verdict.or(widen)).toBeVisible()
+      if (await verdict.isVisible()) break
       hole.diameter = await readNumber(page.locator('.g-big'))
       await widen.click()
     }
-    await expect(finished).toHaveText('Juste.')
-    await page.getByRole('button', { name: number < 5 ? `Passer au trou ${number + 1}` : 'Voir la fiche' }).click()
+    await expect(verdict).toHaveText('Juste.')
+    await page.getByRole('button', { name: number < 5 ? `Passer au trou ${number + 1}` : 'Vérifier la flûte finie' }).click()
   }
 
+  // Flûte finie : les trous du haut, bouchés, changent un peu les notes du bas
+  await expect(page.getByRole('heading', { name: 'Rejoue ta flûte finie' })).toBeVisible()
+  const notes = page.locator('.g-check-notes input')
+  await expect(notes).toHaveCount(6)
+  for (let open = 0; open <= 5; open += 1) {
+    await notes.nth(open).fill(inFrench(play(finished(holes, open))))
+    await notes.nth(open).press('Enter')
+  }
+  await expect(page.getByText('Toutes les notes sont justes.')).toBeVisible()
+  await page.getByRole('link', { name: 'Voir la fiche' }).click()
   await expect(page.getByRole('heading', { name: 'Ta flûte est juste.' })).toBeVisible()
   await page.reload()
   await expect(page.locator('.g-sheet tbody tr')).toHaveCount(5)
@@ -80,6 +90,40 @@ test('écoute les notes au micro, sans retoucher l’écran entre les essais', a
   const heard = parseFloat((await page.getByLabel('Essai 1', { exact: true }).inputValue()).replace(',', '.'))
   // 1 Hz ici fait environ 5 cents
   expect(Math.abs(heard - play([]))).toBeLessThan(1)
+
+  // Une note claire donne tout de suite le conseil, sans la valider
+  await page.getByRole('button', { name: 'Percer le premier trou' }).click()
+  const hole = { position: await readNumber(page.locator('.g-big')), diameter: await readNumber(page.locator('.g-tool strong')) }
+  await page.getByRole('button', { name: 'C’est percé' }).click()
+  await page.getByRole('button', { name: 'Écouter ma note' }).click()
+  await blow(page, play([hole]), 1)
+  await expect(page.getByText('Agrandis à')).toBeVisible()
+})
+
+test('rejoue la flûte finie en un seul appui, puis un trou trop bas', async ({ page }) => {
+  await installMicrophone(page)
+  const holes = [355, 306, 248, 215, 160].map((position) => ({ position, diameter: 7 }))
+  const base = play(finished(holes, 0))
+  const semitones = [2, 4, 7, 9, 12]
+  const flute = {
+    id: 'finie', updatedAt: 1, type: 'transverse', mode: 'guide', scale: 'pentatonic',
+    length: '450', innerDiameter: '20', wallThickness: '3', temperature: '20', tries: Array(3).fill(inFrench(base)),
+    holes: holes.map((hole, i) => ({ ...hole, frequency: base * 2 ** (semitones[i] / 12) })),
+  }
+  await page.addInitScript((saved) => localStorage.setItem('flutecraft-flutes', JSON.stringify({ flutes: [saved], currentId: saved.id })), flute)
+  await page.goto('./#/verifier')
+  await page.getByRole('button', { name: 'Tout rejouer' }).click()
+  await blow(page, base, 1)
+  for (const [i, hole] of flute.holes.entries()) {
+    await expect(page.locator('.g-live')).toContainText(i === 0 ? 'Trou 1 ouvert' : `Trous 1 à ${i + 1} ouverts`)
+    // Le trou 4 sonne 40 cents trop bas
+    await blow(page, hole.frequency * (i === 3 ? 2 ** (-40 / 1200) : 1), 1)
+  }
+  await expect(page.getByText('Le trou 4 est un peu bas')).toBeVisible()
+  await page.getByRole('button', { name: 'C’est agrandi' }).click()
+  await blow(page, flute.holes[3].frequency, 1)
+  await blow(page, flute.holes[4].frequency, 1)
+  await expect(page.getByText('Toutes les notes sont justes.')).toBeVisible()
 })
 
 test('explique quoi faire quand le micro est refusé', async ({ page }) => {

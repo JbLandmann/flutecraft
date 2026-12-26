@@ -21,7 +21,7 @@ function FluteSheet({ flute, title }) {
   return (
     <>
       <h1>{title ?? t(inTune ? 'guide.sheet.title_good' : 'guide.sheet.title')}</h1>
-      <p>{t('guide.sheet.worst', { cents: worst })}</p>
+      <p>{t(flute.drilled ? 'guide.sheet.worst_checked' : 'guide.sheet.worst', { cents: worst })}</p>
       <FluteBar holes={holes.map(({ position }) => ({ position }))} length={readTube(flute).length} label={t('guide.sheet.drawing')} />
       <p>
         <strong>{t(`guide.sheet.${flute.type}`, { note: noteName(readBaseNote(flute).frequency) })}</strong><br />

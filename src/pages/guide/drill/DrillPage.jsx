@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
+import { Link, Navigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import HoleCorrections from '../../../components/flute/HoleCorrections'
 import OvalFields from '../../../components/flute/OvalFields'
@@ -17,7 +17,6 @@ import WidenStep from './WidenStep'
 
 function DrillPage() {
   const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
   const noteName = useNoteName()
   const { flute, updateFlute } = useOutletContext()
   // Note écoutée au micro sur ce trou : « je rejoue » relance alors l'écoute sans autre appui
@@ -30,7 +29,8 @@ function DrillPage() {
 
   const holes = planHoles(flute)
   const index = flute.holes.length
-  if (index === holes.length) return <Navigate to="/fiche" replace />
+  // Dernier trou terminé : la flûte se vérifie en entier, une fois
+  if (index === holes.length) return <Navigate to={flute.drilled ? '/fiche' : '/verifier'} replace />
 
   const { draft } = flute
   const tube = readTube(flute)
@@ -67,10 +67,7 @@ function DrillPage() {
     const { widenTo } = adviseHole(below, { ...draft, frequency }, target)
     setDraft({ frequency, step: widenTo ? 'widen' : 'done' })
   }
-  const keepHole = () => {
-    updateFlute(finishDraft(flute))
-    if (isLast) navigate('/fiche')
-  }
+  const keepHole = () => updateFlute(finishDraft(flute))
   const goBack = () => {
     if (step === 'play') {
       updateFlute({ draft: null })
