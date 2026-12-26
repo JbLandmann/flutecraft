@@ -4,7 +4,7 @@
  * passer de l'un à l'autre.
  */
 import {
-  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, SCALES, adviseHole, getSemitones, planHoles, positionRange, readTube,
+  IN_TUNE_CENTS, TOO_HIGH_CENTS, MAX_HOLES, MAX_SEMITONES, SCALES, adviseHole, getSemitones, planHoles, positionRange, readTube,
   repeatsPreviousNote, sortHoles, suspectNote,
 } from './drilling.js'
 
@@ -31,6 +31,7 @@ function judge(flute, hole, index) {
   else if (repeatsPreviousNote(flute, index, hole.frequency)) kind = index ? 'repeat' : 'base'
   else if (suspect) kind = suspect
   else if (widenTo) kind = 'widen'
+  else if (cents > TOO_HIGH_CENTS) kind = 'over'
   else if (cents > IN_TUNE_CENTS) kind = 'high'
   else if (cents < -IN_TUNE_CENTS) kind = 'low'
   return { kind, cents: Math.round(cents), widenTo }
