@@ -192,6 +192,11 @@
 .g-holes .listen div { max-width: 460px; }
 .g-holes .listen td > div { position: sticky; left: 8px; display: grid; gap: 10px; width: min(460px, calc(100vw - 56px)); padding: 14px; border-radius: 6px; background: var(--soft); }
 .site .g-holes .g-link { min-height: 0; padding: 0; font-size: 15px; text-align: left; }
+.site .g-holes .g-shape { display: block; min-height: 32px; }
+.g-oval { display: grid; gap: 10px; }
+.g-oval label { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.g-oval label small { display: inline; color: var(--muted); font-weight: 400; }
+.site .g-oval input { width: 100%; }
 .g-corrections fieldset { display: grid; gap: 12px; min-width: 0; margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1.5px solid var(--line); }
 .g-corrections legend { float: left; font-weight: 700; }
 .g-corrections label small { display: block; color: var(--muted); font-weight: 400; }

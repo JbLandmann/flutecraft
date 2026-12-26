@@ -219,7 +219,7 @@
       },
       "workshop_base": {
         "question": "D’où partent les mesures ?",
-        "answer": "La longueur et toutes les positions se comptent depuis le centre de l’embouchure, ou depuis le biseau. La note du tube nu cale le calcul sur ton souffle."
+        "answer": "La longueur et toutes les positions se comptent depuis le centre de l’embouchure, ou depuis le biseau. Mesure le long du tube, pas en diagonale, même pour un trou décalé sur le côté. La note du tube nu cale le calcul sur ton souffle."
       },
       "workshop_loop": {
         "question": "Comment la suite se corrige ?",
@@ -306,10 +306,10 @@
       "title": "Trou {{number}} sur {{total}}, {{note}}",
       "flute_label": "La flûte, embouchure en haut. Trou {{number}} à {{position}} millimètres.",
       "drill_at": "Perce à",
-      "drill_from": "du centre de l’embouchure (ou du biseau), avec un foret de {{diameter, number}} mm.",
+      "drill_from": "du centre de l’embouchure (ou du biseau), le long du tube, avec un foret de {{diameter, number}} mm.",
       "drilled": "C’est percé",
       "elsewhere": "J’ai percé ailleurs",
-      "actual_position": "Position réelle, en mm",
+      "actual_position": "Position réelle, en mm, le long du tube (pas en diagonale)",
       "bad_position": "Entre une position entre 0 et {{max, number}} mm.",
       "play_one": "Laisse le trou 1 ouvert et joue",
       "play": "Laisse les trous 1 à {{number}} ouverts et joue",
@@ -351,11 +351,12 @@
       "diameter": "Ø (mm)",
       "note": "Note",
       "cents": "Cents",
-      "origin": "Distances depuis l’embouchure.",
+      "origin": "Distances depuis l’embouchure, le long du tube.",
       "print": "Imprimer la fiche",
       "remake": "Refaire la même flûte",
       "to_workshop": "Ouvrir dans l’Atelier",
-      "drawing": "La flûte et ses trous"
+      "drawing": "La flûte et ses trous",
+      "oval": "Trou ovale : le long du tube × en travers."
     },
     "problem": {
       "unit": "Ces mesures semblent être en centimètres. L’outil compte en millimètres : longueur {{length}}, diamètre intérieur {{innerDiameter}}, paroi {{wallThickness}}. C’est bien ça ?",
@@ -438,7 +439,7 @@
     "undo": "Annuler la dernière modification",
     "erase_hole": "Effacer le trou {{number}}",
     "remove_hole": "Retirer le trou {{number}}",
-    "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place.",
+    "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place. Mesure les positions le long du tube, pas en diagonale.",
     "refused": {
       "end": "Trop près du bas. La note sans trou va dans « Note du tube nu ».",
       "position": "En mm depuis l’embouchure, entre {{min}} et {{max}}.",
@@ -451,13 +452,21 @@
     "replay": "Le diamètre a changé : rejoue la note.",
     "same_note": "La note n’a pas changé",
     "correct": "Corriger un trou déjà percé",
-    "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas.",
+    "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas. Les positions se mesurent le long du tube, même pour un trou décalé sur le côté.",
     "hole_title": "Trou {{number}}, {{note}}",
     "listen_again": "Rejouer la note",
     "short": {
       "position": "Position",
       "diameter": "Diamètre",
       "frequency": "Note"
+    },
+    "oval": {
+      "question": "Trou ovale ?",
+      "title": "Trou {{number}} ovale",
+      "along": "Le long du tube",
+      "across": "En travers",
+      "hint": "Mesure le trou dans les deux sens. S’il est rond, laisse vide.",
+      "same_as": "Compte comme un trou rond de {{diameter, number}} mm. S’il est rond, écris deux fois la même mesure."
     }
   },
   "share": {
@@ -472,5 +481,9 @@
     "broken_title": "Ce lien est incomplet",
     "broken": "La fiche ne peut pas être lue. Demande à la personne de copier le lien à nouveau.",
     "home": "Aller à l’accueil"
+  },
+  "bamboo": {
+    "question": "Ton tube est en bambou ?",
+    "answer": "Avant de jouer la première note, passe dans le tube une baguette presque aussi large que l’intérieur. Là où elle bloque, lime ce qui reste de la cloison. Un reste de cloison peut fausser plusieurs notes. L’intérieur n’a pas besoin d’être parfait."
   }
 }

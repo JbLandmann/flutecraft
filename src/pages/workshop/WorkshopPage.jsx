@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
+import BambooTip from '../../components/Site/BambooTip'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
 import NumberField from '../../components/Site/NumberField'
@@ -116,6 +117,7 @@ function WorkshopPage() {
           </label>
         </div>
         {options.explain && <Explanation topic="workshop_base" />}
+        {flute.holes.length === 0 && <BambooTip />}
 
         {tubeProblem && <TubeProblem problem={tubeProblem} onFix={change} />}
         {thinWall && <TubeProblem problem={thinWall} onFix={change} />}

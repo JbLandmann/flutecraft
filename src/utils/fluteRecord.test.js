@@ -25,6 +25,12 @@ describe('partage par lien', () => {
     expect(planHoles(received)).toEqual(planHoles(flute))
   })
 
+  it('garde les deux mesures d’un trou ovale', () => {
+    const oval = { ...flute, holes: [{ ...flute.holes[0], oval: [8, 9] }, flute.holes[1]] }
+    expect(decodeFlute(encodeFlute(oval)).holes).toEqual(oval.holes)
+    expect(cleanFlute({ ...oval, holes: [{ ...flute.holes[0], oval: [8] }] })).toBeNull()
+  })
+
   it('garde une gamme personnalisée', () => {
     const custom = { ...flute, scale: 'custom', semitones: [2, 3, 7] }
     expect(decodeFlute(encodeFlute(custom)).semitones).toEqual([2, 3, 7])
