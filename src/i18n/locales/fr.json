@@ -553,6 +553,8 @@
       "surprising": "La note du tube nu surprend pour cette longueur.",
       "unsteady": "Tes essais du tube nu s’écartent de {{cents}} cents.",
       "holes": "Un des derniers trous a sonné à {{cents}} cents de la prévision.",
+      "sharp": "Les trois derniers trous ont tous sonné plus haut que prévu, de {{cents}} cents en moyenne. S’il en reste à percer, commence petit, puis agrandis.",
+      "flat": "Les trois derniers trous ont tous sonné plus bas que prévu, de {{cents}} cents en moyenne. S’il en reste à percer, il faudra sans doute les agrandir.",
       "confirmed": "Les derniers trous ont sonné à {{cents}} cents ou moins de la prévision.",
       "untested": "Aucun trou n’a encore vérifié le calcul. Ça s’affine à chaque note jouée."
     }

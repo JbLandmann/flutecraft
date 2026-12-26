@@ -28,6 +28,19 @@ describe('confiance dans le calcul', () => {
     expect(kinds(rateConfidence({ ...flute, tries: ['700', '700', '700'] }))).toContain('octave')
   })
 
+  it('baisse quand les trois derniers trous s’écartent du même côté', () => {
+    // Traversière irlandaise conique : chaque écart reste assez petit pour ne pas alerter seul
+    const holes = [[427.9, 6.2, 328.6], [386.6, 10.2, 369.9], [359.8, 9.1, 396.5], [305.8, 7.4, 447.3]]
+      .map(([position, diameter, frequency]) => ({ position, diameter, frequency }))
+    const irish = {
+      ...EMPTY_FLUTE, scale: 'major', length: '517,9', innerDiameter: '12,8', wallThickness: '5,1', temperature: '25', tries: ['289,1', '289,1', '289,1'],
+    }
+    expect(rateConfidence({ ...irish, holes: holes.slice(0, 2) }).level).toBe('good')
+    const four = rateConfidence({ ...irish, holes })
+    expect(four.level).toBe('medium')
+    expect(kinds(four)).toContain('sharp')
+  })
+
   it('garde confiance sur une vraie flûte en bambou', () => {
     const holes = [[525, 7, 266.9], [488, 7, 285.9], [417, 6, 323.7], [384, 7, 353.3], [303, 7, 419.4]]
       .map(([position, diameter, frequency]) => ({ position, diameter, frequency }))
