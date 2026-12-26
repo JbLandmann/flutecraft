@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRefusals } from '../../hooks/useRefusals'
 import { setOval } from '../../utils/workshop'
-import NumberField from './NumberField'
+import SizeField from './SizeField'
 
 const SIDES = ['along', 'across']
 
@@ -28,14 +28,9 @@ function OvalFields({ flute, index, hole, onChange }) {
 
   return (
     <div className="g-oval">
-      <div className="g-pair">
-        {SIDES.map((name, side) => (
-          <label key={name}>
-            <span>{t(`workshop.oval.${name}`)} <small>mm</small></span>
-            <NumberField key={sizes[side] ?? 'empty'} value={sizes[side]} check={refusals.diameter} onCommit={commit(side)} />
-          </label>
-        ))}
-      </div>
+      {SIDES.map((name, side) => (
+        <SizeField key={name} label={t(`workshop.oval.${name}`)} value={sizes[side]} check={refusals.diameter} onCommit={commit(side)} />
+      ))}
       <p>{hole.oval ? t('workshop.oval.same_as', { diameter: hole.diameter }) : t('workshop.oval.hint')}</p>
     </div>
   )
