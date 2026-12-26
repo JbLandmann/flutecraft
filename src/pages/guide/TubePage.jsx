@@ -75,6 +75,10 @@ function TubePage() {
       ))}
       <Why topic="wall" />
       <BambooTip />
+      <details className="g-settings">
+        <summary>{t('guide.tube.checks')}</summary>
+        <p>{t('guide.tube.checks_answer')}</p>
+      </details>
       {!typing && hasNegativeMeasure(flute) && <p className="g-warning" role="status">{t('workshop.refused.measure')}</p>}
       {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
       {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_FLUTE, planHoles } from './drilling.js'
 import {
-  addHole, checkPosition, deleteRow, removeHole, setDiameter, setFrequency, setOval, setPlannedDiameter, setPosition, setRemainingDiameters, setScale, settleDraft, shiftNote, workshopRows,
+  addHole, checkPosition, deleteRow, doubtPosition, finishDraft, removeHole, setDiameter, setFrequency, setOval, setPlannedDiameter, setPosition, setRemainingDiameters, setScale, settleDraft, shiftNote, workshopRows,
 } from './workshop.js'
 
 const empty = { ...EMPTY_FLUTE, length: '450', innerDiameter: '20', wallThickness: '3', tries: ['350', '350', '350'] }
@@ -91,19 +91,30 @@ describe('Atelier', () => {
   it('range un trou oublié à sa place', () => {
     const [first, forgotten, ...others] = realHoles
     let flute = { ...real, holes: [first, ...others] }
-    expect(checkPosition(flute, 4, forgotten.position)).toBeNull()
+    expect(doubtPosition(flute, 4, forgotten.position)).toBeNull()
     flute = apply(flute, setPosition(flute, 4, forgotten.position))
     flute = apply(flute, setDiameter(flute, 4, forgotten.diameter))
     flute = apply(flute, setFrequency(flute, 4, forgotten.frequency))
     expect(flute.holes).toEqual(realHoles)
   })
 
-  it('refuse un trou au bout du tube, en centimètres ou sur un autre trou', () => {
+  it('accepte tout trou percé dans le tube, mais demande confirmation s’il étonne', () => {
     const flute = { ...real, holes: realHoles.slice(0, 1) }
-    expect(checkPosition(flute, 1, 720)).toBe('end')
-    expect(checkPosition(flute, 1, 48.8)).toBe('position')
-    expect(checkPosition(flute, 1, 523)).toBe('touches')
-    expect(checkPosition(flute, 0, 523)).toBeNull()
+    expect(checkPosition(flute, 720)).toBe('outside')
+    expect(checkPosition(flute, 0)).toBe('outside')
+    for (const position of [5, 48.8, 523, 715]) expect(checkPosition(flute, position)).toBeNull()
+    expect(doubtPosition(flute, 1, 715)).toBe('end')
+    expect(doubtPosition(flute, 1, 48.8)).toBe('top')
+    expect(doubtPosition(flute, 1, 523)).toBe('touches')
+    expect(doubtPosition(flute, 0, 523)).toBeNull()
+  })
+
+  it('range un trou percé plus bas et fait rejouer ceux du dessus', () => {
+    const holes = [{ position: 364, diameter: 7, frequency: 392 }]
+    const draft = { step: 'done', position: 400, diameter: 6, frequency: 380 }
+    expect(finishDraft({ ...empty, holes, draft })).toEqual({
+      holes: [{ position: 400, diameter: 6, frequency: 380 }, { ...holes[0], replay: true }], draft: null,
+    })
   })
 
   it('reconnaît la note du tube nu saisie pour le premier trou', () => {

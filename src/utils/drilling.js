@@ -155,16 +155,14 @@ export const isTubeComplete = (flute) => isTubeFilled(flute) && findTubeProblem(
 export function readBaseNote(flute) {
   const tries = flute.tries.map(parseNumericInput).filter(isPlayable).sort((a, b) => a - b)
   if (tries.length < flute.tries.length) return null
-  return { frequency: tries[1], steady: centsBetween(tries[2], tries[0]) <= STEADY_TRIES_CENTS }
+  const spread = centsBetween(tries[2], tries[0])
+  return { frequency: tries[1], spread, steady: spread <= STEADY_TRIES_CENTS }
 }
 
-// Un tube ouvert sonne toujours plus grave que sa longueur : sinon une mesure est fausse
-export function isBasePossible(flute) {
-  const base = readBaseNote(flute)
-  return base !== null && calculateEmbouchureCorrection(base.frequency, [], readTube(flute)) > 0
-}
-
-// Notes possibles pour ce tube, en Hz. En dessous de `low`, une mesure ou le souffle est à vérifier.
+/**
+ * Notes attendues pour ce tube, en Hz. Hors de là, une mesure ou le souffle est à vérifier.
+ * La note jouée reste un fait : elle fait douter, elle ne bloque pas.
+ */
 export function expectedBaseRange(flute) {
   const tube = readTube(flute)
   const { temperature } = tube
@@ -176,12 +174,67 @@ export function expectedBaseRange(flute) {
   return { low, high }
 }
 
-export const isReadyToDrill = (flute) => isTubeComplete(flute) && isBasePossible(flute)
+export const isReadyToDrill = (flute) => isTubeComplete(flute) && readBaseNote(flute) !== null
 
 // Diamètre visé par défaut, plus petit sur les petits tubes, et avant-trou correspondant.
 // 7 mm est la médiane des 84 trous de 14 vraies flûtes ; 8 sur 10 font entre 5,6 et 7,9 mm.
 const defaultDiameter = (innerDiameter) => Math.min(7, roundHalf(innerDiameter * 0.45))
 const pilotFor = (diameter) => roundHalf((diameter * 2) / 3)
+
+/**
+ * Correction d'embouchure connue avant chaque trou terminé, puis après le dernier. Chaque
+ * note jouée la recale, sauf si elle est à rejouer.
+ */
+function calibrate(flute) {
+  const tube = readTube(flute)
+  const corrections = [calculateEmbouchureCorrection(readBaseNote(flute).frequency, [], tube)]
+  flute.holes.forEach((hole, i) => {
+    const before = corrections[i]
+    const heard = hole.replay ? before : calculateEmbouchureCorrection(hole.frequency, flute.holes.slice(0, i + 1), tube)
+    corrections.push(before + LATEST_NOTE_WEIGHT * (heard - before))
+  })
+  return corrections
+}
+
+/**
+ * Note la plus grave que le calcul prévoit avec ces trous ouverts, en Hz. On monte depuis
+ * une note trop grave jusqu'à ce que la colonne d'air soit assez courte.
+ */
+function predictFrequency(holes, correction, flute) {
+  const tube = readTube(flute)
+  const tooLow = (frequency) => calculateEmbouchureCorrection(frequency, holes, tube) > correction
+  let low = readBaseNote(flute).frequency * 0.9
+  let high = low
+  while (tooLow(high) && high < MAX_FREQUENCY) {
+    low = high
+    high *= 1.01
+  }
+  while (high - low > 0.01) {
+    const middle = (low + high) / 2
+    if (tooLow(middle)) low = middle
+    else high = middle
+  }
+  return high
+}
+
+// Écart entre la note entendue et la note prévue pour chaque trou joué, en cents
+export function predictionErrors(flute) {
+  const corrections = calibrate(flute)
+  return flute.holes.flatMap((hole, i) => (
+    hole.replay ? [] : [centsBetween(hole.frequency, predictFrequency(flute.holes.slice(0, i + 1), corrections[i], flute))]
+  ))
+}
+
+/**
+ * Trou percé ou sur le point de l'être à `position` : son rang depuis le bas, la note visée
+ * à ce rang, et l'écart prévu avec elle, en cents, une fois le trou à sa taille finale.
+ */
+export function previewPosition(flute, position) {
+  const below = flute.holes.filter((hole) => hole.position > position)
+  const { target, plannedDiameter } = planHoles({ ...flute, draft: null })[below.length]
+  const predicted = predictFrequency([...below, { position, diameter: plannedDiameter }], calibrate(flute)[below.length], flute)
+  return { rank: below.length, target, cents: Math.round(centsBetween(predicted, target)) }
+}
 
 /**
  * Tous les trous, terminés puis à venir. Pour chacun :
@@ -193,22 +246,18 @@ export function planHoles(flute) {
   const tube = readTube(flute)
   const base = readBaseNote(flute).frequency
   const placed = []
-  let correction = calculateEmbouchureCorrection(base, [], tube)
+  const corrections = calibrate(flute)
   let solvable = true
 
   return getSemitones(flute).map((semitones, index) => {
     const target = base * Math.pow(2, semitones / 12)
     const diameter = flute.diameters?.[index] ?? defaultDiameter(tube.innerDiameter)
-    const solved = solvable ? solveHolePosition(target, diameter, placed, correction, tube) : null
+    const solved = solvable ? solveHolePosition(target, diameter, placed, corrections[Math.min(index, flute.holes.length)], tube) : null
     const planned = solved === null ? null : Math.round(solved)
 
     const finished = flute.holes[index]
     if (finished) {
       placed.push(finished)
-      if (!finished.replay) {
-        const heard = calculateEmbouchureCorrection(finished.frequency, placed, tube)
-        correction += LATEST_NOTE_WEIGHT * (heard - correction)
-      }
       solvable = true
       return { ...finished, target, planned, plannedDiameter: diameter, finished: true }
     }
@@ -319,7 +368,7 @@ export function adviseHole(flute, hole, target) {
   return { cents, widenTo: Math.max(hole.diameter + 0.5, roundHalf(low)) }
 }
 
-// Positions possibles d'un trou, en mm depuis l'embouchure
+// Positions habituelles d'un trou, en mm depuis l'embouchure. Au-delà, on demande confirmation
 export function positionRange(flute) {
   const { length } = readTube(flute)
   return { min: Math.ceil(length * MIN_POSITION_RATIO), max: Math.floor(length - END_MARGIN) }

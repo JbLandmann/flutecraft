@@ -18,13 +18,14 @@ function HoleCorrections({ flute, onChange }) {
   if (flute.holes.length === 0) return null
 
   const targets = planHoles(flute).map((hole) => hole.target)
-  const field = (index, name, unit, check, setter) => (
+  const field = (index, name, unit, check, setter, doubt) => (
     <label>
       <span>{t(`workshop.short.${name}`)} <small>{unit}</small></span>
       <NumberField
         key={flute.holes[index][name]}
         value={flute.holes[index][name]}
         check={check}
+        doubt={doubt}
         onCommit={(value) => onChange(setter(flute, index, value))}
       />
     </label>
@@ -38,7 +39,7 @@ function HoleCorrections({ flute, onChange }) {
         <fieldset key={index}>
           <legend>{t('workshop.hole_title', { number: index + 1, note: noteName(targets[index]) })}</legend>
           <div className="g-pair">
-            {field(index, 'position', 'mm', refusals.position(index), setPosition)}
+            {field(index, 'position', 'mm', refusals.position, setPosition, refusals.doubtPosition(index))}
             {field(index, 'frequency', 'Hz', refusals.frequency, setFrequency)}
           </div>
           <SizeField label={t('workshop.short.diameter')} value={hole.diameter} check={refusals.diameter} onCommit={(value) => onChange(setDiameter(flute, index, value))} />

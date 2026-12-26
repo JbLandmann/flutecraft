@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import {
-  EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isBasePossible, isReadyToDrill, isTubeComplete,
-  expectedBaseRange, findMisheardHole, findSizeProblems, findThinWall, findTubeProblem, findWideGaps, planHoles, readBaseNote, smallestFittingDiameter, suspectNote,
+  EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isReadyToDrill, isTubeComplete,
+  expectedBaseRange, findMisheardHole, findSizeProblems, findThinWall, findTubeProblem, findWideGaps, planHoles, predictionErrors, previewPosition, readBaseNote, smallestFittingDiameter, suspectNote,
 } from './drilling.js'
 import { centsBetween } from './tuner.js'
 
@@ -46,13 +46,15 @@ describe('saisies', () => {
     expect(isTubeComplete(EMPTY_FLUTE)).toBe(false)
     expect(isTubeComplete({ ...flute, innerDiameter: '19,5' })).toBe(true)
     expect(readBaseNote({ ...flute, tries: ['350', '', '351'] })).toBeNull()
-    expect(readBaseNote(flute)).toEqual({ frequency: 350, steady: true })
+    expect(readBaseNote(flute)).toMatchObject({ frequency: 350, steady: true })
     expect(readBaseNote({ ...flute, tries: ['340', '350', '360'] }).steady).toBe(false)
     expect(isReadyToDrill(flute)).toBe(true)
   })
 
-  it("refuse une note de base jouée à l'octave", () => {
-    expect(isBasePossible({ ...flute, tries: ['700', '701', '702'] })).toBe(false)
+  it('part de la note jouée, même plus haute que prévu', () => {
+    const high = { ...flute, tries: ['400', '400', '401'] }
+    expect(isReadyToDrill(high)).toBe(true)
+    expect(planHoles(high).every((hole) => hole.position !== null)).toBe(true)
   })
 
   it('reconnaît des mesures en centimètres et propose les bonnes', () => {
@@ -95,7 +97,6 @@ describe('saisies', () => {
           expect(holes.every((hole) => hole.position !== null)).toBe(true)
         }
       }
-      expect(isBasePossible({ ...tube, tries: Array(3).fill(String(high + 1)) })).toBe(false)
     })
 
   it('repère une note qui fausserait la suite', () => {
@@ -208,5 +209,30 @@ describe('mesures et notes douteuses', () => {
     expect(findMisheardHole({ ...flute, holes: [good] })).toBeNull()
     expect(findMisheardHole({ ...flute, holes: [good, wrong] })).toEqual({ number: 2 })
     expect(findMisheardHole({ ...flute, diameters: Array(5).fill(4) })).toBeNull()
+  })
+})
+
+describe('trou percé ailleurs que prévu', () => {
+  const [first, second] = planHoles(flute)
+  const holeOne = { position: first.position, diameter: 7, frequency: first.target }
+
+  it('dit ce que la position change pour la note', () => {
+    expect(Math.abs(previewPosition(flute, first.position).cents)).toBeLessThan(5)
+    expect(previewPosition(flute, first.position - 10).cents).toBeGreaterThan(20)
+    expect(previewPosition(flute, first.position + 10).cents).toBeLessThan(-20)
+  })
+
+  it('donne son rang et sa note visée à un trou percé plus bas', () => {
+    const started = { ...flute, holes: [holeOne] }
+    expect(previewPosition(started, second.position)).toMatchObject({ rank: 1, target: second.target })
+    expect(previewPosition(started, first.position + 20)).toMatchObject({ rank: 0, target: first.target })
+  })
+
+  it('mesure l’écart entre la note prévue et la note entendue', () => {
+    const [exact] = predictionErrors({ ...flute, holes: [holeOne] })
+    const [high] = predictionErrors({ ...flute, holes: [{ ...holeOne, frequency: first.target * 2 ** (40 / 1200) }] })
+    expect(Math.abs(exact)).toBeLessThan(5)
+    expect(high - exact).toBeCloseTo(40, -1)
+    expect(predictionErrors({ ...flute, holes: [{ ...holeOne, replay: true }] })).toEqual([])
   })
 })
