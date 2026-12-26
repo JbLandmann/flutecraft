@@ -15,7 +15,8 @@ describe('Atelier', () => {
     expect(result.kind).toBe('widen')
 
     flute = apply(flute, setDiameter(flute, 0, result.widenTo))
-    expect(workshopRows(flute)[0]).toMatchObject({ state: 'next', drilled: true, diameter: result.widenTo })
+    expect(workshopRows(flute)[0]).toMatchObject({ state: 'finished', diameter: result.widenTo, frequency: 383, result: { kind: 'replay' } })
+    expect(planHoles(flute)[1].planned).toBe(planHoles({ ...flute, holes: [{ ...flute.holes[0], frequency: 1 }] })[1].planned)
 
     flute = apply(flute, setFrequency(flute, 0, 392))
     expect(workshopRows(flute)[0].result.kind).toBe('good')
@@ -92,6 +93,15 @@ describe('Atelier', () => {
   it('reconnaît la note du tube nu saisie pour le premier trou', () => {
     const flute = apply(real, setFrequency(real, 0, 217))
     expect(workshopRows(flute)[0].result.kind).toBe('base')
+  })
+
+  it('remplace chaque mesure d’un trou sans toucher aux autres', () => {
+    let flute = { ...real, holes: realHoles }
+    flute = apply(flute, setPosition(flute, 0, 520))
+    flute = apply(flute, setDiameter(flute, 0, 6.5))
+    expect(flute.holes[0]).toEqual({ position: 520, diameter: 6.5, frequency: 269.6, replay: true })
+    flute = apply(flute, setFrequency(flute, 0, 265))
+    expect(flute.holes).toEqual([{ position: 520, diameter: 6.5, frequency: 265 }, ...realHoles.slice(1)])
   })
 
   it('reprend un trou joué dans le parcours guidé', () => {

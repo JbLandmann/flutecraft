@@ -4,7 +4,8 @@
  * flute = { type, length, innerDiameter, wallThickness, temperature, tries, scale,
  *           semitones, diameters, holes, draft }
  * Les mesures sont gardées telles que saisies (texte). `holes` contient les trous
- * terminés, du plus bas au plus haut : { position, diameter, frequency }. `draft` est
+ * terminés, du plus bas au plus haut : { position, diameter, frequency, replay? }. `replay`
+ * veut dire que le diamètre a changé depuis la note : elle ne sert plus à caler le calcul. `draft` est
  * le trou en cours : { step, position, diameter, frequency }.
  * `semitones` ne sert que si `scale` vaut 'custom', `diameters` que s'il est renseigné.
  * `model` rappelle les mesures de la flûte copiée, s'il y en a une.
@@ -171,7 +172,7 @@ export function planHoles(flute) {
     const finished = flute.holes[index]
     if (finished) {
       placed.push(finished)
-      correction = calculateEmbouchureCorrection(finished.frequency, placed, tube)
+      if (!finished.replay) correction = calculateEmbouchureCorrection(finished.frequency, placed, tube)
       solvable = true
       return { ...finished, target, planned, plannedDiameter: diameter, finished: true }
     }

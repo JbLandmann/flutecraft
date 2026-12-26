@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTuner } from '../../hooks/useTuner'
 import { useReferenceTone } from '../../hooks/useReferenceTone'
@@ -28,12 +29,20 @@ function Choice({ label, options, value, onChange }) {
 }
 
 // Écoute une note au micro. Avec `target`, montre l'écart et peut faire entendre la note visée.
-function Tuner({ target, onNote }) {
+// `autoStart` : le clic qui a affiché l'accordeur vaut déjà demande d'écoute.
+function Tuner({ target, autoStart = false, onNote }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const [settings, update] = usePersistentState('flutecraft-tuner', DEFAULT_TUNER_SETTINGS)
   const { status, reading, start, stop } = useTuner(settings, onNote)
   const tone = useReferenceTone()
+
+  const startNow = useRef(autoStart ? start : null)
+  useEffect(() => {
+    if (!startNow.current) return undefined
+    const timer = setTimeout(() => startNow.current(), 0)
+    return () => clearTimeout(timer)
+  }, [])
 
   const active = status === 'asking' || status === 'listening'
   const problem = ['silent', 'denied', 'unavailable'].includes(status)

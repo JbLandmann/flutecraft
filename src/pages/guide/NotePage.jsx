@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
@@ -12,13 +13,16 @@ function NotePage() {
   const navigate = useNavigate()
   const noteName = useNoteName()
   const { flute, updateFlute } = useOutletContext()
+  // Essai à remplacer, ou null pour remplir le premier vide
+  const [chosen, setChosen] = useState(null)
   if (!isTubeComplete(flute)) return <Navigate to="/tube" replace />
 
-  // Changer la note ou la gamme rendrait faux les trous déjà percés
+  // La note se corrige toujours ; la gamme ne se change plus ici une fois le perçage commencé
   const locked = flute.holes.length > 0 || flute.draft !== null
   const base = readBaseNote(flute)
   const possible = isBasePossible(flute)
-  const nextTry = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
+  const firstEmpty = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
+  const nextTry = chosen ?? firstEmpty
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
   const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
   const scaleNotes = (scale) =>
@@ -31,20 +35,33 @@ function NotePage() {
       <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>
       <div className="g-tries">
         {flute.tries.map((value, index) => (
-          <label key={index}>
-            {t('guide.note.try', { number: index + 1 })}
-            <input
-              inputMode="decimal"
-              autoComplete="off"
-              disabled={locked}
-              value={value}
-              onChange={(event) => setTry(index, sanitizeNumericInput(event.target.value))}
-            />
-          </label>
+          <div key={index}>
+            <label>
+              {t('guide.note.try', { number: index + 1 })}
+              <input
+                inputMode="decimal"
+                autoComplete="off"
+                value={value}
+                onChange={(event) => setTry(index, sanitizeNumericInput(event.target.value))}
+              />
+            </label>
+            {isPlayable(parseNumericInput(value)) && (
+              <button type="button" className="g-link" aria-label={t('guide.note.replay_try', { number: index + 1 })} onClick={() => setChosen(index)}>
+                {t('guide.note.replay')}
+              </button>
+            )}
+          </div>
         ))}
       </div>
-      {!locked && nextTry >= 0 && (
-        <Tuner onNote={(frequency) => setTry(nextTry, sanitizeNumericInput(frequency.toFixed(1)))} />
+      {nextTry >= 0 && (
+        <Tuner
+          key={chosen === null ? 'next' : `again${chosen}`}
+          autoStart={chosen !== null}
+          onNote={(frequency) => {
+            setChosen(null)
+            setTry(nextTry, sanitizeNumericInput(frequency.toFixed(1)))
+          }}
+        />
       )}
       {!locked && nextTry < 0 && (
         <button type="button" className="g-second" onClick={() => updateFlute({ tries: ['', '', ''] })}>
