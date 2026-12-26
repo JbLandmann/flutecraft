@@ -263,7 +263,7 @@ function Step2PhysicalMeasurements({
               color: '#5d4a37'
             }}>
               <strong style={{ color: '#B85542' }}>{t('step2_error_title')}</strong><br />
-              {t('step2_error_invalid_positions')}
+              {t(validationError)}
             </div>
           )}
         </>

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import InputGroup from '../InputGroup/InputGroup'
 
-function Step1CalculationMethod({ calculationMethod, onMethodChange }) {
+function Step1CalculationMethod({ fluteType, onFluteTypeChange }) {
   const { t } = useTranslation()
 
-  const recap = calculationMethod === 'half-wave' 
-    ? t('step1_half_wave_hint')
-    : t('step1_quarter_wave_hint')
+  const recap = fluteType === 'transverse' 
+    ? t('step1_transverse_hint')
+    : t('step1_duct_hint')
 
   return (
     <div className="input-section">
@@ -15,11 +15,11 @@ function Step1CalculationMethod({ calculationMethod, onMethodChange }) {
       <div className="input-grid">
         <InputGroup label={t('step1_method_label')}>
           <select 
-            value={calculationMethod} 
-            onChange={(e) => onMethodChange(e.target.value)}
+            value={fluteType} 
+            onChange={(e) => onFluteTypeChange(e.target.value)}
           >
-            <option value="half-wave">{t('step1_half_wave')}</option>
-            <option value="quarter-wave">{t('step1_quarter_wave')}</option>
+            <option value="transverse">{t('step1_transverse')}</option>
+            <option value="duct">{t('step1_duct')}</option>
           </select>
         </InputGroup>
       </div>
