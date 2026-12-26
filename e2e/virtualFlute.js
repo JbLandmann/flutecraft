@@ -20,6 +20,9 @@ export function play(holes) {
   return low
 }
 
+// Flûte finie, avec ses `open` trous du bas ouverts et les autres bouchés par les doigts
+export const finished = (holes, open) => holes.map((hole, i) => ({ ...hole, closed: i >= open }))
+
 export const inFrench = (value) => String(Math.round(value * 10) / 10).replace('.', ',')
 
 // Remplace le micro par un son réglable. À appeler avant d'ouvrir la page

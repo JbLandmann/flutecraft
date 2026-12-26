@@ -24,7 +24,7 @@ function DoneStep({ cents, next, onNext }) {
       </p>
       {cents > IN_TUNE_CENTS && <p>{t('guide.drill.lower_it')}</p>}
       <button type="button" className="g-main" onClick={onNext}>
-        {next === null ? t('guide.drill.see_sheet') : t('guide.drill.next_hole', { number: next })}
+        {next === null ? t('check.open_page') : t('guide.drill.next_hole', { number: next })}
       </button>
     </>
   )

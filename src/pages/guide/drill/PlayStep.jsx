@@ -4,7 +4,7 @@ import DecimalInput from '../../../components/fields/DecimalInput'
 import NoteHint from '../../../components/fields/NoteHint'
 import Tuner from '../../../components/sound/Tuner'
 import { repeatsPreviousNote, suspectNote } from '../../../flute/advice'
-import { parseNumericInput, sanitizeNumericInput } from '../../../flute/numbers'
+import { numberToText, parseNumericInput, roundTenth } from '../../../flute/numbers'
 import { isPlayable } from '../../../sound/pitch'
 import Why from '../Why'
 
@@ -13,8 +13,8 @@ function PlayStep({ flute, number, target, seen, autoStart, onHeard, onPlayed })
   const [typed, setTyped] = useState('')
   const frequency = parseNumericInput(typed)
   const usable = isPlayable(frequency)
-  let suspect = null
-  if (usable) suspect = repeatsPreviousNote(flute, number - 1, frequency) ? 'closed' : suspectNote(frequency, target)
+  const doubt = (note) => (repeatsPreviousNote(flute, number - 1, note) ? 'closed' : suspectNote(note, target))
+  const suspect = usable ? doubt(frequency) : null
 
   return (
     <>
@@ -25,7 +25,10 @@ function PlayStep({ flute, number, target, seen, autoStart, onHeard, onPlayed })
         onStart={() => setTyped('')}
         onNote={(heard) => {
           onHeard()
-          setTyped(sanitizeNumericInput(heard.toFixed(1)))
+          const note = roundTenth(heard)
+          // Une note claire donne tout de suite le conseil ; une note étonnante attend un accord
+          if (doubt(note)) setTyped(numberToText(note))
+          else onPlayed(note)
         }}
       />
       <NoteHint values={[typed]}>

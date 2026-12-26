@@ -41,7 +41,7 @@ src/
   storage/     what the browser keeps: flutes and settings
   hooks/       links between the above and the screen (microphone, note names, refusals)
   components/  pieces of screen used by several pages
-  pages/       home, guide (first flute), workshop, sheet
+  pages/       home, guide (first flute), check (finished flute), workshop, sheet
   i18n/        every text, in French and English
 ```
 

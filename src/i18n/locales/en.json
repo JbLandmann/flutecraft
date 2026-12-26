@@ -238,7 +238,8 @@
       "frequency": "Hz",
       "played": "Bare tube at {{frequency, number}} Hz, in a room at {{temperature}} °C",
       "origin_transverse": "Distances from the centre of the mouth hole, along the tube.",
-      "origin_duct": "Distances from the splitting edge, along the tube."
+      "origin_duct": "Distances from the splitting edge, along the tube.",
+      "worst_checked": "Each note is within {{cents}} cents on the finished flute."
     },
     "problem": {
       "unit": "These look like centimetres. The tool works in millimetres: length {{length}}, inner diameter {{innerDiameter}}, wall {{wallThickness}}. Is that right?",
@@ -430,5 +431,29 @@
     "question": "The tube is shorter than before. Did you cut it, or are you only correcting the measurement?",
     "yes": "I cut it: play everything again",
     "no": "Just correcting it"
+  },
+  "check": {
+    "open_page": "Check the finished flute",
+    "again": "Check again",
+    "title": "Play your finished flute",
+    "done_title": "Your finished flute",
+    "intro": "Each new hole lowers the earlier notes a little. Press once, then play every note from the bottom up: the tool tells you which holes to open.",
+    "start": "Play everything again",
+    "go_on": "Continue",
+    "skip": "Skip, see the sheet",
+    "open_0": "All holes covered",
+    "open_1": "Hole 1 open",
+    "open_many": "Holes 1 to {{number}} open",
+    "open": "Open holes",
+    "none": "none",
+    "range": "1 to {{number}}",
+    "field": "Note played in Hz, {{holes}}",
+    "typed": "No microphone? Enter the hertz read on a tuner. You can also correct a note.",
+    "widen": "Hole {{number}} is a bit low, by {{cents}} cents. Widen it to {{diameter, number}} mm.",
+    "low": "Hole {{number}} is too low, by {{cents}} cents, but it is already very wide. Play it again to check, or keep it.",
+    "high": "Hole {{number}} is too high, by {{cents}} cents.",
+    "replay": "Play hole {{number}} again",
+    "good": "Every note is in tune.",
+    "kept": "Checked. You kept some notes slightly off."
   }
 }

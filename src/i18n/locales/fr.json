@@ -238,7 +238,8 @@
       "frequency": "Hz",
       "played": "Tube nu à {{frequency, number}} Hz, dans une pièce à {{temperature}} °C",
       "origin_transverse": "Distances depuis le centre de l’embouchure, le long du tube.",
-      "origin_duct": "Distances depuis le biseau, le long du tube."
+      "origin_duct": "Distances depuis le biseau, le long du tube.",
+      "worst_checked": "Chaque note est à {{cents}} cents près sur la flûte finie."
     },
     "problem": {
       "unit": "Ces mesures semblent être en centimètres. L’outil compte en millimètres : longueur {{length}}, diamètre intérieur {{innerDiameter}}, paroi {{wallThickness}}. C’est bien ça ?",
@@ -430,5 +431,29 @@
     "question": "Le tube est plus court qu’avant. Tu l’as coupé, ou tu corriges seulement la mesure ?",
     "yes": "Je l’ai coupé : tout rejouer",
     "no": "Je corrige la mesure"
+  },
+  "check": {
+    "open_page": "Vérifier la flûte finie",
+    "again": "Vérifier à nouveau",
+    "title": "Rejoue ta flûte finie",
+    "done_title": "Ta flûte finie",
+    "intro": "Chaque trou percé baisse un peu les notes d’avant. Appuie une seule fois, puis joue chaque note du bas vers le haut : l’outil te dit quels trous ouvrir.",
+    "start": "Tout rejouer",
+    "go_on": "Continuer",
+    "skip": "Passer, voir la fiche",
+    "open_0": "Tous les trous bouchés",
+    "open_1": "Trou 1 ouvert",
+    "open_many": "Trous 1 à {{number}} ouverts",
+    "open": "Trous ouverts",
+    "none": "aucun",
+    "range": "1 à {{number}}",
+    "field": "Note jouée en Hz, {{holes}}",
+    "typed": "Pas de micro ? Écris les hertz lus sur un accordeur. Tu peux aussi corriger une note.",
+    "widen": "Le trou {{number}} est un peu bas, de {{cents}} cents. Agrandis-le à {{diameter, number}} mm.",
+    "low": "Le trou {{number}} est trop bas, de {{cents}} cents, mais il est déjà très grand. Rejoue-le pour vérifier, ou garde-le.",
+    "high": "Le trou {{number}} est trop haut, de {{cents}} cents.",
+    "replay": "Rejouer le trou {{number}}",
+    "good": "Toutes les notes sont justes.",
+    "kept": "C’est vérifié. Tu as gardé des notes un peu à côté."
   }
 }

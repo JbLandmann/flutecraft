@@ -62,7 +62,10 @@ function SheetPage() {
         <FluteSheet flute={flute} />
         <HoleCorrections flute={flute} onChange={(changes) => update({ holes: flute.holes, draft: flute.draft, ...changes })} />
         {isFinished(flute) && (
-          <button type="button" className="g-main" onClick={remake}>{t('guide.sheet.remake')}</button>
+          <Link className={flute.drilled ? 'g-second' : 'g-main'} to="/verifier">{t(flute.drilled ? 'check.again' : 'check.open_page')}</Link>
+        )}
+        {isFinished(flute) && (
+          <button type="button" className={flute.drilled ? 'g-main' : 'g-second'} onClick={remake}>{t('guide.sheet.remake')}</button>
         )}
         <Link className="g-second" to={workshop || isFinished(flute) ? '/atelier' : '/percer'}>
           {t(workshop || isFinished(flute) ? 'guide.sheet.to_workshop' : 'guide.note.resume')}
