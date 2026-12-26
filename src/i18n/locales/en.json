@@ -153,5 +153,183 @@
   "measure_modal_frequency": "Frequency",
   "measure_modal_diameter": "Diameter",
   "measure_modal_cancel": "Cancel",
-  "measure_modal_validate": "Validate"
+  "measure_modal_validate": "Validate",
+  "guide": {
+    "other_language": "Français",
+    "explain": "Explanations",
+    "number": "{{value, number}}",
+    "steps_label": "Steps",
+    "steps": {
+      "tube": "Tube",
+      "note": "Note",
+      "drill": "Holes",
+      "sheet": "Sheet"
+    },
+    "notes": [
+      "C",
+      "C♯",
+      "D",
+      "E♭",
+      "E",
+      "F",
+      "F♯",
+      "G",
+      "A♭",
+      "A",
+      "B♭",
+      "B"
+    ],
+    "gauge": {
+      "low": "too low",
+      "good": "in tune",
+      "high": "too high"
+    },
+    "why": {
+      "transverse": {
+        "question": "What does it change?",
+        "answer": "The holes are calculated the same way. But a side-blown flute’s note moves with your lips, so always blow the same way."
+      },
+      "duct": {
+        "question": "What does it change?",
+        "answer": "The holes are calculated the same way. The air follows a fixed channel, so the note is steadier and easier to measure."
+      },
+      "wall": {
+        "question": "Why the wall and the temperature?",
+        "answer": "A thick wall lowers the note of each hole. Warm air raises it."
+      },
+      "base": {
+        "question": "Why this note first?",
+        "answer": "Your breath and your mouth hole change the note in a way nobody can guess. Playing the bare tube gives the tool the starting point for all its calculations."
+      },
+      "scale": {
+        "question": "Which one should I pick?",
+        "answer": "Pentatonic notes sound good together in almost any order. The major scale lets you play more familiar tunes."
+      },
+      "pilot": {
+        "question": "Why so small?",
+        "answer": "A hole can be widened but not easily filled. Drill small, listen, then widen until you reach the note."
+      },
+      "breath": {
+        "question": "Why blow the same way?",
+        "answer": "Blowing harder raises the note. If your breath changes, the tool thinks the hole is in the wrong place."
+      },
+      "cent": {
+        "question": "What is a cent?",
+        "answer": "A semitone is 100 cents. Within 20, the note sounds in tune to most ears. Widening the hole raises the note."
+      }
+    },
+    "tuner": {
+      "listen": "Listen to my note",
+      "asking": "Allow the microphone…",
+      "waiting": "Play and hold the note…",
+      "hold_progress": "How long the note has been held",
+      "stop": "Stop",
+      "silent": "I didn’t hear a held note. Move the microphone closer, or raise the sensitivity in the settings.",
+      "denied": "The microphone is blocked. Allow it in your browser, or type the hertz shown by a tuner.",
+      "unavailable": "No usable microphone here. Type the hertz shown by a tuner.",
+      "play_tone": "Hear the target note",
+      "stop_tone": "Stop the sound",
+      "settings": "Sound settings",
+      "sensitivity_label": "Microphone sensitivity",
+      "sensitivity": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "hold_label": "How long to hold",
+      "volume_label": "Target note volume",
+      "volume": {
+        "low": "Soft",
+        "medium": "Medium",
+        "high": "Loud"
+      },
+      "volume_hint": "The sound is limited and stops after 3 seconds. Turn your device down first, especially with headphones: the site cannot control it."
+    },
+    "tube": {
+      "title": "Measure your tube",
+      "transverse": "Side-blown",
+      "transverse_hint": "You blow across the side of the tube.",
+      "duct": "Duct flute",
+      "duct_hint": "You blow into the end, like a recorder.",
+      "sketch": "Tube cross-section: A length, B inner diameter, C wall",
+      "length": "Length",
+      "length_hint_transverse": "from the centre of the mouth hole to the foot",
+      "length_hint_duct": "from the splitting edge to the foot",
+      "innerDiameter": "Inner diameter",
+      "innerDiameter_hint": "the empty space, without the wall",
+      "wallThickness": "Wall",
+      "wallThickness_hint": "thickness of the tube",
+      "temperature": "Temperature",
+      "temperature_hint": "of the room",
+      "next": "Play the first note"
+    },
+    "note": {
+      "title": "Play the tube with no holes",
+      "intro": "Leave the foot open and blow normally, three times. You can also type the hertz shown by a tuner.",
+      "try": "Try {{number}}",
+      "again": "Redo the three tries",
+      "median": "Median: {{frequency}} Hz",
+      "steady": "Steady breath",
+      "unsteady": "The tries differ too much, better start again",
+      "impossible": "A tube this long cannot sound that high. Check the length, or blow more gently: you may be playing the octave.",
+      "scale_title": "Which scale?",
+      "pentatonic": "Pentatonic, 5 holes",
+      "major": "Major, 6 holes",
+      "locked": "The note and scale are set, because drilling has started.",
+      "next": "Drill the first hole",
+      "resume": "Resume drilling"
+    },
+    "drill": {
+      "title": "Hole {{number}} of {{total}}, {{note}}",
+      "flute_label": "The flute, mouth hole at the top. Hole {{number}} at {{position}} millimetres.",
+      "drill_at": "Drill at",
+      "drill_from": "from the centre of the mouth hole (or the splitting edge), with a {{diameter, number}} mm bit.",
+      "drilled": "It’s drilled",
+      "elsewhere": "I drilled somewhere else",
+      "actual_position": "Actual position, in mm",
+      "bad_position": "Enter a position between 0 and {{max, number}} mm.",
+      "play_one": "Leave hole 1 open and play",
+      "play": "Leave holes 1 to {{number}} open and play",
+      "heard": "Note heard, target {{target}} Hz",
+      "suspect_octave": "That is the octave above. Blow more gently and try again.",
+      "suspect_far": "This note is far from the target. Check that all holes are open, and your breath.",
+      "validate": "Confirm the note",
+      "validate_anyway": "Confirm anyway",
+      "widen_to": "Widen to",
+      "missing": "{{cents}} cents short of {{note}}.",
+      "widened": "Widened, play again",
+      "keep": "Keep this hole as it is",
+      "verdict_good": "In tune.",
+      "verdict_high": "A bit high",
+      "verdict_low": "A bit low",
+      "exact": "Right on the note.",
+      "over": "{{cents}} cents above the target.",
+      "under": "{{cents}} cents below the target.",
+      "next_adjusts": "The tool uses this to place the next holes.",
+      "next_hole": "Go to hole {{number}}",
+      "see_sheet": "See the sheet",
+      "back": "Back to drilling",
+      "replay": "Play the note again",
+      "no_place_title": "This hole doesn’t fit",
+      "no_place": "No position gives this note without touching another hole. A tube measurement may be wrong.",
+      "check_tube": "Check the measurements"
+    },
+    "sheet": {
+      "title_good": "Your flute is in tune.",
+      "title": "Your flute",
+      "worst": "Each note was within {{cents}} cents when drilled.",
+      "transverse": "Side-blown flute in {{note}}",
+      "duct": "Duct flute in {{note}}",
+      "tube": "{{length}} mm, bore {{bore}} mm, wall {{wall}} mm",
+      "hole": "Hole",
+      "position": "at (mm)",
+      "diameter": "Ø (mm)",
+      "note": "Note",
+      "cents": "Cents",
+      "origin": "Distances from the mouth hole.",
+      "print": "Print the sheet",
+      "start_over": "Start another flute",
+      "confirm": "The current flute will be erased from this device. Continue?"
+    }
+  }
 }
