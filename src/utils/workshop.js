@@ -1,0 +1,143 @@
+/**
+ * Atelier : tous les trous sur une page. Chaque fonction de saisie renvoie les champs
+ * de la flûte à changer. C'est la même flûte que dans le parcours guidé, donc on peut
+ * passer de l'un à l'autre.
+ */
+import {
+  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, adviseHole, getSemitones, planHoles, positionRange, readTube,
+  repeatsPreviousNote, sortHoles, suspectNote,
+} from './drilling.js'
+
+// Le parcours guidé garde un trou joué « en cours » ; ici, un trou joué est terminé
+export function settleDraft(flute) {
+  const { draft } = flute
+  if (!draft?.frequency) return flute
+  const { position, diameter, frequency } = draft
+  return { ...flute, holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }
+}
+
+export const MIN_DIAMETER = 2
+
+function judge(flute, hole, index) {
+  const { cents, widenTo } = adviseHole({ ...flute, holes: flute.holes.slice(0, index) }, hole, hole.target)
+  const suspect = suspectNote(hole.frequency, hole.target)
+  let kind = 'good'
+  if (hole.position > positionRange(flute).max) kind = 'end'
+  else if (hole.replay) kind = 'replay'
+  else if (repeatsPreviousNote(flute, index, hole.frequency)) kind = index ? 'repeat' : 'base'
+  else if (suspect) kind = suspect
+  else if (widenTo) kind = 'widen'
+  else if (cents > IN_TUNE_CENTS) kind = 'high'
+  else if (cents < -IN_TUNE_CENTS) kind = 'low'
+  return { kind, cents: Math.round(cents), widenTo }
+}
+
+// Lignes du tableau : trous terminés, puis le prochain, puis ceux qui attendent
+export function workshopRows(flute) {
+  return planHoles(flute).map((hole, index) => {
+    if (hole.finished) return { ...hole, state: 'finished', result: judge(flute, hole, index) }
+    if (index > flute.holes.length) return { ...hole, state: 'waiting' }
+    const { draft } = flute
+    return { ...hole, state: 'next', drilled: draft !== null, diameter: draft?.diameter ?? hole.pilot }
+  })
+}
+
+const replace = (list, index, value) => list.map((item, i) => (i === index ? value : item))
+
+function currentDraft(flute, row) {
+  return flute.draft ?? { step: 'play', position: row.planned, diameter: row.diameter, frequency: null }
+}
+
+export function setPosition(flute, index, position) {
+  if (index < flute.holes.length) {
+    return { holes: sortHoles(replace(flute.holes, index, { ...flute.holes[index], position })) }
+  }
+  return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), position } }
+}
+
+export function setDiameter(flute, index, diameter) {
+  // Agrandi ou corrigé, le trou garde sa note, mais elle est à rejouer ou à confirmer
+  if (index < flute.holes.length) {
+    return { holes: replace(flute.holes, index, { ...flute.holes[index], diameter, replay: true }) }
+  }
+  return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), diameter } }
+}
+
+export function setFrequency(flute, index, frequency) {
+  if (index < flute.holes.length) {
+    const { position, diameter } = flute.holes[index]
+    return { holes: replace(flute.holes, index, { position, diameter, frequency }) }
+  }
+  const { position, diameter } = currentDraft(flute, workshopRows(flute)[index])
+  return { holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }
+}
+
+/**
+ * Raison de refuser une position, ou null. Un trou oublié peut être saisi à la suite :
+ * il se range tout seul à sa place.
+ */
+export function checkPosition(flute, index, position) {
+  const { min, max } = positionRange(flute)
+  if (position > max) return 'end'
+  if (!(position >= min)) return 'position'
+  const started = [...flute.holes, flute.draft].filter(Boolean)
+  const diameter = started[index]?.diameter ?? workshopRows(flute)[index].diameter
+  const touches = started.some((hole, i) => i !== index && Math.abs(hole.position - position) <= (hole.diameter + diameter) / 2)
+  return touches ? 'touches' : null
+}
+
+export function checkDiameter(flute, diameter) {
+  return diameter >= MIN_DIAMETER && diameter <= readTube(flute).innerDiameter ? null : 'diameter'
+}
+
+export function setPlannedDiameter(flute, index, diameter) {
+  return { diameters: replace(planHoles(flute).map((hole) => hole.plannedDiameter), index, diameter) }
+}
+
+/**
+ * Retire une ligne sans toucher aux autres mesures. Un trou percé est effacé et les
+ * suivants se décalent ; un trou pas encore percé disparaît avec sa note.
+ */
+export function deleteRow(flute, index) {
+  if (index < flute.holes.length) return { holes: flute.holes.filter((_, i) => i !== index) }
+  if (index === flute.holes.length && flute.draft) return { draft: null }
+  const semitones = getSemitones(flute)
+  if (semitones.length === 1) return null
+  return {
+    scale: 'custom',
+    semitones: semitones.filter((_, i) => i !== index),
+    diameters: flute.diameters && flute.diameters.filter((_, i) => i !== index),
+  }
+}
+
+// Monte ou baisse une note d'un demi-ton, ou renvoie null si elle rejoindrait sa voisine
+export function shiftNote(flute, index, direction) {
+  const semitones = getSemitones(flute)
+  const value = semitones[index] + direction
+  const lowest = (semitones[index - 1] ?? 0) + 1
+  const highest = (semitones[index + 1] ?? MAX_SEMITONES + 1) - 1
+  if (value < lowest || value > highest) return null
+  return { scale: 'custom', semitones: replace(semitones, index, value) }
+}
+
+export function addHole(flute) {
+  const semitones = getSemitones(flute)
+  const last = semitones[semitones.length - 1]
+  if (semitones.length >= MAX_HOLES || last >= MAX_SEMITONES) return null
+  return {
+    scale: 'custom',
+    semitones: [...semitones, Math.min(last + 2, MAX_SEMITONES)],
+    diameters: flute.diameters && [...flute.diameters, flute.diameters[flute.diameters.length - 1]],
+  }
+}
+
+export function removeHole(flute) {
+  const semitones = getSemitones(flute)
+  const started = flute.holes.length + (flute.draft ? 1 : 0)
+  if (semitones.length === 1 || semitones.length <= started) return null
+  return {
+    scale: 'custom',
+    semitones: semitones.slice(0, -1),
+    diameters: flute.diameters && flute.diameters.slice(0, semitones.length - 1),
+  }
+}

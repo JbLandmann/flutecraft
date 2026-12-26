@@ -8,7 +8,7 @@ export function sanitizeNumericInput(value) {
   let sanitized = value.replace(/\./g, ',')
   
   // Remove all characters except digits, comma, and minus sign
-  sanitized = sanitized.replace(/[^\d,\-]/g, '')
+  sanitized = sanitized.replace(/[^\d,-]/g, '')
   
   // Ensure only one comma
   const parts = sanitized.split(',')

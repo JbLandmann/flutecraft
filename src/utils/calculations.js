@@ -2,6 +2,8 @@
 // ACOUSTICAL PAGE - FUNCTIONS UTILISÉES
 // ============================================================================
 
+import { calculateSpeedOfSound } from './acoustics.js';
+
 // Shared utilities (used by all methods)
 const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -90,94 +92,6 @@ export function generateTargetNotes(baseFrequency, numberOfNotes = 5) {
   return targetNotes;
 }
 
-// Calculate speed of sound based on temperature
-// Formula: v = 331.3 + 0.606 × T (m/s)
-export function calculateSpeedOfSound(temperature) {
-  return (331.3 + 0.606 * temperature) * 1000; // mm/s
-}
-
-/**
- * Calculate effective length from measured frequency
- * calculationMethod: 'half-wave' or 'quarter-wave'
- */
-export function calculateEffectiveLength(frequency, temperature, calculationMethod) {
-  const speedOfSound = calculateSpeedOfSound(temperature);
-  
-  if (calculationMethod === 'half-wave') {
-    // L_eff = c / (2 * f0)
-    return speedOfSound / (2 * frequency);
-  } else {
-    // quarter-wave: L_eff = c / (4 * f0)
-    return speedOfSound / (4 * frequency);
-  }
-}
-
-/**
- * Calculate hole position for a target note
- * Includes corrections for hole diameter and wall thickness (chimney effect)
- * Returns position FROM BASE (what users measure), not from blowing edge
- */
-export function calculateHolePosition(
-  targetFrequency,
-  holeDiameter,
-  innerDiameter,
-  temperature,
-  calculationMethod,
-  delta,
-  wallThickness = 3,
-  physicalLength
-) {
-  const speedOfSound = calculateSpeedOfSound(temperature);
-  
-  // Calculate base effective length for target frequency
-  let baseLength;
-  if (calculationMethod === 'half-wave') {
-    baseLength = speedOfSound / (2 * targetFrequency);
-  } else {
-    baseLength = speedOfSound / (4 * targetFrequency);
-  }
-  
-  // Hole correction factor
-  const holeSizeRatio = holeDiameter / innerDiameter;
-  
-  // Alpha coefficient varies with size ratio (empirical)
-  // Small holes (d/D < 0.3): α ≈ 0.75
-  // Large holes (d/D > 0.5): α ≈ 1.0
-  const alpha = 0.75 + 0.5 * holeSizeRatio;
-  
-  // Hole end correction
-  const holeEndCorrection = alpha * (holeDiameter / 2);
-  
-  // Chimney height correction (wall thickness adds acoustic length)
-  const chimneyCorrection = 0.75 * wallThickness;
-  
-  // Total correction
-  const totalCorrection = delta + holeEndCorrection + chimneyCorrection;
-  
-  // Position from blowing edge (acoustic calculation)
-  const positionFromBlowingEdge = baseLength - totalCorrection;
-  
-  if (positionFromBlowingEdge <= 0) {
-    console.error('Error: Calculated negative position from blowing edge. Check parameters.');
-    return 0;
-  }
-  
-  // Convert to position from base (what users actually measure)
-  const positionFromBase = physicalLength - positionFromBlowingEdge;
-  
-  if (positionFromBase <= 0) {
-    console.warn('Warning: Hole position is beyond the blowing edge. Check parameters.');
-    return 0;
-  }
-  
-  if (positionFromBase >= physicalLength) {
-    console.warn('Warning: Hole position is beyond the base. Check parameters.');
-    return physicalLength;
-  }
-  
-  return positionFromBase;
-}
-
 /**
  * Validate Step 2 parameters by checking if first notes have valid positions
  * Checks the first 5 notes (or fewer if less than 5 notes total)
@@ -198,53 +112,6 @@ export function validateStep2Parameters(targetNotes, physicalLength) {
   }
   
   return true;
-}
-
-/**
- * Shift following note positions based on previous holes (acoustic coupling)
- * Based on Benade/Nederveen research: adjacent holes create acoustic coupling
- * 
- * Physical principle:
- * - Each open hole creates an "effective length extension" in the air column
- * - Close holes interact more strongly (exponential decay with distance)
- * - Larger holes create stronger coupling effects
- * 
- * Coupling strength: exp(-distance/50mm) × hole_diameter/5mm × 3mm max shift
- */
-export function shiftFollowingNotes(basePosition, noteIndex, allNotes) {
-  if (noteIndex === 0) {
-    return basePosition; // First hole has no previous holes to couple with
-  }
-  
-  let cumulativeShift = 0;
-  const DECAY_CONSTANT = 50; // mm - coupling effect decays over ~50mm distance
-  const MAX_SHIFT_PER_HOLE = 3; // mm - maximum shift from one hole
-  const REFERENCE_DIAMETER = 5; // mm - reference hole diameter for normalization
-  
-  // Calculate cumulative shift from all previous holes
-  for (let i = 0; i < noteIndex; i++) {
-    const prevHole = allNotes[i];
-    
-    if (!prevHole.position) {
-      continue; // Skip if previous hole doesn't have a position yet
-    }
-    
-    // Calculate spacing between current position and previous hole
-    const spacing = Math.abs(basePosition - prevHole.position);
-    
-    // Coupling factor decreases exponentially with distance
-    // exp(-spacing/decay) gives strong coupling for close holes, weak for distant
-    const couplingFactor = Math.exp(-spacing / DECAY_CONSTANT);
-    
-    // Larger holes create stronger coupling (normalized to 5mm reference)
-    const holeSizeFactor = prevHole.holeDiameter / REFERENCE_DIAMETER;
-    
-    // Cumulative shift from this hole
-    const holeShift = holeSizeFactor * couplingFactor * MAX_SHIFT_PER_HOLE;
-    cumulativeShift += holeShift;
-  }
-  
-  return basePosition + cumulativeShift;
 }
 
 // ============================================================================

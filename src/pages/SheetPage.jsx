@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import HoleCorrections from '../components/Site/HoleCorrections'
+import FluteSheet from '../components/Site/FluteSheet'
+import TopBar from '../components/Site/TopBar'
+import { useFlutes } from '../hooks/useFlutes'
+import { isFinished, isReadyToDrill } from '../utils/drilling'
+import { copyAsModel, encodeFlute } from '../utils/fluteRecord'
+import { settleDraft } from '../utils/workshop'
+
+function ShareLink({ flute }) {
+  const { t } = useTranslation()
+  const [status, setStatus] = useState(null)
+  const link = `${window.location.origin}${window.location.pathname}#/partage/${encodeFlute(flute)}`
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link)
+      setStatus('copied')
+    } catch {
+      setStatus('manual')
+    }
+  }
+
+  return (
+    <div className="g-share">
+      <button type="button" className="g-second" onClick={copy}>{t('share.copy')}</button>
+      {status && <p role="status">{t(`share.${status}`)}</p>}
+      {status && (
+        <input readOnly aria-label={t('share.link')} value={link} onFocus={(event) => event.target.select()} />
+      )}
+      <p className="g-note">{t('share.hint')}</p>
+    </div>
+  )
+}
+
+function SheetPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { current, add, update } = useFlutes()
+  // La copie devient la flûte ouverte avant le changement de page : elle n'a pas encore de fiche
+  const [leaving, setLeaving] = useState(false)
+  if (leaving) return null
+  if (!isReadyToDrill(current)) return <Navigate to="/" replace />
+  // Un trou joué dans le parcours compte, même s'il n'est pas encore validé
+  const flute = settleDraft(current)
+  if (flute.holes.length === 0) return <Navigate to="/" replace />
+
+  const workshop = current.mode === 'workshop'
+  const remake = () => {
+    setLeaving(true)
+    add({ ...copyAsModel(flute), mode: current.mode })
+    navigate(workshop ? '/atelier' : '/tube')
+  }
+
+  return (
+    <div className="g-page">
+      <TopBar />
+      <main className="g-stack g-after-top">
+        <FluteSheet flute={flute} />
+        <HoleCorrections flute={flute} onChange={(changes) => update({ holes: flute.holes, draft: flute.draft, ...changes })} />
+        {isFinished(flute) && (
+          <button type="button" className="g-main" onClick={remake}>{t('guide.sheet.remake')}</button>
+        )}
+        <Link className="g-second" to={workshop || isFinished(flute) ? '/atelier' : '/percer'}>
+          {t(workshop || isFinished(flute) ? 'guide.sheet.to_workshop' : 'guide.note.resume')}
+        </Link>
+        <button type="button" className="g-second" onClick={() => window.print()}>{t('guide.sheet.print')}</button>
+        <ShareLink flute={flute} />
+      </main>
+    </div>
+  )
+}
+
+export default SheetPage

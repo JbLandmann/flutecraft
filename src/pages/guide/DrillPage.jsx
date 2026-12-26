@@ -1,0 +1,182 @@
+import { useState } from 'react'
+import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import HoleCorrections from '../../components/Site/HoleCorrections'
+import Tuner from '../../components/Tuner/Tuner'
+import PitchGauge from '../../components/Tuner/PitchGauge'
+import { useNoteName } from '../../hooks/useNoteName'
+import {
+  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, positionRange, readBaseNote, readTube,
+  repeatsPreviousNote, suspectNote,
+} from '../../utils/drilling'
+import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
+import FluteColumn from './FluteColumn'
+import Why from './Why'
+
+function DrillStep({ hole, pilot, max, onDrilled }) {
+  const { t } = useTranslation()
+  const [actual, setActual] = useState('')
+  const typed = parseNumericInput(actual)
+  const valid = actual === '' || (typed > 0 && typed <= max)
+
+  return (
+    <>
+      <p className="g-lead">{t('guide.drill.drill_at')}</p>
+      <p className="g-big">{hole.position}<small> mm</small></p>
+      <p>{t('guide.drill.drill_from', { diameter: pilot })}</p>
+      <Why topic="pilot" />
+      <button type="button" className="g-main" disabled={!valid} onClick={() => onDrilled(actual === '' ? hole.position : typed)}>
+        {t('guide.drill.drilled')}
+      </button>
+      <details className="g-settings">
+        <summary>{t('guide.drill.elsewhere')}</summary>
+        <label>
+          {t('guide.drill.actual_position')}
+          <input inputMode="decimal" autoComplete="off" value={actual} onChange={(event) => setActual(sanitizeNumericInput(event.target.value))} />
+        </label>
+        {!valid && <p className="g-warning">{t('guide.drill.bad_position', { max })}</p>}
+      </details>
+    </>
+  )
+}
+
+function PlayStep({ flute, number, target, onPlayed }) {
+  const { t } = useTranslation()
+  const [typed, setTyped] = useState('')
+  const frequency = parseNumericInput(typed)
+  const usable = isPlayable(frequency)
+  let suspect = null
+  if (usable) suspect = repeatsPreviousNote(flute, number - 1, frequency) ? 'closed' : suspectNote(frequency, target)
+
+  return (
+    <>
+      <p className="g-lead">{t(number === 1 ? 'guide.drill.play_one' : 'guide.drill.play', { number })}</p>
+      <Tuner target={target} onNote={(heard) => setTyped(sanitizeNumericInput(heard.toFixed(1)))} />
+      <label className="g-heard">
+        {t('guide.drill.heard', { target: Math.round(target) })}
+        <span className="g-unit" data-unit="Hz">
+          <input inputMode="decimal" autoComplete="off" value={typed} onChange={(event) => setTyped(sanitizeNumericInput(event.target.value))} />
+        </span>
+      </label>
+      {suspect && <p className="g-warning" role="status">{t(`guide.drill.suspect_${suspect}`)}</p>}
+      <button type="button" className={usable ? 'g-main' : 'g-second'} disabled={!usable} onClick={() => onPlayed(frequency)}>
+        {t(suspect ? 'guide.drill.validate_anyway' : 'guide.drill.validate')}
+      </button>
+      <Why topic="breath" />
+    </>
+  )
+}
+
+function DrillPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const noteName = useNoteName()
+  const { flute, updateFlute } = useOutletContext()
+  if (!isReadyToDrill(flute)) return <Navigate to="/note" replace />
+
+  const holes = planHoles(flute)
+  const index = flute.holes.length
+  if (index === holes.length) return <Navigate to="/fiche" replace />
+
+  const { draft } = flute
+  const tube = readTube(flute)
+  const isLast = index === holes.length - 1
+  const { target, pilot } = holes[index]
+
+  // Avant le premier trou, un plan impossible vient des mesures ; ensuite, des trous précédents
+  if (holes[index].position === null) {
+    return (
+      <div className="g-stack">
+        <h1>{t('guide.drill.no_place_title')}</h1>
+        <p>
+          {t(index ? 'guide.drill.no_place_next' : 'guide.drill.no_place_first', {
+            length: tube.length, bore: tube.innerDiameter, wall: tube.wallThickness, frequency: Math.round(readBaseNote(flute).frequency),
+          })}
+        </p>
+        <Link className="g-main" to="/tube">{t('guide.drill.check_tube')}</Link>
+        {index > 0 && <Link className="g-second" to="/fiche">{t('guide.drill.see_sheet')}</Link>}
+        <HoleCorrections flute={flute} onChange={updateFlute} />
+      </div>
+    )
+  }
+
+  const step = draft?.step ?? 'drill'
+  const advice = draft?.frequency ? adviseHole(flute, draft, target) : null
+  const cents = advice ? Math.round(advice.cents) : 0
+  const inTune = Math.abs(cents) <= IN_TUNE_CENTS
+  const verdict = inTune ? 'good' : cents > 0 ? 'high' : 'low'
+  const setDraft = (changes) => updateFlute({ draft: { ...draft, ...changes } })
+
+  const played = (frequency) => {
+    const { widenTo } = adviseHole(flute, { ...draft, frequency }, target)
+    setDraft({ frequency, step: widenTo ? 'widen' : 'done' })
+  }
+  const keepHole = () => {
+    const { position, diameter, frequency } = draft
+    updateFlute({ holes: [...flute.holes, { position, diameter, frequency }], draft: null })
+    if (isLast) navigate('/fiche')
+  }
+  const goBack = () => {
+    if (step === 'play') {
+      updateFlute({ draft: null })
+    } else {
+      setDraft({ step: 'play', frequency: null })
+    }
+  }
+
+  return (
+    <div className="g-drill">
+      <FluteColumn holes={holes} current={index} drilled={draft !== null} length={tube.length} />
+      <div className="g-stack">
+        <h1>{t('guide.drill.title', { number: index + 1, total: holes.length, note: noteName(target) })}</h1>
+        {step === 'drill' && (
+          <DrillStep
+            key={index}
+            hole={holes[index]}
+            pilot={pilot}
+            max={index ? flute.holes[index - 1].position : positionRange(flute).max}
+            onDrilled={(position) => updateFlute({ draft: { step: 'play', position, diameter: pilot, frequency: null } })}
+          />
+        )}
+        {step === 'play' && (
+          <PlayStep key={draft.diameter} flute={flute} number={index + 1} target={target} onPlayed={played} />
+        )}
+        {step === 'widen' && (
+          <>
+            <p className="g-lead">{t('guide.drill.widen_to')}</p>
+            <p className="g-big">{t('guide.number', { value: advice.widenTo })}<small> mm</small></p>
+            <PitchGauge cents={cents} />
+            <p>{t('guide.drill.missing', { cents: Math.abs(cents), note: noteName(target) })}</p>
+            <Why topic="cent" />
+            <button type="button" className="g-main" onClick={() => setDraft({ step: 'play', diameter: advice.widenTo, frequency: null })}>
+              {t('guide.drill.widened')}
+            </button>
+            <button type="button" className="g-link" onClick={() => setDraft({ step: 'done' })}>{t('guide.drill.keep')}</button>
+          </>
+        )}
+        {step === 'done' && (
+          <>
+            <p className="g-verdict" role="status">{t(`guide.drill.verdict_${verdict}`)}</p>
+            <PitchGauge cents={cents} />
+            <p>
+              {t(cents === 0 ? 'guide.drill.exact' : cents > 0 ? 'guide.drill.over' : 'guide.drill.under', { cents: Math.abs(cents) })}
+              {' '}
+              {!isLast && t('guide.drill.next_adjusts')}
+            </p>
+            <button type="button" className="g-main" onClick={keepHole}>
+              {isLast ? t('guide.drill.see_sheet') : t('guide.drill.next_hole', { number: index + 2 })}
+            </button>
+          </>
+        )}
+        {step !== 'drill' && (
+          <button type="button" className="g-link" onClick={goBack}>
+            {t(step === 'play' ? 'guide.drill.back' : 'guide.drill.replay')}
+          </button>
+        )}
+        <HoleCorrections flute={flute} onChange={updateFlute} />
+      </div>
+    </div>
+  )
+}
+
+export default DrillPage

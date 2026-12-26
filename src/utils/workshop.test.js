@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest'
+import { EMPTY_FLUTE, planHoles } from './drilling.js'
+import {
+  addHole, checkPosition, deleteRow, removeHole, setDiameter, setFrequency, setPlannedDiameter, setPosition, settleDraft, shiftNote, workshopRows,
+} from './workshop.js'
+
+const empty = { ...EMPTY_FLUTE, length: '450', innerDiameter: '20', wallThickness: '3', tries: ['350', '350', '350'] }
+const apply = (flute, changes) => ({ ...flute, ...changes })
+
+describe('Atelier', () => {
+  it("suit un trou de l'avant-trou à la note juste", () => {
+    let flute = apply(empty, setFrequency(empty, 0, 383))
+    expect(flute.holes).toEqual([{ position: planHoles(empty)[0].planned, diameter: 6, frequency: 383 }])
+    const { result } = workshopRows(flute)[0]
+    expect(result.kind).toBe('widen')
+
+    flute = apply(flute, setDiameter(flute, 0, result.widenTo))
+    expect(workshopRows(flute)[0]).toMatchObject({ state: 'finished', diameter: result.widenTo, frequency: 383, result: { kind: 'replay' } })
+    expect(planHoles(flute)[1].planned).toBe(planHoles({ ...flute, holes: [{ ...flute.holes[0], frequency: 1 }] })[1].planned)
+
+    flute = apply(flute, setFrequency(flute, 0, 392))
+    expect(workshopRows(flute)[0].result.kind).toBe('good')
+    expect(workshopRows(flute)[1].state).toBe('next')
+  })
+
+  it('garde la position réelle et déplace les trous suivants', () => {
+    const drilled = apply(empty, setPosition(empty, 0, 365))
+    const rows = workshopRows(drilled)
+    expect(rows[0]).toMatchObject({ position: 365, planned: planHoles(empty)[0].planned, drilled: true })
+    expect(rows[1].planned).not.toBe(planHoles(empty)[1].planned)
+    expect(setFrequency(drilled, 0, 400).holes[0].position).toBe(365)
+  })
+
+  it('un trou prévu plus petit se rapproche de l’embouchure', () => {
+    const smaller = apply(empty, setPlannedDiameter(empty, 0, 6))
+    expect(planHoles(smaller)[0].planned).toBeLessThan(planHoles(empty)[0].planned)
+    expect(smaller.diameters).toEqual([6, 9, 9, 9, 9])
+  })
+
+  it('signale une octave au lieu de conseiller un diamètre', () => {
+    const flute = apply(empty, setFrequency(empty, 0, 786))
+    expect(workshopRows(flute)[0].result.kind).toBe('octave')
+  })
+
+  it('déplace une note sans croiser ses voisines, même si le trou est percé', () => {
+    expect(shiftNote(empty, 0, 1).semitones).toEqual([3, 4, 7, 9, 12])
+    expect(shiftNote(apply(empty, shiftNote(empty, 0, 1)), 0, 1)).toBeNull()
+    expect(shiftNote(apply(empty, setFrequency(empty, 0, 392)), 0, 1).semitones).toEqual([3, 4, 7, 9, 12])
+  })
+
+  it('ajoute et retire des trous sans perdre ceux qui sont percés', () => {
+    expect(addHole(empty).semitones).toEqual([2, 4, 7, 9, 12, 14])
+    expect(addHole(apply(empty, addHole(empty)))).toBeNull()
+    expect(removeHole(empty).semitones).toEqual([2, 4, 7, 9])
+    const one = { ...empty, scale: 'custom', semitones: [2, 4], holes: [{ position: 373, diameter: 9, frequency: 393 }] }
+    const drilling = { ...one, draft: { step: 'play', position: 327, diameter: 6, frequency: null } }
+    expect(removeHole(one).semitones).toEqual([2])
+    expect(removeHole(drilling)).toBeNull()
+  })
+
+  // Flûte réelle de JB : 720 mm, base à 217 Hz, trous mesurés du bas vers l'embouchure
+  const realHoles = [[525, 6, 269.6], [488, 7, 289.8], [417, 6, 328.7], [384, 7, 356.9], [303, 7, 441.3]]
+    .map(([position, diameter, frequency]) => ({ position, diameter, frequency }))
+  const real = { ...empty, length: '720', wallThickness: '4', tries: ['217', '217', '217'] }
+
+  it('efface un trou saisi par erreur et garde les autres mesures', () => {
+    const mistake = { position: 720, diameter: 6, frequency: 217 }
+    const flute = { ...real, ...addHole(real), holes: [mistake, ...realHoles] }
+    expect(workshopRows(flute)[0].result.kind).toBe('end')
+    const fixed = apply(flute, deleteRow(flute, 0))
+    expect(fixed.holes).toEqual(realHoles)
+    expect(apply(fixed, deleteRow(fixed, 5)).semitones).toEqual([2, 4, 7, 9, 12])
+  })
+
+  it('range un trou oublié à sa place', () => {
+    const [first, forgotten, ...others] = realHoles
+    let flute = { ...real, holes: [first, ...others] }
+    expect(checkPosition(flute, 4, forgotten.position)).toBeNull()
+    flute = apply(flute, setPosition(flute, 4, forgotten.position))
+    flute = apply(flute, setDiameter(flute, 4, forgotten.diameter))
+    flute = apply(flute, setFrequency(flute, 4, forgotten.frequency))
+    expect(flute.holes).toEqual(realHoles)
+  })
+
+  it('refuse un trou au bout du tube, en centimètres ou sur un autre trou', () => {
+    const flute = { ...real, holes: realHoles.slice(0, 1) }
+    expect(checkPosition(flute, 1, 720)).toBe('end')
+    expect(checkPosition(flute, 1, 48.8)).toBe('position')
+    expect(checkPosition(flute, 1, 523)).toBe('touches')
+    expect(checkPosition(flute, 0, 523)).toBeNull()
+  })
+
+  it('reconnaît la note du tube nu saisie pour le premier trou', () => {
+    const flute = apply(real, setFrequency(real, 0, 217))
+    expect(workshopRows(flute)[0].result.kind).toBe('base')
+  })
+
+  it('remplace chaque mesure d’un trou sans toucher aux autres', () => {
+    let flute = { ...real, holes: realHoles }
+    flute = apply(flute, setPosition(flute, 0, 520))
+    flute = apply(flute, setDiameter(flute, 0, 6.5))
+    expect(flute.holes[0]).toEqual({ position: 520, diameter: 6.5, frequency: 269.6, replay: true })
+    flute = apply(flute, setFrequency(flute, 0, 265))
+    expect(flute.holes).toEqual([{ position: 520, diameter: 6.5, frequency: 265 }, ...realHoles.slice(1)])
+  })
+
+  it('reprend un trou joué dans le parcours guidé', () => {
+    const guided = { ...empty, draft: { step: 'widen', position: 373, diameter: 6, frequency: 383 } }
+    expect(settleDraft(guided)).toMatchObject({ draft: null, holes: [{ position: 373, diameter: 6, frequency: 383 }] })
+    expect(settleDraft(empty)).toBe(empty)
+  })
+})

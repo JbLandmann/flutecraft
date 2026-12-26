@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNoteName } from '../../hooks/useNoteName'
+import { useRefusals } from '../../hooks/useRefusals'
+import { planHoles } from '../../utils/drilling'
+import { deleteRow, setDiameter, setFrequency, setPosition } from '../../utils/workshop'
+import Tuner from '../Tuner/Tuner'
+import NumberField from './NumberField'
+
+// Trous déjà percés, à corriger sur place : chaque mesure se retape, la note se réécoute
+function HoleCorrections({ flute, onChange }) {
+  const { t } = useTranslation()
+  const noteName = useNoteName()
+  const refusals = useRefusals(flute)
+  const [listening, setListening] = useState(null)
+  if (flute.holes.length === 0) return null
+
+  const targets = planHoles(flute).map((hole) => hole.target)
+  const field = (index, name, unit, check, setter) => (
+    <label>
+      <span>{t(`workshop.short.${name}`)} <small>{unit}</small></span>
+      <NumberField
+        key={flute.holes[index][name]}
+        value={flute.holes[index][name]}
+        check={check}
+        onCommit={(value) => onChange(setter(flute, index, value))}
+      />
+    </label>
+  )
+
+  return (
+    <details className="g-settings g-corrections">
+      <summary>{t('workshop.correct')}</summary>
+      <p>{t('workshop.correct_hint')}</p>
+      {flute.holes.map((hole, index) => (
+        <fieldset key={index}>
+          <legend>{t('workshop.hole_title', { number: index + 1, note: noteName(targets[index]) })}</legend>
+          <div className="g-tries">
+            {field(index, 'position', 'mm', refusals.position(index), setPosition)}
+            {field(index, 'diameter', 'mm', refusals.diameter, setDiameter)}
+            {field(index, 'frequency', 'Hz', refusals.frequency, setFrequency)}
+          </div>
+          {hole.replay && (
+            <p className="g-warning">
+              {t('workshop.replay')}{' '}
+              <button type="button" className="g-link" onClick={() => onChange(setFrequency(flute, index, hole.frequency))}>{t('workshop.same_note')}</button>
+            </p>
+          )}
+          {listening === index ? (
+            <Tuner
+              autoStart
+              target={targets[index]}
+              onNote={(heard) => {
+                setListening(null)
+                onChange(setFrequency(flute, index, Math.round(heard * 10) / 10))
+              }}
+            />
+          ) : (
+            <div className="g-pair">
+              <button type="button" className="g-second" onClick={() => setListening(index)}>{t('workshop.listen_again')}</button>
+              <button
+                type="button"
+                className="g-second"
+                aria-label={t('workshop.erase_hole', { number: index + 1 })}
+                onClick={() => {
+                  setListening(null)
+                  onChange(deleteRow(flute, index))
+                }}
+              >
+                {t('workshop.columns.delete')}
+              </button>
+            </div>
+          )}
+        </fieldset>
+      ))}
+    </details>
+  )
+}
+
+export default HoleCorrections

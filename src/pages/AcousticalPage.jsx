@@ -6,18 +6,18 @@ import Step2PhysicalMeasurements from '../components/AcousticalSteps/Step2Physic
 import Step3TargetNotes from '../components/AcousticalSteps/Step3TargetNotes'
 import MeasureModal from '../components/MeasureModal/MeasureModal'
 import { 
-  calculateEffectiveLength, 
-  calculateHolePosition,
-  shiftFollowingNotes,
   generateTargetNotes,
   getClosestNote,
   calculateFrequencyFromNote,
   calculateSemitoneInterval,
-  analyzeFrequencyAccuracy,
   validateStep2Parameters,
-  chromaticScale,
-  calculateSpeedOfSound
+  chromaticScale
 } from '../utils/calculations'
+import {
+  calculateEffectiveLength,
+  calculateNotePositions,
+  calculateSpeedOfSound
+} from '../utils/acoustics'
 
 function AcousticalPage() {
   const { t } = useTranslation()
@@ -26,21 +26,21 @@ function AcousticalPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [currentMeasureIndex, setCurrentMeasureIndex] = useState(null)
   
-  // Step 1: Calculation method selection
-  const [calculationMethod, setCalculationMethod] = useState('half-wave') // 'half-wave' or 'quarter-wave'
+  // Step 1: Flute type (same acoustics, only the embouchure differs)
+  const [fluteType, setFluteType] = useState('transverse') // 'transverse' or 'duct'
   
   // Step 2: Physical measurements
   const [physicalLength, setPhysicalLength] = useState(450) // Lphys - typical bamboo flute length
   const [innerDiameter, setInnerDiameter] = useState(20) // Dinner - common bore diameter
   const [wallThickness, setWallThickness] = useState(3) // Wall thickness (mm) - bamboo average
   const [temperature, setTemperature] = useState(20) // Standard room temperature
-  const [note1Frequency, setNote1Frequency] = useState(392.00) // G4 - matches 450mm flute
+  const [note1Frequency, setNote1Frequency] = useState(350) // Realistic for an open 450mm tube
   
   // Step 3: Target notes (structure de base: notes, frequences, diametres)
-  const [targetNotesBase, setTargetNotesBase] = useState(generateTargetNotes(392.00, 5))
+  const [targetNotesBase, setTargetNotesBase] = useState(generateTargetNotes(350, 5))
   
   const minNotes = 5
-  const maxNotes = calculationMethod === 'half-wave' ? 10 : 7
+  const maxNotes = fluteType === 'transverse' ? 10 : 7
 
   // Regenerer les notes de base quand la frequence change
   useEffect(() => {
@@ -49,49 +49,32 @@ function AcousticalPage() {
 
   // Calculer effectiveLength automatiquement
   const effectiveLength = useMemo(() => {
-    return calculateEffectiveLength(note1Frequency, temperature, calculationMethod)
-  }, [note1Frequency, temperature, calculationMethod])
+    return calculateEffectiveLength(note1Frequency, temperature)
+  }, [note1Frequency, temperature])
 
   // Calculer deltaAverage automatiquement depuis les mesures physiques
-  // Delta = Lphys - Leff (correction de bout réelle basée sur les mesures)
+  // Delta = Leff - Lphys : l'onde dépasse le tube, une vraie flûte sonne plus grave que sa longueur
   const deltaAverage = useMemo(() => {
     if (!effectiveLength) return 0
-    return physicalLength - effectiveLength
+    return effectiveLength - physicalLength
   }, [physicalLength, effectiveLength])
 
   // Calculer les positions des notes automatiquement
   const targetNotes = useMemo(() => {
-    if (!effectiveLength || !deltaAverage) return targetNotesBase
-
-    return targetNotesBase.map((note, index) => {
-      // If note is measured and has a stored position, keep it
-      if (note.isMeasured && note.position) {
-        return note
-      }
-      
-      // Calculate position for unmeasured notes or measured notes without stored position
-      const position = calculateHolePosition(
-        note.frequency,
-        note.holeDiameter,
-        innerDiameter,
-        temperature,
-        calculationMethod,
-        deltaAverage,
-        wallThickness,
-        physicalLength
-      )
-      
-      const shifted = shiftFollowingNotes(position, index, targetNotesBase)
-      
-      return { ...note, position: shifted }
+    return calculateNotePositions(targetNotesBase, note1Frequency, {
+      length: physicalLength,
+      innerDiameter,
+      wallThickness,
+      temperature
     })
-  }, [targetNotesBase, effectiveLength, deltaAverage, innerDiameter, temperature, calculationMethod, physicalLength, wallThickness])
+  }, [targetNotesBase, note1Frequency, innerDiameter, temperature, physicalLength, wallThickness])
 
   // Validate Step 2 parameters - check if first 5 notes have valid positions
   const step2ValidationError = useMemo(() => {
-    if (!effectiveLength || targetNotes.length === 0) return false
-    return !validateStep2Parameters(targetNotes, physicalLength)
-  }, [targetNotes, physicalLength, effectiveLength])
+    if (!effectiveLength || targetNotes.length === 0) return null
+    if (deltaAverage <= 0) return 'step2_error_frequency_too_high'
+    return validateStep2Parameters(targetNotes, physicalLength) ? null : 'step2_error_invalid_positions'
+  }, [targetNotes, physicalLength, effectiveLength, deltaAverage])
 
   // Memoiser baseNoteName
   const baseNoteName = useMemo(() => {
@@ -101,8 +84,10 @@ function AcousticalPage() {
   // Add new target note
   const addTargetNote = () => {
     if (targetNotesBase.length < maxNotes) {
-      const newNotes = generateTargetNotes(note1Frequency, targetNotesBase.length + 1)
-      setTargetNotesBase(newNotes)
+      // Append only: regenerating the list would erase the holes already measured
+      const lastFrequency = targetNotesBase[targetNotesBase.length - 1].frequency
+      const [nextNote] = generateTargetNotes(lastFrequency, 1)
+      setTargetNotesBase([...targetNotesBase, { ...nextNote, id: targetNotesBase.length + 1 }])
     }
   }
 
@@ -165,15 +150,18 @@ function AcousticalPage() {
 
   const handleMeasureConfirm = (freq, diam) => {
     if (currentMeasureIndex !== null) {
-      // Marquer la note comme mesuree avec les valeurs réelles
-      const updated = [...targetNotesBase]
-      updated[currentMeasureIndex].isMeasured = true
-      updated[currentMeasureIndex].frequency = freq
-      updated[currentMeasureIndex].holeDiameter = diam
-      // Store the calculated position where the hole was drilled
-      updated[currentMeasureIndex].position = targetNotes[currentMeasureIndex].position
-      
-      setTargetNotesBase(updated)
+      // La note visée est conservée : la note jouée sert à recaler les trous suivants
+      setTargetNotesBase(targetNotesBase.map((note, index) => index === currentMeasureIndex
+        ? {
+            ...note,
+            isMeasured: true,
+            measuredFrequency: freq,
+            holeDiameter: diam,
+            // The hole was drilled at the position displayed at that time
+            position: targetNotes[index].position
+          }
+        : note
+      ))
       setCurrentMeasureIndex(null)
     }
   }
@@ -227,7 +215,9 @@ function AcousticalPage() {
       noteName: defaultNoteName,
       frequency: parseFloat(defaultFrequency.toFixed(2)),
       holeDiameter: 5,
-      isMeasured: false
+      isMeasured: false,
+      measuredFrequency: undefined,
+      position: null
     }
     setTargetNotesBase(updated)
   }
@@ -241,10 +231,10 @@ function AcousticalPage() {
       v = {(calculateSpeedOfSound(temperature) / 1000).toFixed(1)} m/s<br />
       <br />
       <em>{t('algo_end_correction')}</em><br />
-      Δ = {physicalLength.toFixed(2)} - L_eff = {deltaAverage.toFixed(2)} mm<br />
+      Δ = L_eff - {physicalLength.toFixed(2)} = {deltaAverage.toFixed(2)} mm<br />
       <br />
       <em>{t('algo_effective_length')}</em><br />
-      L_eff = v / ({calculationMethod === 'half-wave' ? '2' : '4'} × {note1Frequency.toFixed(2)}) = {effectiveLength.toFixed(2)} mm
+      L_eff = v / (2 × {note1Frequency.toFixed(2)}) = {effectiveLength.toFixed(2)} mm
     </>
   ) : null
 
@@ -266,8 +256,8 @@ function AcousticalPage() {
 
       {/* STEP 1: Calculation Method */}
       <Step1CalculationMethod 
-        calculationMethod={calculationMethod}
-        onMethodChange={setCalculationMethod}
+        fluteType={fluteType}
+        onFluteTypeChange={setFluteType}
       />
 
       {/* STEP 2: Physical Measurements */}
