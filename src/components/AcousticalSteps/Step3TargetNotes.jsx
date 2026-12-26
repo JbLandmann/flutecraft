@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useState, useEffect } from 'react'
 import InputGroup from '../InputGroup/InputGroup'
-import { chromaticScale, calculateSemitoneInterval, analyzeFrequencyAccuracy } from '../../utils/calculations'
+import { calculateSemitoneInterval, analyzeFrequencyAccuracy } from '../../utils/calculations'
 import { sanitizeNumericInput, parseNumericInput } from '../../utils/inputHelpers'
 
 // Component for frequency input with local display state

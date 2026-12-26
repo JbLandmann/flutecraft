@@ -10,7 +10,6 @@ import {
   getClosestNote,
   calculateFrequencyFromNote,
   calculateSemitoneInterval,
-  analyzeFrequencyAccuracy,
   validateStep2Parameters,
   chromaticScale
 } from '../utils/calculations'
