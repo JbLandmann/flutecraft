@@ -10,7 +10,7 @@
  * `model` rappelle les mesures de la flûte copiée, s'il y en a une.
  * `position` est toujours la distance depuis l'embouchure, en mm.
  */
-import { calculateEmbouchureCorrection, solveHolePosition } from './acoustics.js'
+import { calculateEmbouchureCorrection, calculateEffectiveLength, solveHolePosition } from './acoustics.js'
 import { parseNumericInput } from './inputHelpers.js'
 import { MAX_FREQUENCY, MIN_FREQUENCY, centsBetween } from './tuner.js'
 
@@ -32,6 +32,13 @@ const SUSPECT_CENTS = 250
 const STEADY_TRIES_CENTS = 20
 // Un trou plus large est difficile à boucher avec le doigt
 const MAX_HOLE_DIAMETER = 12
+
+// Des mesures plus petites sont sans doute en centimètres : aucune flûte n'est aussi petite
+const MIN_LENGTH = 100
+const MIN_BORE = 4
+// Une embouchure allonge rarement la colonne d'air davantage : la note serait trop grave
+const MAX_CORRECTION_RATIO = 0.35
+const MAX_CORRECTION_MARGIN = 80
 
 const roundHalf = (value) => Math.round(value * 2) / 2
 
@@ -60,11 +67,43 @@ export function readTube(flute) {
   return Object.fromEntries(TUBE_FIELDS.map((field) => [field, parseNumericInput(flute[field])]))
 }
 
-export function isTubeComplete(flute) {
+export function isTubeFilled(flute) {
   const tube = readTube(flute)
-  return tube.length > 0 && tube.innerDiameter > 0 && tube.wallThickness > 0 &&
-    tube.innerDiameter < tube.length && Number.isFinite(tube.temperature)
+  return tube.length > 0 && tube.innerDiameter > 0 && tube.wallThickness > 0 && Number.isFinite(tube.temperature)
 }
+
+const inText = (value) => String(Number(value.toPrecision(6))).replace('.', ',')
+
+/**
+ * Mesure du tube impossible, ou null. À appeler sur un tube rempli.
+ * kind : 'unit' (centimètres ou mètres, `fix` donne les champs corrigés),
+ *        'wall' (diamètre extérieur à la place de la paroi) ou 'bore'.
+ */
+export function findTubeProblem(flute) {
+  const { length, innerDiameter, wallThickness } = readTube(flute)
+  if (length < MIN_LENGTH || innerDiameter < MIN_BORE) {
+    const factorTo = (value, minimum) => {
+      let factor = 1
+      while (value * factor < minimum) factor *= 10
+      return factor
+    }
+    const boreFactor = factorTo(innerDiameter, MIN_BORE)
+    return {
+      kind: 'unit',
+      fix: {
+        length: inText(length * factorTo(length, MIN_LENGTH)),
+        innerDiameter: inText(innerDiameter * boreFactor),
+        // La paroi a été mesurée avec la même règle que le diamètre
+        wallThickness: inText(wallThickness * (wallThickness < 1 ? boreFactor : 1)),
+      },
+    }
+  }
+  if (innerDiameter >= length / 2) return { kind: 'bore' }
+  if (wallThickness >= innerDiameter) return { kind: 'wall' }
+  return null
+}
+
+export const isTubeComplete = (flute) => isTubeFilled(flute) && findTubeProblem(flute) === null
 
 // Note du tube nu : médiane des trois essais, ou null s'il en manque
 export function readBaseNote(flute) {
@@ -77,6 +116,18 @@ export function readBaseNote(flute) {
 export function isBasePossible(flute) {
   const base = readBaseNote(flute)
   return base !== null && calculateEmbouchureCorrection(base.frequency, [], readTube(flute)) > 0
+}
+
+// Notes possibles pour ce tube, en Hz. En dessous de `low`, une mesure ou le souffle est à vérifier.
+export function expectedBaseRange(flute) {
+  const tube = readTube(flute)
+  const { temperature } = tube
+  // La longueur acoustique et la fréquence sont inversement proportionnelles
+  const high = calculateEffectiveLength(1, temperature) /
+    (calculateEffectiveLength(1000, temperature) - calculateEmbouchureCorrection(1000, [], tube))
+  const correction = Math.max(tube.length * MAX_CORRECTION_RATIO, MAX_CORRECTION_MARGIN)
+  const low = calculateEffectiveLength(1, temperature) / (calculateEffectiveLength(high, temperature) + correction)
+  return { low, high }
 }
 
 export const isReadyToDrill = (flute) => isTubeComplete(flute) && isBasePossible(flute)

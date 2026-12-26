@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import {
   EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isBasePossible, isReadyToDrill, isTubeComplete,
-  planHoles, readBaseNote, suspectNote,
+  expectedBaseRange, findTubeProblem, planHoles, readBaseNote, suspectNote,
 } from './drilling.js'
 import { centsBetween } from './tuner.js'
 
@@ -54,6 +54,34 @@ describe('saisies', () => {
   it("refuse une note de base jouée à l'octave", () => {
     expect(isBasePossible({ ...flute, tries: ['700', '701', '702'] })).toBe(false)
   })
+
+  it('reconnaît des mesures en centimètres et propose les bonnes', () => {
+    const fix = { length: '450', innerDiameter: '20', wallThickness: '3' }
+    const inCentimetres = { ...flute, length: '45', innerDiameter: '2', wallThickness: '0,3' }
+    expect(isReadyToDrill(inCentimetres)).toBe(false)
+    expect(findTubeProblem(inCentimetres)).toEqual({ kind: 'unit', fix })
+    expect(findTubeProblem({ ...flute, length: '45' })).toEqual({ kind: 'unit', fix })
+    expect(isReadyToDrill({ ...inCentimetres, ...fix })).toBe(true)
+  })
+
+  it('repère un diamètre extérieur saisi à la place de la paroi', () => {
+    expect(findTubeProblem({ ...flute, wallThickness: '26' }).kind).toBe('wall')
+    expect(findTubeProblem({ ...flute, length: '120', innerDiameter: '80' }).kind).toBe('bore')
+    expect(findTubeProblem(flute)).toBeNull()
+  })
+
+  it.each([['180', '10', '2'], ['300', '12', '2'], ['450', '20', '3'], ['600', '19', '4']])(
+    'trouve une place à chaque trou pour toute note vraisemblable (%s mm)', (length, innerDiameter, wallThickness) => {
+      const tube = { ...flute, length, innerDiameter, wallThickness }
+      const { low, high } = expectedBaseRange(tube)
+      for (const scale of Object.keys(SCALES)) {
+        for (const frequency of [low, (low + high) / 2, high - 0.1]) {
+          const holes = planHoles({ ...tube, scale, tries: Array(3).fill(String(frequency)) })
+          expect(holes.every((hole) => hole.position !== null)).toBe(true)
+        }
+      }
+      expect(isBasePossible({ ...tube, tries: Array(3).fill(String(high + 1)) })).toBe(false)
+    })
 
   it('repère une note qui fausserait la suite', () => {
     expect(suspectNote(1048, 524)).toBe('octave')

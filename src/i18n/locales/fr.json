@@ -280,14 +280,15 @@
       "median": "Médiane : {{frequency}} Hz",
       "steady": "Souffle régulier",
       "unsteady": "Essais trop différents, mieux vaut recommencer",
-      "impossible": "Un tube de cette longueur ne peut pas sonner aussi haut. Vérifie la longueur, ou souffle plus doucement : tu joues peut-être l’octave.",
       "scale_title": "Quelle gamme ?",
       "pentatonic": "Pentatonique, 5 trous",
       "major": "Majeure, 6 trous",
       "locked": "La note et la gamme sont fixées, car le perçage a commencé.",
       "next": "Percer le premier trou",
       "resume": "Reprendre le perçage",
-      "custom": "Gamme personnalisée"
+      "custom": "Gamme personnalisée",
+      "existing": "Ta flûte a déjà des trous ? Bouche-les tous pour jouer cette note, puis",
+      "existing_link": "note ses trous dans l’Atelier."
     },
     "drill": {
       "title": "Trou {{number}} sur {{total}}, {{note}}",
@@ -321,8 +322,9 @@
       "back": "Revenir au perçage",
       "replay": "Rejouer la note",
       "no_place_title": "Ce trou ne trouve pas sa place",
-      "no_place": "Aucune position ne donne cette note sans toucher un autre trou. Une mesure du tube est peut-être fausse.",
-      "check_tube": "Vérifier les mesures"
+      "check_tube": "Vérifier les mesures",
+      "no_place_first": "Tes mesures : longueur {{length, number}} mm, intérieur {{bore, number}} mm, paroi {{wall, number}} mm, tube nu à {{frequency}} Hz. Avec elles, aucun endroit ne donne la note du premier trou. L’une d’elles est sans doute fausse.",
+      "no_place_next": "Entre le dernier trou percé et l’embouchure, aucun endroit ne donne cette note. La note du trou précédent a peut-être été mal entendue. Sinon, tu peux garder la flûte avec ses trous actuels."
     },
     "sheet": {
       "title_good": "Ta flûte est juste.",
@@ -341,6 +343,15 @@
       "remake": "Refaire la même flûte",
       "to_workshop": "Ouvrir dans l’Atelier",
       "drawing": "La flûte et ses trous"
+    },
+    "problem": {
+      "unit": "Ces mesures semblent être en centimètres. L’outil compte en millimètres : longueur {{length}}, diamètre intérieur {{innerDiameter}}, paroi {{wallThickness}}. C’est bien ça ?",
+      "fix": "Oui, corriger mes mesures",
+      "bore": "Le diamètre intérieur est trop grand pour cette longueur. Vérifie que les deux ne sont pas inversés.",
+      "wall": "La paroi est plus épaisse que l’intérieur du tube. Mesure seulement l’épaisseur du bord, pas le diamètre extérieur.",
+      "too_high": "{{frequency}} Hz, c’est trop haut : un tube de {{length, number}} mm sonne entre {{low}} et {{high}} Hz. Tu joues peut-être l’octave, alors souffle plus doucement. Sinon, vérifie la longueur.",
+      "too_low": "{{frequency}} Hz, c’est très grave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Vérifie que le bas du tube est ouvert, et la longueur. Sinon, certains trous n’auront pas de place.",
+      "no_room": "Avec ces mesures, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie la paroi, la longueur et la note."
     }
   },
   "home": {

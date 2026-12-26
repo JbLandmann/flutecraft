@@ -5,7 +5,7 @@ import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
 import { useNoteName } from '../../hooks/useNoteName'
 import {
-  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, readTube, suspectNote,
+  IN_TUNE_CENTS, adviseHole, isPlayable, isReadyToDrill, planHoles, readBaseNote, readTube, suspectNote,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
 import FluteColumn from './FluteColumn'
@@ -85,7 +85,11 @@ function DrillPage() {
     return (
       <div className="g-stack">
         <h1>{t('guide.drill.no_place_title')}</h1>
-        <p>{t('guide.drill.no_place')}</p>
+        <p>
+          {t(index ? 'guide.drill.no_place_next' : 'guide.drill.no_place_first', {
+            length: tube.length, bore: tube.innerDiameter, wall: tube.wallThickness, frequency: Math.round(readBaseNote(flute).frequency),
+          })}
+        </p>
         <Link className="g-main" to="/tube">{t('guide.drill.check_tube')}</Link>
         {index > 0 && <Link className="g-second" to="/fiche">{t('guide.drill.see_sheet')}</Link>}
       </div>
