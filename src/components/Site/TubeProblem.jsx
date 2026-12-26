@@ -7,7 +7,7 @@ function TubeProblem({ problem, onFix }) {
     <div className="g-problem" role="status">
       <p className="g-warning">{t(`guide.problem.${problem.kind}`, problem.fix)}</p>
       {problem.fix && (
-        <button type="button" className="g-second" onClick={() => onFix(problem.fix)}>{t('guide.problem.fix')}</button>
+        <button type="button" className="g-second" onClick={() => onFix(problem.fix)}>{t(problem.kind === 'thin' ? 'guide.problem.fix_thin' : 'guide.problem.fix', problem.fix)}</button>
       )}
     </div>
   )

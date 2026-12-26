@@ -10,7 +10,7 @@ import { useFlutes } from '../../hooks/useFlutes'
 import { useNoteName } from '../../hooks/useNoteName'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import {
-  SCALES, TUBE_FIELDS, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
+  SCALES, TUBE_FIELDS, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
 } from '../../utils/drilling'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
 import { addHole, removeHole, setFrequency, settleDraft, workshopRows } from '../../utils/workshop'
@@ -28,6 +28,7 @@ function WorkshopPage() {
   const ready = isReadyToDrill(flute)
   const base = readBaseNote(flute)
   const tubeProblem = isTubeFilled(flute) ? findTubeProblem(flute) : null
+  const thinWall = isTubeFilled(flute) && !tubeProblem ? findThinWall(flute) : null
   const rows = ready ? workshopRows(flute) : []
   const next = rows.findIndex((row) => row.state === 'next')
   const started = flute.holes.length > 0 || flute.draft !== null
@@ -99,6 +100,7 @@ function WorkshopPage() {
         {options.explain && <Explanation topic="workshop_base" />}
 
         {tubeProblem && <TubeProblem problem={tubeProblem} onFix={change} />}
+        {thinWall && <TubeProblem problem={thinWall} onFix={change} />}
         {!tubeProblem && base && isTubeFilled(flute) && <BaseProblem flute={flute} />}
         {(!base || !isTubeFilled(flute)) && !tubeProblem && <p role="status">{t('workshop.fill')}</p>}
         {ready && (

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import {
   EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isBasePossible, isReadyToDrill, isTubeComplete,
-  expectedBaseRange, findTubeProblem, planHoles, readBaseNote, suspectNote,
+  expectedBaseRange, findThinWall, findTubeProblem, planHoles, readBaseNote, suspectNote,
 } from './drilling.js'
 import { centsBetween } from './tuner.js'
 
@@ -62,6 +62,21 @@ describe('saisies', () => {
     expect(findTubeProblem(inCentimetres)).toEqual({ kind: 'unit', fix })
     expect(findTubeProblem({ ...flute, length: '45' })).toEqual({ kind: 'unit', fix })
     expect(isReadyToDrill({ ...inCentimetres, ...fix })).toBe(true)
+  })
+
+  it('corrige des unités mélangées, comme au premier essai sur une vraie flûte', () => {
+    const typed = { ...flute, length: '72', innerDiameter: '20', wallThickness: '0,4', tries: ['216', '217', '218'] }
+    const { fix } = findTubeProblem(typed)
+    expect(fix).toEqual({ length: '720', innerDiameter: '20', wallThickness: '4' })
+    const holes = planHoles({ ...typed, ...fix })
+    expect(holes.every((hole) => hole.position !== null)).toBe(true)
+  })
+
+  it('signale une paroi très fine sans bloquer, car le métal peut l’être', () => {
+    const thin = { ...flute, wallThickness: '0,4' }
+    expect(findThinWall(thin).fix).toEqual({ wallThickness: '4' })
+    expect(isReadyToDrill(thin)).toBe(true)
+    expect(findThinWall(flute)).toBeNull()
   })
 
   it('repère un diamètre extérieur saisi à la place de la paroi', () => {

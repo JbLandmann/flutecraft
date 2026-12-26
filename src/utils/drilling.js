@@ -36,6 +36,7 @@ const MAX_HOLE_DIAMETER = 12
 // Des mesures plus petites sont sans doute en centimètres : aucune flûte n'est aussi petite
 const MIN_LENGTH = 100
 const MIN_BORE = 4
+const MIN_WALL = 1
 // Une embouchure allonge rarement la colonne d'air davantage : la note serait trop grave
 const MAX_CORRECTION_RATIO = 0.35
 const MAX_CORRECTION_MARGIN = 80
@@ -72,6 +73,12 @@ export function isTubeFilled(flute) {
   return tube.length > 0 && tube.innerDiameter > 0 && tube.wallThickness > 0 && Number.isFinite(tube.temperature)
 }
 
+function factorTo(value, minimum) {
+  let factor = 1
+  while (value * factor < minimum) factor *= 10
+  return factor
+}
+
 const inText = (value) => String(Number(value.toPrecision(6))).replace('.', ',')
 
 /**
@@ -82,25 +89,26 @@ const inText = (value) => String(Number(value.toPrecision(6))).replace('.', ',')
 export function findTubeProblem(flute) {
   const { length, innerDiameter, wallThickness } = readTube(flute)
   if (length < MIN_LENGTH || innerDiameter < MIN_BORE) {
-    const factorTo = (value, minimum) => {
-      let factor = 1
-      while (value * factor < minimum) factor *= 10
-      return factor
-    }
-    const boreFactor = factorTo(innerDiameter, MIN_BORE)
     return {
       kind: 'unit',
       fix: {
         length: inText(length * factorTo(length, MIN_LENGTH)),
-        innerDiameter: inText(innerDiameter * boreFactor),
-        // La paroi a été mesurée avec la même règle que le diamètre
-        wallThickness: inText(wallThickness * (wallThickness < 1 ? boreFactor : 1)),
+        innerDiameter: inText(innerDiameter * factorTo(innerDiameter, MIN_BORE)),
+        // Les unités sont parfois mélangées : « 72, 20 et 0,4 » veut dire 720, 20 et 4 mm
+        wallThickness: inText(wallThickness * factorTo(wallThickness, MIN_WALL)),
       },
     }
   }
   if (innerDiameter >= length / 2) return { kind: 'bore' }
   if (wallThickness >= innerDiameter) return { kind: 'wall' }
   return null
+}
+
+// Paroi étonnamment fine : possible en métal, mais souvent écrite en centimètres. Ne bloque pas.
+export function findThinWall(flute) {
+  const { wallThickness } = readTube(flute)
+  if (wallThickness >= MIN_WALL) return null
+  return { kind: 'thin', fix: { wallThickness: inText(wallThickness * factorTo(wallThickness, MIN_WALL)) } }
 }
 
 export const isTubeComplete = (flute) => isTubeFilled(flute) && findTubeProblem(flute) === null
