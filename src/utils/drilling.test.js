@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import {
   EMPTY_FLUTE, IN_TUNE_CENTS, SCALES, adviseHole, isBasePossible, isReadyToDrill, isTubeComplete,
-  expectedBaseRange, findThinWall, findTubeProblem, planHoles, readBaseNote, suspectNote,
+  expectedBaseRange, findSizeProblem, findThinWall, findTubeProblem, planHoles, readBaseNote, smallestFittingDiameter, suspectNote,
 } from './drilling.js'
 import { centsBetween } from './tuner.js'
 
@@ -147,5 +147,30 @@ describe('parcours de perçage', () => {
     // 30 cents de trop : le trou suivant bouge, mais de moins de 10 mm
     expect(Math.abs(shift(fair * 2 ** (30 / 1200)))).toBeGreaterThan(0)
     expect(Math.abs(shift(fair * 2 ** (30 / 1200)))).toBeLessThan(10)
+  })
+})
+
+describe('taille des trous', () => {
+  const flute = { ...EMPTY_FLUTE, length: '450', innerDiameter: '20', wallThickness: '3', tries: ['350', '350', '350'] }
+  const sized = (diameter, scale = 'pentatonic') => ({ ...flute, scale, diameters: SCALES[scale].map(() => diameter) })
+
+  it('propose 7 mm, et moins sur un petit tube', () => {
+    expect(planHoles(flute)[0].plannedDiameter).toBe(7)
+    expect(planHoles({ ...flute, innerDiameter: '12' })[0].plannedDiameter).toBe(5.5)
+    expect(findSizeProblem(flute)).toBeNull()
+  })
+
+  it('prévient quand un trou est trop grand, trop petit ou trop près du suivant', () => {
+    expect(findSizeProblem(sized(12))).toMatchObject({ kind: 'margin', number: 1 })
+    expect(findSizeProblem(sized(10))).toMatchObject({ kind: 'wide' })
+    expect(findSizeProblem(sized(4.5))).toMatchObject({ kind: 'small' })
+    expect(findSizeProblem(sized(5, 'major'))).toMatchObject({ kind: 'close', number: 2 })
+    expect(findSizeProblem({ ...sized(8), innerDiameter: '12' })).toMatchObject({ kind: 'margin' })
+  })
+
+  it('trouve la plus petite taille qui laisse une place à chaque trou', () => {
+    expect(planHoles(sized(4)).some((hole) => hole.position === null)).toBe(true)
+    expect(smallestFittingDiameter(sized(4))).toBe(5)
+    expect(smallestFittingDiameter({ ...flute, tries: ['216', '216', '216'] })).toBeNull()
   })
 })

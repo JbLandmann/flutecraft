@@ -224,6 +224,10 @@
       "workshop_loop": {
         "question": "How do the next holes adjust?",
         "answer": "Drill small, play, then widen to the suggested diameter. Once a note is entered, the tool refits its calculation and moves the holes still to drill. Change the actual position if your bit slipped."
+      },
+      "size": {
+        "question": "Small or large?",
+        "answer": "Both can give the right note: the tool moves the hole. A small hole is easier to cover and sounds softer. A large hole sounds louder and brighter. Between 5.5 and 8 mm is common. The tool calculates the note, not the beauty of the sound: that is up to your ear."
       }
     },
     "tuner": {
@@ -367,7 +371,9 @@
       "too_low": "{{frequency}} Hz is very low: a {{length, number}} mm tube usually sounds between {{low}} and {{high}} Hz. Check that the bottom of the tube is open, and the length. Otherwise some holes will have no room.",
       "no_room": "With these measurements, only {{fitting}} of {{total}} holes find a place. Check the wall, the length and the note.",
       "thin": "A wall under 1 mm is very thin. If you measured it in centimetres, enter {{wallThickness}} mm.",
-      "fix_thin": "Yes, set it to {{wallThickness}} mm"
+      "fix_thin": "Yes, set it to {{wallThickness}} mm",
+      "holes_small": "With holes of this size, only {{fitting}} of {{total}} find a place. From {{diameter, number}} mm, they all do.",
+      "fix_small": "Set {{diameter, number}} mm everywhere"
     }
   },
   "home": {
@@ -485,5 +491,20 @@
   "bamboo": {
     "question": "Is your tube bamboo?",
     "answer": "Before playing the first note, push a rod almost as wide as the bore through the tube. Where it catches, file away what is left of the node. Leftover node can throw several notes off. The inside does not need to be perfect."
+  },
+  "size": {
+    "title": "What size of holes?",
+    "all": "Final size, all holes still to drill",
+    "one": "This hole",
+    "positions_one": "Hole to drill {{positions}} mm from the mouth hole.",
+    "positions_other": "Holes to drill {{positions}} mm from the mouth hole.",
+    "change": "Final size: {{diameter, number}} mm. Change it",
+    "beyond": "That is larger than the {{diameter, number}} mm you wanted. You can also keep this hole as it is: the next ones adapt.",
+    "problem": {
+      "margin": "Hole {{number}}, {{diameter, number}} mm: very large for this tube. If the note is too low, you will hardly be able to widen it.",
+      "wide": "Hole {{number}}, {{diameter, number}} mm: that is large, check that your finger covers it.",
+      "small": "Hole {{number}}, {{diameter, number}} mm: smaller than on most flutes. The sound may be weak and muffled.",
+      "close": "Holes {{number}} and {{next}} almost touch. Change the size of one of them."
+    }
   }
 }

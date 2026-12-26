@@ -58,6 +58,9 @@
 .g-unit { position: relative; display: block; }
 .g-unit::after { content: attr(data-unit); position: absolute; right: 11px; top: 0; line-height: 52px; color: var(--muted); font-size: 16px; font-weight: 400; }
 .g-unit input { padding-right: 44px; }
+.g-size { display: grid; gap: 10px; }
+.g-size label { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 16px; font-weight: 600; }
+.g-workshop .g-size .g-pair { max-width: 460px; }
 .g-tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .g-tries label, .g-heard { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
 

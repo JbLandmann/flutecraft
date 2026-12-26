@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import HoleCorrections from '../../components/Site/HoleCorrections'
+import HoleSize from '../../components/Site/HoleSize'
 import OvalFields from '../../components/Site/OvalFields'
 import Tuner from '../../components/Tuner/Tuner'
 import PitchGauge from '../../components/Tuner/PitchGauge'
@@ -15,8 +16,9 @@ import { playedHole } from '../../utils/workshop'
 import FluteColumn from './FluteColumn'
 import Why from './Why'
 
-function DrillStep({ hole, pilot, max, onDrilled }) {
+function DrillStep({ flute, index, hole, max, onDrilled, onChange }) {
   const { t } = useTranslation()
+  const { pilot, plannedDiameter } = hole
   const [actual, setActual] = useState('')
   const typed = parseNumericInput(actual)
   const valid = actual === '' || (typed > 0 && typed <= max)
@@ -30,6 +32,10 @@ function DrillStep({ hole, pilot, max, onDrilled }) {
       <button type="button" className="g-main" disabled={!valid} onClick={() => onDrilled(actual === '' ? hole.position : typed)}>
         {t('guide.drill.drilled')}
       </button>
+      <details className="g-settings">
+        <summary>{t('size.change', { diameter: plannedDiameter })}</summary>
+        <HoleSize flute={flute} index={index} onChange={onChange} />
+      </details>
       <details className="g-settings">
         <summary>{t('guide.drill.elsewhere')}</summary>
         <label>
@@ -83,7 +89,7 @@ function DrillPage() {
   const { draft } = flute
   const tube = readTube(flute)
   const isLast = index === holes.length - 1
-  const { target, pilot } = holes[index]
+  const { target, pilot, plannedDiameter } = holes[index]
 
   // Avant le premier trou, un plan impossible vient des mesures ; ensuite, des trous précédents
   if (holes[index].position === null) {
@@ -133,10 +139,12 @@ function DrillPage() {
         {step === 'drill' && (
           <DrillStep
             key={index}
+            flute={flute}
+            index={index}
             hole={holes[index]}
-            pilot={pilot}
             max={index ? flute.holes[index - 1].position : positionRange(flute).max}
             onDrilled={(position) => updateFlute({ draft: { step: 'play', position, diameter: pilot, frequency: null } })}
+            onChange={updateFlute}
           />
         )}
         {step === 'play' && (
@@ -154,6 +162,7 @@ function DrillPage() {
             <p className="g-big">{t('guide.number', { value: advice.widenTo })}<small> mm</small></p>
             <PitchGauge cents={cents} />
             <p>{t('guide.drill.missing', { cents: Math.abs(cents), note: noteName(target) })}</p>
+            {advice.widenTo > plannedDiameter + 1 && <p>{t('size.beyond', { diameter: plannedDiameter })}</p>}
             <Why topic="cent" />
             <button type="button" className="g-main" onClick={() => setDraft({ step: 'play', diameter: advice.widenTo, oval: undefined, frequency: null })}>
               {t('guide.drill.widened')}

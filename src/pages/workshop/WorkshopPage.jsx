@@ -5,6 +5,7 @@ import BaseProblem from '../../components/Site/BaseProblem'
 import BambooTip from '../../components/Site/BambooTip'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
+import HoleSize from '../../components/Site/HoleSize'
 import NumberField from '../../components/Site/NumberField'
 import TopBar from '../../components/Site/TopBar'
 import TubeProblem from '../../components/Site/TubeProblem'
@@ -14,10 +15,10 @@ import { useNoteName } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import {
-  EMPTY_FLUTE, SCALES, TUBE_FIELDS, getSemitones, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
+  EMPTY_FLUTE, SCALES, TUBE_FIELDS, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, isTubeFilled, readBaseNote, readTube,
 } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
-import { addHole, removeHole, settleDraft, workshopRows } from '../../utils/workshop'
+import { addHole, removeHole, setScale, settleDraft, workshopRows } from '../../utils/workshop'
 import HoleTable from './HoleTable'
 
 const MAX_UNDO = 50
@@ -105,11 +106,7 @@ function WorkshopPage() {
             {t('workshop.scale')}
             <select
               value={flute.scale}
-              onChange={(event) => {
-                const scale = event.target.value
-                const sameCount = getSemitones({ ...flute, scale }).length === getSemitones(flute).length
-                change({ scale, diameters: sameCount ? flute.diameters : null })
-              }}
+              onChange={(event) => change(setScale(flute, event.target.value))}
             >
               {Object.keys(SCALES).map((scale) => <option key={scale} value={scale} disabled={SCALES[scale].length < started}>{t(`guide.note.${scale}`)}</option>)}
               {flute.semitones && <option value="custom" disabled={flute.semitones.length < started}>{t('guide.note.custom')}</option>}
@@ -121,13 +118,15 @@ function WorkshopPage() {
 
         {tubeProblem && <TubeProblem problem={tubeProblem} onFix={change} />}
         {thinWall && <TubeProblem problem={thinWall} onFix={change} />}
-        {!tubeProblem && base && isTubeFilled(flute) && <BaseProblem flute={flute} />}
+        {!tubeProblem && base && isTubeFilled(flute) && <BaseProblem flute={flute} onChange={change} />}
         {(!base || !isTubeFilled(flute)) && !tubeProblem && <p role="status">{t('workshop.fill')}</p>}
         {ready && (
           <>
             <div className="g-scroll">
               <FluteBar ruler holes={rows} length={readTube(flute).length} label={t('workshop.drawing')} />
             </div>
+            <HoleSize flute={flute} onChange={change} />
+            {options.explain && <Explanation topic="size" />}
             <p>{t('workshop.fix_hint')}</p>
             <HoleTable flute={flute} rows={rows} listening={listening} onListen={setListening} onBase={(value) => setBase(asInput(value))} onChange={change} />
           </>
