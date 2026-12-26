@@ -253,10 +253,15 @@
       },
       "volume_hint": "Le son est limité et s’arrête après 3 secondes. Baisse d’abord le volume de ton appareil, surtout avec un casque : le site ne peut pas le régler.",
       "attempt": "Essai {{number}} sur {{total}}.",
-      "again": "Bien. Arrête-toi, puis rejoue…",
       "uneven": "Tes essais sont trop différents : {{heard}} Hz. Réessaie avec ton souffle naturel, sans forcer.",
       "keep_middle": "Garder {{frequency, number}} Hz",
-      "repeat_label": "Essais par note"
+      "repeat_label": "Essais par note",
+      "listen_all": "Lancer les {{count}} essais",
+      "get_ready": "Prends ta flûte…",
+      "rest": "Arrête et reprends ton souffle…",
+      "release": "Arrête de souffler un instant…",
+      "keep_going": "{{frequency}} Hz, tiens la note…",
+      "pause_label": "Pause avant chaque essai"
     },
     "tube": {
       "title": "Mesure ton tube",
@@ -279,7 +284,7 @@
     },
     "note": {
       "title": "Joue le tube, sans aucun trou",
-      "intro": "Laisse le bas ouvert et souffle normalement, trois fois. Tu peux aussi écrire les hertz lus sur un accordeur.",
+      "intro": "Laisse le bas ouvert et souffle normalement. Appuie une seule fois : les trois essais s’enchaînent, garde les mains sur ta flûte. Tu peux aussi écrire les hertz lus sur un accordeur.",
       "try": "Essai {{number}}",
       "again": "Refaire les trois essais",
       "median": "Médiane : {{frequency}} Hz",

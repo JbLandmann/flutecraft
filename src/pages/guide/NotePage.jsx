@@ -23,6 +23,7 @@ function NotePage() {
   const possible = isBasePossible(flute)
   const firstEmpty = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
   const nextTry = chosen ?? firstEmpty
+  const empty = flute.tries.filter((value) => !isPlayable(parseNumericInput(value))).length
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
   const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
   const scaleNotes = (scale) =>
@@ -55,10 +56,10 @@ function NotePage() {
       </div>
       {nextTry >= 0 && (
         <Tuner
-          single
           key={chosen === null ? 'next' : `again${chosen}`}
           autoStart={chosen !== null}
-          onNote={(frequency) => {
+          tries={chosen === null ? empty : 1}
+          onEach={(frequency) => {
             setChosen(null)
             setTry(nextTry, sanitizeNumericInput(frequency.toFixed(1)))
           }}

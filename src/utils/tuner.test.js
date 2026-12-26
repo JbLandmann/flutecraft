@@ -88,35 +88,56 @@ describe('note tenue', () => {
   })
 })
 
+describe('stabilisation', () => {
+  it('oublie le début d’une note qui met du temps à se poser', () => {
+    const collect = createNoteCollector(3000)
+    let answer = { note: null }
+    for (let time = 0; answer.note === null; time += 40) answer = collect(time < 900 ? 430 : 440, time)
+    expect(answer.note).toBe(440)
+  })
+})
+
 describe('plusieurs essais de la même note', () => {
-  // Joue chaque note 1,2 s, avec un silence entre deux ; renvoie la dernière réponse
-  function playTries(frequencies, silenceMs = 500) {
-    const collect = createRepeatCollector(1000, 3)
+  // Joue des morceaux [fréquence ou null, durée en ms] et renvoie toutes les réponses
+  function play(parts, options) {
+    const collect = createRepeatCollector({ holdMs: 1000, pauseMs: 2000, count: 3, ...options })
+    const answers = []
     let time = 0
-    let answer
-    for (const frequency of frequencies) {
-      for (const [value, duration] of [[frequency, 1200], [null, silenceMs]]) {
-        for (let elapsed = 0; elapsed < duration; elapsed += 40) {
-          answer = collect(value, time)
-          time += 40
-          if (answer.result) return answer
-        }
+    for (const [frequency, duration] of parts) {
+      for (let elapsed = 0; elapsed < duration; elapsed += 40) {
+        const answer = collect(frequency, time)
+        answers.push({ ...answer, heard: [...answer.heard] })
+        time += 40
+        if (answer.result) return answers
       }
     }
-    return answer
+    return answers
   }
+  // Le musicien attend la fin de chaque compte à rebours
+  const tries = (frequencies) => frequencies.flatMap((frequency) => [[null, 2000], [frequency, 1100]])
+  const last = (answers) => answers[answers.length - 1]
 
-  it('garde la note du milieu', () => {
-    expect(playTries([266.9, 269.6, 268]).result).toEqual({ frequency: 268, even: true })
+  it('enchaîne les essais et garde la note du milieu', () => {
+    expect(last(play(tries([266.9, 269.6, 268]))).result).toEqual({ frequency: 268, even: true })
+  })
+
+  it('compte à rebours avant chaque essai', () => {
+    const answers = play([[null, 2000], [440, 40]])
+    expect(answers[0]).toMatchObject({ phase: 'countdown', seconds: 2 })
+    expect(answers[30]).toMatchObject({ phase: 'countdown', seconds: 1 })
+    expect(last(answers).phase).toBe('listen')
+  })
+
+  it('n’écoute rien pendant le compte à rebours', () => {
+    expect(last(play([[440, 1900]])).heard).toEqual([])
   })
 
   it('signale des essais qui se contredisent, comme le trou 5 de la première vraie flûte', () => {
-    expect(playTries([441.3, 419.4, 420]).result).toEqual({ frequency: 420, even: false })
+    expect(last(play(tries([441.3, 419.4, 420]))).result).toEqual({ frequency: 420, even: false })
   })
 
   it('ne compte pas trois fois la même note tenue sans pause', () => {
-    const { heard, result } = playTries([268, 268, 268], 0)
-    expect(heard).toEqual([268])
-    expect(result).toBeNull()
+    const answer = last(play([[null, 2000], [268, 9000]]))
+    expect(answer).toMatchObject({ phase: 'release', heard: [268], result: null })
   })
 })

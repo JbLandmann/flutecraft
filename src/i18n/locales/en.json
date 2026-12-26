@@ -253,10 +253,15 @@
       },
       "volume_hint": "The sound is limited and stops after 3 seconds. Turn your device down first, especially with headphones: the site cannot control it.",
       "attempt": "Try {{number}} of {{total}}.",
-      "again": "Good. Stop, then play it again…",
       "uneven": "Your tries are too different: {{heard}} Hz. Try again with your natural breath, without forcing.",
       "keep_middle": "Keep {{frequency, number}} Hz",
-      "repeat_label": "Tries per note"
+      "repeat_label": "Tries per note",
+      "listen_all": "Start the {{count}} tries",
+      "get_ready": "Pick up your flute…",
+      "rest": "Stop and catch your breath…",
+      "release": "Stop blowing for a moment…",
+      "keep_going": "{{frequency}} Hz, hold the note…",
+      "pause_label": "Pause before each try"
     },
     "tube": {
       "title": "Measure your tube",
@@ -279,7 +284,7 @@
     },
     "note": {
       "title": "Play the tube with no holes",
-      "intro": "Leave the foot open and blow normally, three times. You can also type the hertz shown by a tuner.",
+      "intro": "Leave the bottom open and blow normally. Press once: the three tries follow each other, so keep your hands on your flute. You can also type the hertz read on a tuner.",
       "try": "Try {{number}}",
       "again": "Redo the three tries",
       "median": "Median: {{frequency}} Hz",
