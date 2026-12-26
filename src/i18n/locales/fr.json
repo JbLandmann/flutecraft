@@ -284,7 +284,9 @@
       "temperature": "Température",
       "temperature_hint": "de la pièce",
       "next": "Jouer la première note",
-      "model": "Deux tubes ne sont jamais identiques : mesure celui-ci. Les valeurs grises sont celles de la flûte d’origine."
+      "model": "Deux tubes ne sont jamais identiques : mesure celui-ci. Les valeurs grises sont celles de la flûte d’origine.",
+      "checks": "Que vérifie l’outil ?",
+      "checks_answer": "Il refuse seulement ce qui ne ressemble à aucune flûte : moins de 100 mm de long, moins de 4 mm à l’intérieur, un intérieur plus large que la moitié de la longueur, une paroi plus épaisse que l’intérieur, ou une température hors de −10 à 45 °C. Il ne peut pas savoir si tes mesures sont justes."
     },
     "note": {
       "title": "Joue le tube, sans aucun trou",
@@ -311,10 +313,9 @@
       "flute_label": "La flûte, embouchure en haut. Trou {{number}} à {{position}} millimètres.",
       "drill_at": "Perce à",
       "drill_from": "du centre de l’embouchure (ou du biseau), le long du tube, avec un foret de {{diameter, number}} mm.",
-      "drilled": "C’est percé",
+      "drilled": "C’est percé à {{position, number}} mm",
       "elsewhere": "J’ai percé ailleurs",
       "actual_position": "Position réelle, en mm, le long du tube (pas en diagonale)",
-      "bad_position": "Entre une position entre {{min, number}} et {{max, number}} mm.",
       "play_one": "Laisse le trou 1 ouvert et joue",
       "play": "Laisse les trous 1 à {{number}} ouverts et joue",
       "heard": "Note entendue, pour {{target}} Hz visés",
@@ -343,7 +344,21 @@
       "no_place_next": "Entre le dernier trou percé et l’embouchure, aucun endroit ne donne cette note. La note du trou précédent a peut-être été mal entendue. Sinon, tu peux garder la flûte avec ses trous actuels.",
       "suspect_closed": "C’est la même note qu’avant ce trou. Vérifie qu’il est bien ouvert.",
       "verdict_over": "Bien trop haut",
-      "too_high": "Un trou ne se rebouche pas facilement : rejoue pour vérifier. Si la note reste haute, garde-le, ou change la note visée dans l’Atelier."
+      "too_high": "Un trou ne se rebouche pas facilement : rejoue pour vérifier. Si la note reste haute, garde-le, ou change la note visée dans l’Atelier.",
+      "before": "Avant de percer, marque l’endroit et remesure : un trou ne se déplace plus.",
+      "confirm": "Si oui, appuie sur « C’est percé à {{position, number}} mm ».",
+      "reordered": "Il est plus bas qu’un trou déjà percé : il devient le trou {{number}}. Les trous au-dessus seront à rejouer.",
+      "stale_one": "Le trou {{numbers}} est à rejouer, dans « Corriger un trou déjà percé ».",
+      "stale_other": "Les trous {{numbers}} sont à rejouer, dans « Corriger un trou déjà percé ».",
+      "effect": {
+        "same": "La note ne changera presque pas.",
+        "higher": "À cet endroit, la note sera environ {{cents}} cents plus haute à la taille prévue. Tu agrandiras sans doute moins.",
+        "lower": "À cet endroit, la note sera environ {{cents}} cents plus basse à la taille prévue. Tu agrandiras sans doute plus.",
+        "far_higher": "À cet endroit, la note sera bien plus haute que visée, et la taille ne suffira sans doute pas à la rattraper. Joue-la quand même : la suite s’adapte. Tu peux aussi changer la note visée dans l’Atelier.",
+        "far_lower": "À cet endroit, la note sera bien plus basse que visée, et agrandir ne suffira sans doute pas. Joue-la quand même : la suite s’adapte. Tu peux aussi changer la note visée dans l’Atelier.",
+        "unknown": "Si près de l’embouchure, l’outil ne sait pas prévoir la note. Joue-la quand même : la suite s’adapte si elle trouve sa place."
+      },
+      "cover_above": "Bouche les trous au-dessus du trou {{number}}."
     },
     "sheet": {
       "title_good": "Ta flûte est juste.",
@@ -369,7 +384,7 @@
       "fix": "Oui, corriger mes mesures",
       "bore": "Le diamètre intérieur est trop grand pour cette longueur. Vérifie que les deux ne sont pas inversés.",
       "wall": "La paroi est plus épaisse que l’intérieur du tube. Mesure seulement l’épaisseur du bord, pas le diamètre extérieur.",
-      "too_high": "{{frequency}} Hz, c’est trop haut : un tube de {{length, number}} mm sonne entre {{low}} et {{high}} Hz. Tu joues peut-être l’octave, alors souffle plus doucement. Sinon, vérifie la longueur.",
+      "too_high": "{{frequency}} Hz, c’est plus haut que prévu : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Vérifie la longueur. Si elle est juste, continue : le calcul part de ta note.",
       "too_low": "{{frequency}} Hz, c’est très grave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Vérifie que le bas du tube est ouvert, et la longueur. Sinon, certains trous n’auront pas de place.",
       "no_room": "Avec ces mesures, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie la paroi, la longueur et la note.",
       "thin": "Une paroi de moins de 1 mm, c’est très fin. Si tu l’as mesurée en centimètres, écris {{wallThickness}} mm.",
@@ -380,7 +395,8 @@
       "fahrenheit": "C’est trop chaud pour une pièce. Si tu l’as lue en degrés Fahrenheit, ça fait {{temperature}} °C.",
       "fix_fahrenheit": "Oui, mettre {{temperature}} °C",
       "temperature": "Cette température est impossible pour une pièce. Écris-la en degrés Celsius, entre −10 et 45.",
-      "misheard": "La note du trou {{number}} est sans doute fausse : avec elle, seuls {{fitting}} trous sur {{total}} trouvent leur place. Rejoue-la et vérifie sa position."
+      "misheard": "Depuis le trou {{number}}, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie sa note et sa position. Si elles sont justes, tu peux garder la flûte avec moins de trous.",
+      "octave": "{{frequency}} Hz, c’est sans doute l’octave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Souffle plus doucement et rejoue. Si tu continues avec cette note, les positions risquent d’être fausses."
     }
   },
   "home": {
@@ -453,18 +469,16 @@
     "undo": "Annuler la dernière modification",
     "erase_hole": "Effacer le trou {{number}}",
     "remove_hole": "Retirer le trou {{number}}",
-    "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place. Mesure les positions le long du tube, pas en diagonale.",
+    "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place. Mesure les positions le long du tube, pas en diagonale.",
     "refused": {
-      "end": "Trop près du bas. La note sans trou va dans « Note du tube nu ».",
-      "position": "En mm depuis l’embouchure, entre {{min}} et {{max}}.",
-      "touches": "Il touche un autre trou.",
       "diameter": "En mm, entre {{smallest}} et {{widest, number}}.",
       "frequency": "En Hz, entre {{lowest}} et {{highest}}.",
       "measure": "Écris un nombre plus grand que 0.",
-      "temperature": "En °C, entre −10 et 45."
+      "temperature": "En °C, entre −10 et 45.",
+      "outside": "Hors du tube : il fait {{length, number}} mm."
     },
     "listen": "Écouter",
-    "replay": "Le diamètre a changé : rejoue la note.",
+    "replay": "Quelque chose a changé depuis cette note : rejoue-la.",
     "same_note": "La note n’a pas changé",
     "correct": "Corriger un trou déjà percé",
     "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas. Les positions se mesurent le long du tube, même pour un trou décalé sur le côté.",
@@ -482,6 +496,13 @@
       "across": "En travers",
       "hint": "Mesure le trou dans les deux sens. S’il est rond, laisse vide.",
       "same_as": "Compte comme un trou rond de {{diameter, number}} mm. S’il est rond, écris deux fois la même mesure."
+    },
+    "doubt": {
+      "yes": "Oui",
+      "end": "C’est presque au bout du tube. Tu as bien percé à {{position, number}} mm ?",
+      "top": "C’est tout près de l’embouchure. Tu as bien percé à {{position, number}} mm ? L’outil compte en millimètres.",
+      "touches": "Il touche un autre trou. Tu as bien percé à {{position, number}} mm ?",
+      "far": "C’est loin des {{planned}} mm conseillés. Tu as bien percé à {{position, number}} mm ?"
     }
   },
   "share": {
@@ -521,5 +542,19 @@
     },
     "less": "{{name}} : 1 mm de moins",
     "more": "{{name}} : 1 mm de plus"
+  },
+  "confidence": {
+    "title": "Confiance dans le calcul :",
+    "low": "faible",
+    "medium": "moyenne",
+    "good": "bonne",
+    "reason": {
+      "octave": "Tu as peut-être joué l’octave du tube nu.",
+      "surprising": "La note du tube nu surprend pour cette longueur.",
+      "unsteady": "Tes essais du tube nu s’écartent de {{cents}} cents.",
+      "holes": "Un des derniers trous a sonné à {{cents}} cents de la prévision.",
+      "confirmed": "Les derniers trous ont sonné à {{cents}} cents ou moins de la prévision.",
+      "untested": "Aucun trou n’a encore vérifié le calcul. Ça s’affine à chaque note jouée."
+    }
   }
 }

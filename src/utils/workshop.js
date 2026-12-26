@@ -13,6 +13,15 @@ export function playedHole({ position, diameter, oval }, frequency) {
   return { position, diameter, ...(oval && { oval }), frequency }
 }
 
+/**
+ * Termine le trou en cours du parcours guidé. Percé plus bas que d'autres, il se range avant
+ * eux : leur note a été jouée sans lui, elle est à rejouer.
+ */
+export function finishDraft({ holes, draft }) {
+  const others = holes.map((hole) => (hole.position < draft.position ? { ...hole, replay: true } : hole))
+  return { holes: sortHoles([...others, playedHole(draft, draft.frequency)]), draft: null }
+}
+
 // Le parcours guidé garde un trou joué « en cours » ; ici, un trou joué est terminé
 export function settleDraft(flute) {
   const { draft } = flute
@@ -26,7 +35,7 @@ function judge(flute, hole, index) {
   const { cents, widenTo } = adviseHole({ ...flute, holes: flute.holes.slice(0, index) }, hole, hole.target)
   const suspect = suspectNote(hole.frequency, hole.target)
   let kind = 'good'
-  if (hole.position > positionRange(flute).max) kind = 'end'
+  if (checkPosition(flute, hole.position)) kind = 'end'
   else if (hole.replay) kind = 'replay'
   else if (repeatsPreviousNote(flute, index, hole.frequency)) kind = index ? 'repeat' : 'base'
   else if (suspect) kind = suspect
@@ -88,14 +97,19 @@ export function setFrequency(flute, index, frequency) {
   return { holes: sortHoles([...flute.holes, playedHole(draft, frequency)]), draft: null }
 }
 
+// Un trou percé est un fait : seule une position hors du tube est refusée
+export function checkPosition(flute, position) {
+  return position > 0 && position < readTube(flute).length ? null : 'outside'
+}
+
 /**
- * Raison de refuser une position, ou null. Un trou oublié peut être saisi à la suite :
- * il se range tout seul à sa place.
+ * Raison de croire à une faute de frappe, ou null : 'end', 'top' ou 'touches'. À confirmer,
+ * pas à refuser. Un trou oublié peut être saisi à la suite : il se range tout seul à sa place.
  */
-export function checkPosition(flute, index, position) {
+export function doubtPosition(flute, index, position) {
   const { min, max } = positionRange(flute)
   if (position > max) return 'end'
-  if (!(position >= min)) return 'position'
+  if (position < min) return 'top'
   const started = [...flute.holes, flute.draft].filter(Boolean)
   const sizeAlong = (hole) => hole.oval?.[0] ?? hole.diameter
   const size = sizeAlong(started[index] ?? workshopRows(flute)[index])

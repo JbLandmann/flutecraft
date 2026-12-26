@@ -117,7 +117,8 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                     aria-label={label('position')}
                     value={started ? row.position : null}
                     disabled={!reachable}
-                    check={refusals.position(index)}
+                    check={refusals.position}
+                    doubt={refusals.doubtPosition(index)}
                     onCommit={(value) => onChange(setPosition(flute, index, value))}
                   />
                 </td>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
 import BambooTip from '../../components/Site/BambooTip'
+import Confidence from '../../components/Site/Confidence'
 import Explanation from '../../components/Site/Explanation'
 import FluteBar from '../../components/Site/FluteBar'
 import HoleSize from '../../components/Site/HoleSize'
@@ -128,6 +129,7 @@ function WorkshopPage() {
             <div className="g-scroll">
               <FluteBar ruler holes={rows} length={readTube(flute).length} label={t('workshop.drawing')} />
             </div>
+            <Confidence flute={flute} />
             <HoleSize flute={flute} onChange={change} />
             {options.explain && <Explanation topic="size" />}
             <p>{t('workshop.fix_hint')}</p>

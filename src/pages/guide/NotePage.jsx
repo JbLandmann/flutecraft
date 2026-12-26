@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
+import Confidence from '../../components/Site/Confidence'
 import HoleSize from '../../components/Site/HoleSize'
 import NoteHint from '../../components/Site/NoteHint'
 import Tuner from '../../components/Tuner/Tuner'
 import { useNoteName } from '../../hooks/useNoteName'
-import { SCALES, getSemitones, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
+import { SCALES, getSemitones, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
 import { setScale } from '../../utils/workshop'
 import Why from './Why'
@@ -23,7 +24,6 @@ function NotePage() {
   // La note se corrige toujours ; la gamme ne se change plus ici une fois le perçage commencé
   const locked = flute.holes.length > 0 || flute.draft !== null
   const base = readBaseNote(flute)
-  const possible = isBasePossible(flute)
   const firstEmpty = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
   const nextTry = chosen ?? firstEmpty
   const empty = flute.tries.filter((value) => !isPlayable(parseNumericInput(value))).length
@@ -85,9 +85,10 @@ function NotePage() {
         </div>
       )}
       {base && <BaseProblem flute={flute} onChange={updateFlute} />}
+      {base && <Confidence flute={flute} />}
       <Why topic="base" />
 
-      {base && possible && (
+      {base && (
         <>
           <h2>{t('guide.note.scale_title')}</h2>
           {scales.map((scale) => (
