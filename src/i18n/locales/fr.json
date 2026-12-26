@@ -219,11 +219,15 @@
       },
       "workshop_base": {
         "question": "D’où partent les mesures ?",
-        "answer": "La longueur et toutes les positions se comptent depuis le centre de l’embouchure, ou depuis le biseau. La note du tube nu cale le calcul sur ton souffle."
+        "answer": "La longueur et toutes les positions se comptent depuis le centre de l’embouchure, ou depuis le biseau. Mesure le long du tube, pas en diagonale, même pour un trou décalé sur le côté. La note du tube nu cale le calcul sur ton souffle."
       },
       "workshop_loop": {
         "question": "Comment la suite se corrige ?",
         "answer": "Perce petit, joue, puis agrandis au diamètre conseillé. Dès qu’une note est saisie, l’outil recale son calcul et déplace les trous encore à percer. Change la position réelle si ton foret a glissé."
+      },
+      "size": {
+        "question": "Petit ou grand ?",
+        "answer": "Les deux peuvent donner la bonne note : l’outil déplace le trou. Un petit trou se bouche plus facilement et donne un son plus doux. Un grand trou donne un son plus fort et plus brillant. Entre 5,5 et 8 mm, c’est courant. L’outil calcule la note, pas la beauté du son : ça, c’est ton oreille."
       }
     },
     "tuner": {
@@ -253,10 +257,15 @@
       },
       "volume_hint": "Le son est limité et s’arrête après 3 secondes. Baisse d’abord le volume de ton appareil, surtout avec un casque : le site ne peut pas le régler.",
       "attempt": "Essai {{number}} sur {{total}}.",
-      "again": "Bien. Arrête-toi, puis rejoue…",
       "uneven": "Tes essais sont trop différents : {{heard}} Hz. Réessaie avec ton souffle naturel, sans forcer.",
       "keep_middle": "Garder {{frequency, number}} Hz",
-      "repeat_label": "Essais par note"
+      "repeat_label": "Essais par note",
+      "listen_all": "Lancer les {{count}} essais",
+      "get_ready": "Prends ta flûte…",
+      "rest": "Arrête et reprends ton souffle…",
+      "release": "Arrête de souffler un instant…",
+      "keep_going": "{{frequency}} Hz, tiens la note…",
+      "pause_label": "Pause avant chaque essai"
     },
     "tube": {
       "title": "Mesure ton tube",
@@ -279,7 +288,7 @@
     },
     "note": {
       "title": "Joue le tube, sans aucun trou",
-      "intro": "Laisse le bas ouvert et souffle normalement, trois fois. Tu peux aussi écrire les hertz lus sur un accordeur.",
+      "intro": "Laisse le bas ouvert et souffle normalement. Appuie une seule fois : les trois essais s’enchaînent, garde les mains sur ta flûte. Tu peux aussi écrire les hertz lus sur un accordeur.",
       "try": "Essai {{number}}",
       "again": "Refaire les trois essais",
       "median": "Médiane : {{frequency}} Hz",
@@ -301,10 +310,10 @@
       "title": "Trou {{number}} sur {{total}}, {{note}}",
       "flute_label": "La flûte, embouchure en haut. Trou {{number}} à {{position}} millimètres.",
       "drill_at": "Perce à",
-      "drill_from": "du centre de l’embouchure (ou du biseau), avec un foret de {{diameter, number}} mm.",
+      "drill_from": "du centre de l’embouchure (ou du biseau), le long du tube, avec un foret de {{diameter, number}} mm.",
       "drilled": "C’est percé",
       "elsewhere": "J’ai percé ailleurs",
-      "actual_position": "Position réelle, en mm",
+      "actual_position": "Position réelle, en mm, le long du tube (pas en diagonale)",
       "bad_position": "Entre une position entre 0 et {{max, number}} mm.",
       "play_one": "Laisse le trou 1 ouvert et joue",
       "play": "Laisse les trous 1 à {{number}} ouverts et joue",
@@ -346,11 +355,12 @@
       "diameter": "Ø (mm)",
       "note": "Note",
       "cents": "Cents",
-      "origin": "Distances depuis l’embouchure.",
+      "origin": "Distances depuis l’embouchure, le long du tube.",
       "print": "Imprimer la fiche",
       "remake": "Refaire la même flûte",
       "to_workshop": "Ouvrir dans l’Atelier",
-      "drawing": "La flûte et ses trous"
+      "drawing": "La flûte et ses trous",
+      "oval": "Trou ovale : le long du tube × en travers."
     },
     "problem": {
       "unit": "Ces mesures semblent être en centimètres. L’outil compte en millimètres : longueur {{length}}, diamètre intérieur {{innerDiameter}}, paroi {{wallThickness}}. C’est bien ça ?",
@@ -361,7 +371,9 @@
       "too_low": "{{frequency}} Hz, c’est très grave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Vérifie que le bas du tube est ouvert, et la longueur. Sinon, certains trous n’auront pas de place.",
       "no_room": "Avec ces mesures, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie la paroi, la longueur et la note.",
       "thin": "Une paroi de moins de 1 mm, c’est très fin. Si tu l’as mesurée en centimètres, écris {{wallThickness}} mm.",
-      "fix_thin": "Oui, mettre {{wallThickness}} mm"
+      "fix_thin": "Oui, mettre {{wallThickness}} mm",
+      "holes_small": "Avec des trous de cette taille, seuls {{fitting}} sur {{total}} trouvent leur place. À partir de {{diameter, number}} mm, ils la trouvent tous.",
+      "fix_small": "Mettre {{diameter, number}} mm partout"
     }
   },
   "home": {
@@ -433,7 +445,7 @@
     "undo": "Annuler la dernière modification",
     "erase_hole": "Effacer le trou {{number}}",
     "remove_hole": "Retirer le trou {{number}}",
-    "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place.",
+    "fix_hint": "Tape sur une mesure pour la remplacer, ou sur « Écouter » pour rejouer une note. × efface la ligne sans toucher aux autres. Un trou oublié se saisit à la suite et se range à sa place. Mesure les positions le long du tube, pas en diagonale.",
     "refused": {
       "end": "Trop près du bas. La note sans trou va dans « Note du tube nu ».",
       "position": "En mm depuis l’embouchure, entre {{min}} et {{max}}.",
@@ -446,13 +458,21 @@
     "replay": "Le diamètre a changé : rejoue la note.",
     "same_note": "La note n’a pas changé",
     "correct": "Corriger un trou déjà percé",
-    "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas.",
+    "correct_hint": "Retape une mesure ou rejoue la note. Le reste ne bouge pas. Les positions se mesurent le long du tube, même pour un trou décalé sur le côté.",
     "hole_title": "Trou {{number}}, {{note}}",
     "listen_again": "Rejouer la note",
     "short": {
       "position": "Position",
       "diameter": "Diamètre",
       "frequency": "Note"
+    },
+    "oval": {
+      "question": "Trou ovale ?",
+      "title": "Trou {{number}} ovale",
+      "along": "Le long du tube",
+      "across": "En travers",
+      "hint": "Mesure le trou dans les deux sens. S’il est rond, laisse vide.",
+      "same_as": "Compte comme un trou rond de {{diameter, number}} mm. S’il est rond, écris deux fois la même mesure."
     }
   },
   "share": {
@@ -467,5 +487,26 @@
     "broken_title": "Ce lien est incomplet",
     "broken": "La fiche ne peut pas être lue. Demande à la personne de copier le lien à nouveau.",
     "home": "Aller à l’accueil"
+  },
+  "bamboo": {
+    "question": "Ton tube est en bambou ?",
+    "answer": "Avant de jouer la première note, passe dans le tube une baguette presque aussi large que l’intérieur. Là où elle bloque, lime ce qui reste de la cloison. Un reste de cloison peut fausser plusieurs notes. L’intérieur n’a pas besoin d’être parfait."
+  },
+  "size": {
+    "title": "Quelle taille de trous ?",
+    "all": "Taille finale, tous les trous à percer",
+    "one": "Ce trou",
+    "positions_one": "Trou à percer à {{positions}} mm de l’embouchure.",
+    "positions_other": "Trous à percer à {{positions}} mm de l’embouchure.",
+    "change": "Taille finale : {{diameter, number}} mm. La changer",
+    "beyond": "C’est plus grand que les {{diameter, number}} mm que tu voulais. Tu peux aussi garder ce trou comme il est : la suite s’adapte.",
+    "problem": {
+      "margin": "Trou {{number}}, {{diameter, number}} mm : c’est très grand pour ce tube. Si la note est trop basse, tu ne pourras presque plus l’agrandir.",
+      "wide": "Trou {{number}}, {{diameter, number}} mm : c’est grand, vérifie que ton doigt le bouche bien.",
+      "small": "Trou {{number}}, {{diameter, number}} mm : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
+      "close": "Les trous {{number}} et {{next}} se touchent presque. Change la taille de l’un des deux."
+    },
+    "less": "{{name}} : 1 mm de moins",
+    "more": "{{name}} : 1 mm de plus"
   }
 }

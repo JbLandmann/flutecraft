@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
+import HoleSize from '../../components/Site/HoleSize'
 import Tuner from '../../components/Tuner/Tuner'
 import { useNoteName } from '../../hooks/useNoteName'
 import { SCALES, getSemitones, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
+import { setScale } from '../../utils/workshop'
 import Why from './Why'
 
 function NotePage() {
@@ -23,6 +25,7 @@ function NotePage() {
   const possible = isBasePossible(flute)
   const firstEmpty = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
   const nextTry = chosen ?? firstEmpty
+  const empty = flute.tries.filter((value) => !isPlayable(parseNumericInput(value))).length
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
   const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
   const scaleNotes = (scale) =>
@@ -55,10 +58,10 @@ function NotePage() {
       </div>
       {nextTry >= 0 && (
         <Tuner
-          single
           key={chosen === null ? 'next' : `again${chosen}`}
           autoStart={chosen !== null}
-          onNote={(frequency) => {
+          tries={chosen === null ? empty : 1}
+          onEach={(frequency) => {
             setChosen(null)
             setTry(nextTry, sanitizeNumericInput(frequency.toFixed(1)))
           }}
@@ -78,7 +81,7 @@ function NotePage() {
           </span>
         </div>
       )}
-      {base && <BaseProblem flute={flute} />}
+      {base && <BaseProblem flute={flute} onChange={updateFlute} />}
       <Why topic="base" />
 
       {base && possible && (
@@ -91,7 +94,7 @@ function NotePage() {
               className="g-card"
               aria-pressed={flute.scale === scale}
               disabled={locked}
-              onClick={() => scale !== flute.scale && updateFlute({ scale, diameters: null })}
+              onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
             >
               <strong>{t(`guide.note.${scale}`)}</strong>
               <span>{scaleNotes(scale)}</span>
@@ -99,6 +102,13 @@ function NotePage() {
           ))}
           <Why topic="scale" />
           {locked && <p>{t('guide.note.locked')}</p>}
+          {!locked && (
+            <>
+              <h2>{t('size.title')}</h2>
+              <HoleSize showPositions flute={flute} onChange={updateFlute} />
+              <Why topic="size" />
+            </>
+          )}
           <button type="button" className="g-main" onClick={() => navigate('/percer')}>
             {t(locked ? 'guide.note.resume' : 'guide.note.next')}
           </button>

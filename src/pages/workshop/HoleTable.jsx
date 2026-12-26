@@ -1,10 +1,12 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteName } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 import { readBaseNote } from '../../utils/drilling'
 import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../utils/workshop'
 import NumberField from '../../components/Site/NumberField'
+import OvalFields from '../../components/Site/OvalFields'
+import SizeField from '../../components/Site/SizeField'
 import Tuner from '../../components/Tuner/Tuner'
 
 const COLUMNS = ['hole', 'note', 'planned_diameter', 'planned', 'position', 'diameter', 'frequency', 'result', 'delete']
@@ -52,6 +54,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
   const noteName = useNoteName()
   const base = readBaseNote(flute).frequency
   const refusals = useRefusals(flute)
+  const [shaping, setShaping] = useState(null)
   const next = rows.findIndex((row) => row.state === 'next' && row.position !== null)
   const open = listening ?? (next >= 0 ? next : null)
   const heard = (index) => (frequency) => {
@@ -99,8 +102,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                   </div>
                 </td>
                 <td>
-                  <NumberField
-                    key={row.plannedDiameter}
+                  <SizeField
                     aria-label={label('planned_diameter')}
                     value={row.plannedDiameter}
                     disabled={started}
@@ -120,14 +122,24 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                   />
                 </td>
                 <td>
-                  <NumberField
-                    key={reachable ? row.diameter : 'empty'}
+                  <SizeField
                     aria-label={label('diameter')}
                     value={reachable ? row.diameter : null}
                     disabled={!reachable || row.position === null}
                     check={refusals.diameter}
                     onCommit={(value) => onChange(setDiameter(flute, index, value))}
                   />
+                  {reachable && row.position !== null && (
+                    <button
+                      type="button"
+                      className="g-link g-shape"
+                      aria-label={t('workshop.oval.title', { number: index + 1 })}
+                      aria-expanded={shaping === index}
+                      onClick={() => setShaping(shaping === index ? null : index)}
+                    >
+                      {row.oval ? row.oval.map((value) => t('guide.number', { value })).join(' × ') : t('workshop.oval.question')}
+                    </button>
+                  )}
                 </td>
                 <td>
                   <div className="g-shift">
@@ -157,6 +169,16 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                   </button>
                 </td>
               </tr>
+              {shaping === index && reachable && (
+                <tr className="listen">
+                  <td colSpan={COLUMNS.length}>
+                    <div>
+                      <strong>{t('workshop.oval.title', { number: index + 1 })}</strong>
+                      <OvalFields flute={flute} index={index} hole={row} onChange={onChange} />
+                    </div>
+                  </td>
+                </tr>
+              )}
               {open === index && (
                 <ListenRow
                   key={listening === index ? 'chosen' : 'next'}

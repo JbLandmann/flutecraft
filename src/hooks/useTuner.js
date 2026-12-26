@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FRAME_SIZE, createRepeatCollector, createPitchReader } from '../utils/tuner'
 
-const NO_READING = { frequency: null, progress: 0, heard: [], waiting: false, uneven: null }
+const NO_READING = { frequency: null, progress: 0, heard: [], phase: null, seconds: 0, uneven: null }
 const READ_EVERY_MS = 40
 const GIVE_UP_MS = 30000
 
@@ -13,23 +13,36 @@ function release(session) {
   clearInterval(session.timer)
   session.stream?.getTracks().forEach((track) => track.stop())
   session.context?.close()
+  session.screen?.release()
+}
+
+// Personne ne touche l'écran pendant les essais : il ne doit pas s'éteindre
+async function keepScreenOn(session, isCurrent) {
+  try {
+    const lock = await navigator.wakeLock.request('screen')
+    if (isCurrent()) session.screen = lock
+    else lock.release()
+  } catch {
+    // Pas proposé par ce navigateur, ou refusé : l'écoute marche quand même
+  }
 }
 
 /**
- * Écoute le micro jusqu'à entendre `repeat` notes tenues, puis appelle `onNote(Hz)` avec leur
- * médiane et coupe le micro. Si elles se contredisent, `reading.uneven` propose la médiane.
+ * Écoute `repeat` notes tenues à la suite, puis coupe le micro. `onEach(Hz)` reçoit chaque
+ * note dès qu'elle est retenue ; `onNote(Hz)` reçoit leur médiane à la fin. Si elles se
+ * contredisent, `reading.uneven` propose la médiane. Avec `onEach`, c'est la page qui juge.
  * status : 'idle' | 'asking' | 'listening' | 'silent' | 'uneven' | 'denied' | 'unavailable'
  */
-export function useTuner({ sensitivity, hold, repeat }, onNote) {
+export function useTuner({ sensitivity, holdSeconds, pauseSeconds, repeat }, { onNote, onEach }) {
   const [status, setStatus] = useState('idle')
   const [reading, setReading] = useState(NO_READING)
   const current = useRef(null)
-  const latestOnNote = useRef(onNote)
+  const handlers = useRef({ onNote, onEach })
 
   // La page peut changer pendant l'écoute : toujours prévenir sa version à jour
   useEffect(() => {
-    latestOnNote.current = onNote
-  }, [onNote])
+    handlers.current = { onNote, onEach }
+  }, [onNote, onEach])
 
   const finish = useCallback((nextStatus, lastReading = NO_READING) => {
     release(current.current)
@@ -75,29 +88,32 @@ export function useTuner({ sensitivity, hold, repeat }, onNote) {
 
     const samples = new Float32Array(FRAME_SIZE)
     const readPitch = createPitchReader(sensitivity)
-    const collect = createRepeatCollector(hold * 1000, repeat)
-    let lastNoteAt = performance.now()
+    const collect = createRepeatCollector({ holdMs: holdSeconds * 1000, pauseMs: pauseSeconds * 1000, count: repeat })
+    let lastCountdownAt = performance.now()
     let count = 0
 
     setStatus('listening')
+    keepScreenOn(session, () => current.current === session)
     session.timer = setInterval(() => {
       const now = performance.now()
       analyser.getFloatTimeDomainData(samples)
       const frequency = readPitch(samples, context.sampleRate)
-      const { progress, heard, waiting, result } = collect(frequency, now)
+      const { phase, seconds, progress, heard, result } = collect(frequency, now)
+      if (phase === 'countdown') lastCountdownAt = now
+      const { onEach: tellEach, onNote: tellNote } = handlers.current
       if (heard.length > count) {
         count = heard.length
-        lastNoteAt = now
+        tellEach?.(heard[count - 1])
       }
-      if (result?.even) {
+      if (result && (result.even || tellEach)) {
         finish('idle')
-        latestOnNote.current(result.frequency)
+        tellNote?.(result.frequency)
       } else if (result) {
         finish('uneven', { ...NO_READING, heard: [...heard], uneven: result.frequency })
-      } else if (now - lastNoteAt > GIVE_UP_MS) {
+      } else if (now - lastCountdownAt > GIVE_UP_MS) {
         finish('silent')
       } else {
-        setReading({ frequency, progress, heard: [...heard], waiting, uneven: null })
+        setReading({ frequency, progress, phase, seconds, heard: [...heard], uneven: null })
       }
     }, READ_EVERY_MS)
   }

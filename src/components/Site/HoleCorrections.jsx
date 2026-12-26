@@ -6,6 +6,8 @@ import { planHoles } from '../../utils/drilling'
 import { deleteRow, setDiameter, setFrequency, setPosition } from '../../utils/workshop'
 import Tuner from '../Tuner/Tuner'
 import NumberField from './NumberField'
+import OvalFields from './OvalFields'
+import SizeField from './SizeField'
 
 // Trous déjà percés, à corriger sur place : chaque mesure se retape, la note se réécoute
 function HoleCorrections({ flute, onChange }) {
@@ -35,11 +37,15 @@ function HoleCorrections({ flute, onChange }) {
       {flute.holes.map((hole, index) => (
         <fieldset key={index}>
           <legend>{t('workshop.hole_title', { number: index + 1, note: noteName(targets[index]) })}</legend>
-          <div className="g-tries">
+          <div className="g-pair">
             {field(index, 'position', 'mm', refusals.position(index), setPosition)}
-            {field(index, 'diameter', 'mm', refusals.diameter, setDiameter)}
             {field(index, 'frequency', 'Hz', refusals.frequency, setFrequency)}
           </div>
+          <SizeField label={t('workshop.short.diameter')} value={hole.diameter} check={refusals.diameter} onCommit={(value) => onChange(setDiameter(flute, index, value))} />
+          <details className="g-settings" open={hole.oval !== undefined}>
+            <summary>{t('workshop.oval.question')}</summary>
+            <OvalFields flute={flute} index={index} hole={hole} onChange={onChange} />
+          </details>
           {hole.replay && (
             <p className="g-warning">
               {t('workshop.replay')}{' '}

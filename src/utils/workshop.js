@@ -4,16 +4,20 @@
  * passer de l'un à l'autre.
  */
 import {
-  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, adviseHole, getSemitones, planHoles, positionRange, readTube,
+  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, SCALES, adviseHole, getSemitones, planHoles, positionRange, readTube,
   repeatsPreviousNote, sortHoles, suspectNote,
 } from './drilling.js'
+
+// Trou terminé : ses mesures et sa note, sans l'étape en cours ni la demande de rejouer
+export function playedHole({ position, diameter, oval }, frequency) {
+  return { position, diameter, ...(oval && { oval }), frequency }
+}
 
 // Le parcours guidé garde un trou joué « en cours » ; ici, un trou joué est terminé
 export function settleDraft(flute) {
   const { draft } = flute
   if (!draft?.frequency) return flute
-  const { position, diameter, frequency } = draft
-  return { ...flute, holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }
+  return { ...flute, holes: sortHoles([...flute.holes, playedHole(draft, draft.frequency)]), draft: null }
 }
 
 export const MIN_DIAMETER = 2
@@ -38,7 +42,7 @@ export function workshopRows(flute) {
     if (hole.finished) return { ...hole, state: 'finished', result: judge(flute, hole, index) }
     if (index > flute.holes.length) return { ...hole, state: 'waiting' }
     const { draft } = flute
-    return { ...hole, state: 'next', drilled: draft !== null, diameter: draft?.diameter ?? hole.pilot }
+    return { ...hole, state: 'next', drilled: draft !== null, diameter: draft?.diameter ?? hole.pilot, oval: draft?.oval }
   })
 }
 
@@ -55,21 +59,32 @@ export function setPosition(flute, index, position) {
   return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), position } }
 }
 
-export function setDiameter(flute, index, diameter) {
+function setSize(flute, index, size) {
   // Agrandi ou corrigé, le trou garde sa note, mais elle est à rejouer ou à confirmer
   if (index < flute.holes.length) {
-    return { holes: replace(flute.holes, index, { ...flute.holes[index], diameter, replay: true }) }
+    return { holes: replace(flute.holes, index, { ...flute.holes[index], ...size, replay: true }) }
   }
-  return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), diameter } }
+  return { draft: { ...currentDraft(flute, workshopRows(flute)[index]), ...size } }
+}
+
+// Un diamètre décrit un trou rond : il efface les mesures d'un ovale
+export const setDiameter = (flute, index, diameter) => setSize(flute, index, { diameter, oval: undefined })
+
+/**
+ * Trou ovale : [le long du tube, en travers]. Le calcul le remplace par le trou rond de
+ * même surface. Deux mesures égales décrivent un trou rond.
+ */
+export function setOval(flute, index, oval) {
+  if (oval[0] === oval[1]) return setDiameter(flute, index, oval[0])
+  return setSize(flute, index, { diameter: Math.round(Math.sqrt(oval[0] * oval[1]) * 10) / 10, oval })
 }
 
 export function setFrequency(flute, index, frequency) {
   if (index < flute.holes.length) {
-    const { position, diameter } = flute.holes[index]
-    return { holes: replace(flute.holes, index, { position, diameter, frequency }) }
+    return { holes: replace(flute.holes, index, playedHole(flute.holes[index], frequency)) }
   }
-  const { position, diameter } = currentDraft(flute, workshopRows(flute)[index])
-  return { holes: sortHoles([...flute.holes, { position, diameter, frequency }]), draft: null }
+  const draft = currentDraft(flute, workshopRows(flute)[index])
+  return { holes: sortHoles([...flute.holes, playedHole(draft, frequency)]), draft: null }
 }
 
 /**
@@ -81,8 +96,9 @@ export function checkPosition(flute, index, position) {
   if (position > max) return 'end'
   if (!(position >= min)) return 'position'
   const started = [...flute.holes, flute.draft].filter(Boolean)
-  const diameter = started[index]?.diameter ?? workshopRows(flute)[index].diameter
-  const touches = started.some((hole, i) => i !== index && Math.abs(hole.position - position) <= (hole.diameter + diameter) / 2)
+  const sizeAlong = (hole) => hole.oval?.[0] ?? hole.diameter
+  const size = sizeAlong(started[index] ?? workshopRows(flute)[index])
+  const touches = started.some((hole, i) => i !== index && Math.abs(hole.position - position) <= (sizeAlong(hole) + size) / 2)
   return touches ? 'touches' : null
 }
 
@@ -90,8 +106,28 @@ export function checkDiameter(flute, diameter) {
   return diameter >= MIN_DIAMETER && diameter <= readTube(flute).innerDiameter ? null : 'diameter'
 }
 
+const plannedDiameters = (flute) => planHoles(flute).map((hole) => hole.plannedDiameter)
+
 export function setPlannedDiameter(flute, index, diameter) {
-  return { diameters: replace(planHoles(flute).map((hole) => hole.plannedDiameter), index, diameter) }
+  return { diameters: replace(plannedDiameters(flute), index, diameter) }
+}
+
+// Trous terminés, plus celui en cours
+export const countStarted = (flute) => flute.holes.length + (flute.draft ? 1 : 0)
+
+// Même taille pour tous les trous qui restent à percer
+export function setRemainingDiameters(flute, diameter) {
+  const started = countStarted(flute)
+  return { diameters: plannedDiameters(flute).map((old, i) => (i < started ? old : diameter)) }
+}
+
+// Change de gamme en gardant la taille choisie, si elle vaut pour tous les trous
+export function setScale(flute, scale) {
+  const { diameters } = flute
+  const count = (SCALES[scale] ?? flute.semitones).length
+  if (!diameters || diameters.length === count) return { scale, diameters }
+  const same = diameters.every((diameter) => diameter === diameters[0])
+  return { scale, diameters: same ? Array(count).fill(diameters[0]) : null }
 }
 
 /**
@@ -133,7 +169,7 @@ export function addHole(flute) {
 
 export function removeHole(flute) {
   const semitones = getSemitones(flute)
-  const started = flute.holes.length + (flute.draft ? 1 : 0)
+  const started = countStarted(flute)
   if (semitones.length === 1 || semitones.length <= started) return null
   return {
     scale: 'custom',

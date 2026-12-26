@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TUBE_FIELDS, findThinWall, findTubeProblem, isTubeFilled } from '../../utils/drilling'
+import BambooTip from '../../components/Site/BambooTip'
 import TubeProblem from '../../components/Site/TubeProblem'
 import { sanitizeNumericInput } from '../../utils/inputHelpers'
 import TubeSketch from './TubeSketch'
@@ -68,6 +69,7 @@ function TubePage() {
         </div>
       ))}
       <Why topic="wall" />
+      <BambooTip />
       {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
       {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
       <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>

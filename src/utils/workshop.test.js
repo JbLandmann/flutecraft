@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_FLUTE, planHoles } from './drilling.js'
 import {
-  addHole, checkPosition, deleteRow, removeHole, setDiameter, setFrequency, setPlannedDiameter, setPosition, settleDraft, shiftNote, workshopRows,
+  addHole, checkPosition, deleteRow, removeHole, setDiameter, setFrequency, setOval, setPlannedDiameter, setPosition, setRemainingDiameters, setScale, settleDraft, shiftNote, workshopRows,
 } from './workshop.js'
 
 const empty = { ...EMPTY_FLUTE, length: '450', innerDiameter: '20', wallThickness: '3', tries: ['350', '350', '350'] }
@@ -10,7 +10,7 @@ const apply = (flute, changes) => ({ ...flute, ...changes })
 describe('Atelier', () => {
   it("suit un trou de l'avant-trou à la note juste", () => {
     let flute = apply(empty, setFrequency(empty, 0, 383))
-    expect(flute.holes).toEqual([{ position: planHoles(empty)[0].planned, diameter: 6, frequency: 383 }])
+    expect(flute.holes).toEqual([{ position: planHoles(empty)[0].planned, diameter: 4.5, frequency: 383 }])
     const { result } = workshopRows(flute)[0]
     expect(result.kind).toBe('widen')
 
@@ -24,17 +24,33 @@ describe('Atelier', () => {
   })
 
   it('garde la position réelle et déplace les trous suivants', () => {
-    const drilled = apply(empty, setPosition(empty, 0, 365))
+    const drilled = apply(empty, setPosition(empty, 0, 355))
     const rows = workshopRows(drilled)
-    expect(rows[0]).toMatchObject({ position: 365, planned: planHoles(empty)[0].planned, drilled: true })
+    expect(rows[0]).toMatchObject({ position: 355, planned: planHoles(empty)[0].planned, drilled: true })
     expect(rows[1].planned).not.toBe(planHoles(empty)[1].planned)
-    expect(setFrequency(drilled, 0, 400).holes[0].position).toBe(365)
+    expect(setFrequency(drilled, 0, 400).holes[0].position).toBe(355)
   })
 
   it('un trou prévu plus petit se rapproche de l’embouchure', () => {
     const smaller = apply(empty, setPlannedDiameter(empty, 0, 6))
     expect(planHoles(smaller)[0].planned).toBeLessThan(planHoles(empty)[0].planned)
-    expect(smaller.diameters).toEqual([6, 9, 9, 9, 9])
+    expect(smaller.diameters).toEqual([6, 7, 7, 7, 7])
+  })
+
+  it('change la taille des trous restants sans toucher aux trous percés', () => {
+    const [first, second] = planHoles(empty)
+    const flute = { ...empty, holes: [{ position: first.planned, diameter: 7, frequency: first.target }] }
+    const wider = apply(flute, setRemainingDiameters(flute, 8))
+    expect(wider.diameters).toEqual([7, 8, 8, 8, 8])
+    expect(planHoles(wider)[1].planned).toBeGreaterThan(second.planned)
+    expect(planHoles(wider)[0].position).toBe(first.planned)
+  })
+
+  it('garde la taille choisie en changeant de gamme', () => {
+    const flute = apply(empty, setRemainingDiameters(empty, 6))
+    expect(setScale(flute, 'major')).toEqual({ scale: 'major', diameters: Array(6).fill(6) })
+    expect(setScale(apply(flute, setPlannedDiameter(flute, 0, 8)), 'major').diameters).toBeNull()
+    expect(setScale(empty, 'major').diameters).toBeNull()
   })
 
   it('signale une octave au lieu de conseiller un diamètre', () => {
@@ -102,6 +118,24 @@ describe('Atelier', () => {
     expect(flute.holes[0]).toEqual({ position: 520, diameter: 6.5, frequency: 269.6, replay: true })
     flute = apply(flute, setFrequency(flute, 0, 265))
     expect(flute.holes).toEqual([{ position: 520, diameter: 6.5, frequency: 265 }, ...realHoles.slice(1)])
+  })
+
+  it('compte un trou ovale comme le trou rond de même surface', () => {
+    let flute = apply(empty, setOval(empty, 0, [6, 8]))
+    expect(workshopRows(flute)[0]).toMatchObject({ state: 'next', diameter: 6.9, oval: [6, 8] })
+    flute = apply(flute, setFrequency(flute, 0, 383))
+    expect(flute.holes[0]).toMatchObject({ diameter: 6.9, oval: [6, 8], frequency: 383 })
+    const round = { ...flute, holes: [{ ...flute.holes[0], oval: undefined }] }
+    expect(workshopRows(flute)[1].planned).toBe(workshopRows(round)[1].planned)
+
+    flute = apply(flute, setOval(flute, 0, [7, 9]))
+    expect(flute.holes[0]).toMatchObject({ diameter: 7.9, oval: [7, 9], replay: true })
+    flute = apply(flute, setDiameter(flute, 0, 8))
+    expect(flute.holes[0].oval).toBeUndefined()
+    flute = apply(flute, setOval(flute, 0, [7, 9]))
+    flute = apply(flute, setOval(flute, 0, [9, 9]))
+    expect(flute.holes[0]).toMatchObject({ diameter: 9, replay: true })
+    expect(flute.holes[0].oval).toBeUndefined()
   })
 
   it('reprend un trou joué dans le parcours guidé', () => {

@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTuner } from '../../hooks/useTuner'
 import { useReferenceTone } from '../../hooks/useReferenceTone'
 import { usePersistentState } from '../../hooks/usePersistentState'
 import { VOLUME_GAINS, canPlayTone } from '../../utils/referenceTone'
-import { DEFAULT_TUNER_SETTINGS, HOLD_DURATIONS, REPEAT_COUNTS, SENSITIVITY_LEVELS, centsBetween } from '../../utils/tuner'
+import {
+  DEFAULT_TUNER_SETTINGS, HOLD_SECONDS, PAUSE_SECONDS, REPEAT_COUNTS, SENSITIVITY_LEVELS, centsBetween,
+} from '../../utils/tuner'
 import { useNoteName } from '../../hooks/useNoteName'
 import PitchGauge from './PitchGauge'
 
@@ -30,15 +32,22 @@ function Choice({ label, options, value, onChange }) {
 
 // Écoute une note au micro. Avec `target`, montre l'écart et peut faire entendre la note visée.
 // `autoStart` : le clic qui a affiché l'accordeur vaut déjà demande d'écoute.
-// `single` : une seule note par écoute, quand la page demande elle-même plusieurs essais.
-function Tuner({ target, autoStart = false, single = false, onNote }) {
+// Un seul appui suffit pour tous les essais : les mains restent sur la flûte.
+// `tries` et `onEach` : la page fixe le nombre d'essais et reçoit chaque note séparément.
+function Tuner({ target, autoStart = false, tries, onNote, onEach }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const [settings, update] = usePersistentState('flutecraft-tuner', DEFAULT_TUNER_SETTINGS)
-  const { status, reading, start, stop } = useTuner({ ...settings, repeat: single ? 1 : settings.repeat }, onNote)
+  const { status, reading, start, stop } = useTuner({ ...settings, repeat: tries ?? settings.repeat }, { onNote, onEach })
   const tone = useReferenceTone()
+  // Le nombre d'essais demandé peut baisser pendant l'écoute, à mesure que la page se remplit
+  const [total, setTotal] = useState(tries ?? settings.repeat)
+  const begin = () => {
+    setTotal(tries ?? settings.repeat)
+    start()
+  }
 
-  const startNow = useRef(autoStart ? start : null)
+  const startNow = useRef(autoStart ? begin : null)
   useEffect(() => {
     if (!startNow.current) return undefined
     const timer = setTimeout(() => startNow.current(), 0)
@@ -49,23 +58,34 @@ function Tuner({ target, autoStart = false, single = false, onNote }) {
   const problem = ['silent', 'uneven', 'denied', 'unavailable'].includes(status)
   const heardText = reading.heard.map((frequency) => t('guide.number', { value: Math.round(frequency * 10) / 10 })).join(' · ')
   const choices = (group, values) => values.map((value) => ({ value, label: t(`guide.tuner.${group}.${value}`) }))
+  const seconds = (values) => values.map((value) => ({ value, label: `${value} s` }))
 
   return (
     <div className="g-tuner">
       {active ? (
         <div className="g-live">
-          {!single && settings.repeat > 1 && (
+          {total > 1 && (
             <p>
-              <strong>{t('guide.tuner.attempt', { number: Math.min(reading.heard.length + 1, settings.repeat), total: settings.repeat })}</strong>
+              <strong>{t('guide.tuner.attempt', { number: Math.min(reading.heard.length + 1, total), total })}</strong>
               {heardText && ` ${heardText} Hz`}
             </p>
           )}
-          <p className="g-live-note">
-            {reading.frequency
-              ? <><strong>{noteName(reading.frequency)}</strong> {Math.round(reading.frequency)} Hz</>
-              : t(status === 'asking' ? 'guide.tuner.asking' : reading.waiting ? 'guide.tuner.again' : 'guide.tuner.waiting')}
-          </p>
-          {target && <PitchGauge cents={reading.frequency ? centsBetween(reading.frequency, target) : null} />}
+          {status === 'asking' && <p className="g-live-note">{t('guide.tuner.asking')}</p>}
+          {reading.phase === 'countdown' && (
+            <p className="g-countdown">
+              <strong>{reading.seconds}</strong>
+              {t(reading.heard.length ? 'guide.tuner.rest' : 'guide.tuner.get_ready')}
+            </p>
+          )}
+          {reading.phase === 'release' && <p className="g-countdown">{t('guide.tuner.release')}</p>}
+          {reading.phase === 'listen' && (
+            <p className="g-countdown">
+              {reading.frequency
+                ? <><strong>{noteName(reading.frequency)}</strong> {t('guide.tuner.keep_going', { frequency: Math.round(reading.frequency) })}</>
+                : t('guide.tuner.waiting')}
+            </p>
+          )}
+          {target && <PitchGauge cents={reading.phase === 'listen' && reading.frequency ? centsBetween(reading.frequency, target) : null} />}
           <progress max="1" value={reading.progress} aria-label={t('guide.tuner.hold_progress')} />
           <button type="button" className="g-second" onClick={stop}>{t('guide.tuner.stop')}</button>
         </div>
@@ -76,10 +96,10 @@ function Tuner({ target, autoStart = false, single = false, onNote }) {
           onClick={() => {
             // Le micro ne doit pas mesurer le son de l'appareil
             tone.silence()
-            start()
+            begin()
           }}
         >
-          {t('guide.tuner.listen')}
+          {t((tries ?? settings.repeat) > 1 ? 'guide.tuner.listen_all' : 'guide.tuner.listen', { count: tries ?? settings.repeat })}
         </button>
       )}
       {problem && <p className="g-warning" role="status">{t(`guide.tuner.${status}`, { heard: heardText })}</p>}
@@ -110,11 +130,17 @@ function Tuner({ target, autoStart = false, single = false, onNote }) {
           />
           <Choice
             label={t('guide.tuner.hold_label')}
-            options={HOLD_DURATIONS.map((value) => ({ value, label: `${value} s` }))}
-            value={settings.hold}
-            onChange={(hold) => update({ hold })}
+            options={seconds(HOLD_SECONDS)}
+            value={settings.holdSeconds}
+            onChange={(holdSeconds) => update({ holdSeconds })}
           />
-          {!single && (
+          <Choice
+            label={t('guide.tuner.pause_label')}
+            options={seconds(PAUSE_SECONDS)}
+            value={settings.pauseSeconds}
+            onChange={(pauseSeconds) => update({ pauseSeconds })}
+          />
+          {!tries && (
             <Choice
               label={t('guide.tuner.repeat_label')}
               options={REPEAT_COUNTS.map((value) => ({ value, label: String(value) }))}

@@ -37,14 +37,17 @@ function FluteSheet({ flute, title }) {
             <tr key={index}>
               <th scope="row">{index + 1}</th>
               <td><strong>{t('guide.number', { value: hole.position })}</strong></td>
-              <td>{t('guide.number', { value: hole.diameter })}</td>
+              <td>{(hole.oval ?? [hole.diameter]).map((value) => t('guide.number', { value })).join(' × ')}</td>
               <td>{noteName(hole.target)}</td>
               <td>{signed(errors[index])}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p>{t('guide.sheet.origin')}</p>
+      <p>
+        {t('guide.sheet.origin')}
+        {holes.some((hole) => hole.oval) && ` ${t('guide.sheet.oval')}`}
+      </p>
     </>
   )
 }
