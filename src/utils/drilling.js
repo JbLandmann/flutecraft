@@ -39,6 +39,12 @@ const END_MARGIN = 10
 const MIN_POSITION_RATIO = 0.1
 // Un trou plus large est difficile à boucher avec le doigt
 const MAX_HOLE_DIAMETER = 12
+// Tailles à signaler : sur 14 vraies flûtes, les trous vont de 4,8 à 8,9 mm
+const WIDE_HOLE = 9
+const SMALL_HOLE = 5
+// À garder pour agrandir à l'oreille, et bois à laisser entre deux trous, en mm
+const WIDENING_MARGIN = 1
+const MIN_WOOD = 3
 
 // Des mesures plus petites sont sans doute en centimètres : aucune flûte n'est aussi petite
 const MIN_LENGTH = 100
@@ -151,8 +157,9 @@ export function expectedBaseRange(flute) {
 
 export const isReadyToDrill = (flute) => isTubeComplete(flute) && isBasePossible(flute)
 
-// Diamètre visé par défaut, plus petit sur les petits tubes, et avant-trou correspondant
-const defaultDiameter = (innerDiameter) => Math.min(9, roundHalf(innerDiameter * 0.45))
+// Diamètre visé par défaut, plus petit sur les petits tubes, et avant-trou correspondant.
+// 7 mm est la médiane des 84 trous de 14 vraies flûtes ; 8 sur 10 font entre 5,6 et 7,9 mm.
+const defaultDiameter = (innerDiameter) => Math.min(7, roundHalf(innerDiameter * 0.45))
 const pilotFor = (diameter) => roundHalf((diameter * 2) / 3)
 
 /**
@@ -193,6 +200,41 @@ export function planHoles(flute) {
   })
 }
 
+// Au-delà, on n'agrandit plus : le trou se bouche mal, ou mange trop le tube
+const widestHole = (tube) => Math.min(MAX_HOLE_DIAMETER, tube.innerDiameter * 0.7)
+
+/**
+ * Premier trou à percer dont la taille voulue pose problème, ou null.
+ * kind : 'margin' (plus rien à agrandir si la note est basse), 'wide' (difficile à boucher),
+ *        'small' (plus petit que sur les vraies flûtes) ou 'close' (trop près du suivant).
+ */
+export function findSizeProblem(flute) {
+  const widest = widestHole(readTube(flute))
+  const holes = planHoles(flute)
+  for (const [index, hole] of holes.entries()) {
+    if (index < flute.holes.length || (index === flute.holes.length && flute.draft)) continue
+    const diameter = hole.plannedDiameter
+    const next = holes[index + 1]
+    const found = (kind) => ({ kind, number: index + 1, diameter })
+    if (diameter > widest - WIDENING_MARGIN) return found('margin')
+    if (diameter > WIDE_HOLE) return found('wide')
+    if (diameter < SMALL_HOLE) return found('small')
+    if (hole.position !== null && next && next.position !== null &&
+      hole.position - next.position - (diameter + next.plannedDiameter) / 2 < MIN_WOOD) return found('close')
+  }
+  return null
+}
+
+// Plus petite taille avec laquelle tous les trous à percer trouvent leur place, ou null
+export function smallestFittingDiameter(flute) {
+  const widest = widestHole(readTube(flute))
+  for (let diameter = Math.ceil(SMALL_HOLE); diameter <= widest; diameter += 0.5) {
+    const holes = planHoles({ ...flute, diameters: getSemitones(flute).map(() => diameter) })
+    if (holes.every((hole) => hole.position !== null)) return diameter
+  }
+  return null
+}
+
 /**
  * Que faire après avoir joué le trou en cours ?
  * widenTo : diamètre conseillé, ou null si le trou est terminé.
@@ -203,7 +245,7 @@ export function adviseHole(flute, hole, target) {
   if (cents >= -STOP_CENTS) return { cents, widenTo: null }
 
   const correction = calculateEmbouchureCorrection(hole.frequency, [...flute.holes, hole], tube)
-  const maxDiameter = Math.min(MAX_HOLE_DIAMETER, tube.innerDiameter * 0.7)
+  const maxDiameter = widestHole(tube)
   const missing = (diameter) =>
     calculateEmbouchureCorrection(target, [...flute.holes, { ...hole, diameter }], tube) - correction
 

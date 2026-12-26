@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { expectedBaseRange, isBasePossible, planHoles, readBaseNote, readTube } from '../../utils/drilling'
+import { expectedBaseRange, isBasePossible, planHoles, readBaseNote, readTube, smallestFittingDiameter } from '../../utils/drilling'
+import { setRemainingDiameters } from '../../utils/workshop'
 
 // Note du tube nu invraisemblable, ou trous qui ne trouveront pas leur place : le dire avant de percer
-function BaseProblem({ flute }) {
+function BaseProblem({ flute, onChange }) {
   const { t } = useTranslation()
   const { frequency } = readBaseNote(flute)
   const { low, high } = expectedBaseRange(flute)
@@ -11,15 +12,29 @@ function BaseProblem({ flute }) {
   }
 
   let key = null
+  let fitting = null
   if (!isBasePossible(flute)) key = 'too_high'
   else if (frequency < low) key = 'too_low'
   else {
     const holes = planHoles(flute)
     values.fitting = holes.filter((hole) => hole.position !== null).length
     values.total = holes.length
-    if (values.fitting < values.total) key = 'no_room'
+    if (values.fitting < values.total) {
+      fitting = smallestFittingDiameter(flute)
+      key = fitting ? 'holes_small' : 'no_room'
+    }
   }
-  return key && <p className="g-warning" role="status">{t(`guide.problem.${key}`, values)}</p>
+  if (!key) return null
+  return (
+    <div className="g-problem" role="status">
+      <p className="g-warning">{t(`guide.problem.${key}`, { ...values, diameter: fitting })}</p>
+      {fitting && (
+        <button type="button" className="g-second" onClick={() => onChange(setRemainingDiameters(flute, fitting))}>
+          {t('guide.problem.fix_small', { diameter: fitting })}
+        </button>
+      )}
+    </div>
+  )
 }
 
 export default BaseProblem

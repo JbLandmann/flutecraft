@@ -4,7 +4,7 @@
  * passer de l'un à l'autre.
  */
 import {
-  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, adviseHole, getSemitones, planHoles, positionRange, readTube,
+  IN_TUNE_CENTS, MAX_HOLES, MAX_SEMITONES, SCALES, adviseHole, getSemitones, planHoles, positionRange, readTube,
   repeatsPreviousNote, sortHoles, suspectNote,
 } from './drilling.js'
 
@@ -106,8 +106,28 @@ export function checkDiameter(flute, diameter) {
   return diameter >= MIN_DIAMETER && diameter <= readTube(flute).innerDiameter ? null : 'diameter'
 }
 
+const plannedDiameters = (flute) => planHoles(flute).map((hole) => hole.plannedDiameter)
+
 export function setPlannedDiameter(flute, index, diameter) {
-  return { diameters: replace(planHoles(flute).map((hole) => hole.plannedDiameter), index, diameter) }
+  return { diameters: replace(plannedDiameters(flute), index, diameter) }
+}
+
+// Trous terminés, plus celui en cours
+export const countStarted = (flute) => flute.holes.length + (flute.draft ? 1 : 0)
+
+// Même taille pour tous les trous qui restent à percer
+export function setRemainingDiameters(flute, diameter) {
+  const started = countStarted(flute)
+  return { diameters: plannedDiameters(flute).map((old, i) => (i < started ? old : diameter)) }
+}
+
+// Change de gamme en gardant la taille choisie, si elle vaut pour tous les trous
+export function setScale(flute, scale) {
+  const { diameters } = flute
+  const count = (SCALES[scale] ?? flute.semitones).length
+  if (!diameters || diameters.length === count) return { scale, diameters }
+  const same = diameters.every((diameter) => diameter === diameters[0])
+  return { scale, diameters: same ? Array(count).fill(diameters[0]) : null }
 }
 
 /**
@@ -149,7 +169,7 @@ export function addHole(flute) {
 
 export function removeHole(flute) {
   const semitones = getSemitones(flute)
-  const started = flute.holes.length + (flute.draft ? 1 : 0)
+  const started = countStarted(flute)
   if (semitones.length === 1 || semitones.length <= started) return null
   return {
     scale: 'custom',

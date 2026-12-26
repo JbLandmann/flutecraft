@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import BaseProblem from '../../components/Site/BaseProblem'
+import HoleSize from '../../components/Site/HoleSize'
 import Tuner from '../../components/Tuner/Tuner'
 import { useNoteName } from '../../hooks/useNoteName'
 import { SCALES, getSemitones, isBasePossible, isPlayable, isTubeComplete, readBaseNote } from '../../utils/drilling'
 import { parseNumericInput, sanitizeNumericInput } from '../../utils/inputHelpers'
+import { setScale } from '../../utils/workshop'
 import Why from './Why'
 
 function NotePage() {
@@ -79,7 +81,7 @@ function NotePage() {
           </span>
         </div>
       )}
-      {base && <BaseProblem flute={flute} />}
+      {base && <BaseProblem flute={flute} onChange={updateFlute} />}
       <Why topic="base" />
 
       {base && possible && (
@@ -92,7 +94,7 @@ function NotePage() {
               className="g-card"
               aria-pressed={flute.scale === scale}
               disabled={locked}
-              onClick={() => scale !== flute.scale && updateFlute({ scale, diameters: null })}
+              onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
             >
               <strong>{t(`guide.note.${scale}`)}</strong>
               <span>{scaleNotes(scale)}</span>
@@ -100,6 +102,13 @@ function NotePage() {
           ))}
           <Why topic="scale" />
           {locked && <p>{t('guide.note.locked')}</p>}
+          {!locked && (
+            <>
+              <h2>{t('size.title')}</h2>
+              <HoleSize showPositions flute={flute} onChange={updateFlute} />
+              <Why topic="size" />
+            </>
+          )}
           <button type="button" className="g-main" onClick={() => navigate('/percer')}>
             {t(locked ? 'guide.note.resume' : 'guide.note.next')}
           </button>

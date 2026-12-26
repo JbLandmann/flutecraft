@@ -224,6 +224,10 @@
       "workshop_loop": {
         "question": "Comment la suite se corrige ?",
         "answer": "Perce petit, joue, puis agrandis au diamètre conseillé. Dès qu’une note est saisie, l’outil recale son calcul et déplace les trous encore à percer. Change la position réelle si ton foret a glissé."
+      },
+      "size": {
+        "question": "Petit ou grand ?",
+        "answer": "Les deux peuvent donner la bonne note : l’outil déplace le trou. Un petit trou se bouche plus facilement et donne un son plus doux. Un grand trou donne un son plus fort et plus brillant. Entre 5,5 et 8 mm, c’est courant. L’outil calcule la note, pas la beauté du son : ça, c’est ton oreille."
       }
     },
     "tuner": {
@@ -367,7 +371,9 @@
       "too_low": "{{frequency}} Hz, c’est très grave : un tube de {{length, number}} mm sonne plutôt entre {{low}} et {{high}} Hz. Vérifie que le bas du tube est ouvert, et la longueur. Sinon, certains trous n’auront pas de place.",
       "no_room": "Avec ces mesures, seuls {{fitting}} trous sur {{total}} trouvent leur place. Vérifie la paroi, la longueur et la note.",
       "thin": "Une paroi de moins de 1 mm, c’est très fin. Si tu l’as mesurée en centimètres, écris {{wallThickness}} mm.",
-      "fix_thin": "Oui, mettre {{wallThickness}} mm"
+      "fix_thin": "Oui, mettre {{wallThickness}} mm",
+      "holes_small": "Avec des trous de cette taille, seuls {{fitting}} sur {{total}} trouvent leur place. À partir de {{diameter, number}} mm, ils la trouvent tous.",
+      "fix_small": "Mettre {{diameter, number}} mm partout"
     }
   },
   "home": {
@@ -485,5 +491,20 @@
   "bamboo": {
     "question": "Ton tube est en bambou ?",
     "answer": "Avant de jouer la première note, passe dans le tube une baguette presque aussi large que l’intérieur. Là où elle bloque, lime ce qui reste de la cloison. Un reste de cloison peut fausser plusieurs notes. L’intérieur n’a pas besoin d’être parfait."
+  },
+  "size": {
+    "title": "Quelle taille de trous ?",
+    "all": "Taille finale, tous les trous à percer",
+    "one": "Ce trou",
+    "positions_one": "Trou à percer à {{positions}} mm de l’embouchure.",
+    "positions_other": "Trous à percer à {{positions}} mm de l’embouchure.",
+    "change": "Taille finale : {{diameter, number}} mm. La changer",
+    "beyond": "C’est plus grand que les {{diameter, number}} mm que tu voulais. Tu peux aussi garder ce trou comme il est : la suite s’adapte.",
+    "problem": {
+      "margin": "Trou {{number}}, {{diameter, number}} mm : c’est très grand pour ce tube. Si la note est trop basse, tu ne pourras presque plus l’agrandir.",
+      "wide": "Trou {{number}}, {{diameter, number}} mm : c’est grand, vérifie que ton doigt le bouche bien.",
+      "small": "Trou {{number}}, {{diameter, number}} mm : c’est plus petit que sur la plupart des flûtes. Le son risque d’être faible et étouffé.",
+      "close": "Les trous {{number}} et {{next}} se touchent presque. Change la taille de l’un des deux."
+    }
   }
 }
