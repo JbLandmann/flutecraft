@@ -1,6 +1,6 @@
 import { useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import Explanation from '../../components/Site/Explanation'
+import Explanation from '../../components/layout/Explanation'
 
 // Explication d'une étape, masquable par ceux qui savent déjà. `seen` : déjà lue plus tôt
 // dans le parcours, il n'en reste que la question, à ouvrir au besoin.

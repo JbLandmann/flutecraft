@@ -1,13 +1,14 @@
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import NumberField from '../../components/fields/NumberField'
+import SizeField from '../../components/fields/SizeField'
+import OvalFields from '../../components/flute/OvalFields'
+import Tuner from '../../components/sound/Tuner'
+import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../flute/edit'
+import { readBaseNote } from '../../flute/flute'
+import { roundTenth } from '../../flute/numbers'
 import { useNoteName } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
-import { readBaseNote } from '../../utils/drilling'
-import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../utils/workshop'
-import NumberField from '../../components/Site/NumberField'
-import OvalFields from '../../components/Site/OvalFields'
-import SizeField from '../../components/Site/SizeField'
-import Tuner from '../../components/Tuner/Tuner'
 
 const COLUMNS = ['hole', 'note', 'planned_diameter', 'planned', 'position', 'diameter', 'frequency', 'result', 'delete']
 
@@ -56,7 +57,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
   const [shaping, setShaping] = useState(null)
   const heard = (index) => (frequency) => {
     onListen(null)
-    const rounded = Math.round(frequency * 10) / 10
+    const rounded = roundTenth(frequency)
     if (index === 'base') onBase(rounded)
     else onChange(setFrequency(flute, index, rounded))
   }

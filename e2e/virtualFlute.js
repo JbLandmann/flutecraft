@@ -2,7 +2,7 @@
  * Flûte et micro simulés. La flûte suit la même formule que le site : ces parcours vérifient
  * que le site fonctionne dans chaque navigateur, pas que le calcul est juste.
  */
-import { calculateEmbouchureCorrection } from '../src/utils/acoustics.js'
+import { calculateEmbouchureCorrection } from '../src/flute/acoustics.js'
 
 export const TUBE = { length: 450, innerDiameter: 20, wallThickness: 3, temperature: 20 }
 // Correction d'embouchure d'une traversière ordinaire, en mm

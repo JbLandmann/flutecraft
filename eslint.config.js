@@ -26,4 +26,19 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // Le calcul et le son restent de simples fonctions, sans écran ni navigateur
+  {
+    files: ['src/flute/**', 'src/sound/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ regex: '^react|/(storage|hooks|components|pages|i18n)/', message: 'flute/ et sound/ ne dépendent pas de l’écran.' }],
+      }],
+    },
+  },
+  {
+    files: ['src/components/**', 'src/hooks/**', 'src/storage/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ regex: '/pages/', message: 'Ce qui est partagé ne dépend pas d’une page.' }] }],
+    },
+  },
 ])

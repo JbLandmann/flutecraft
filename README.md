@@ -11,7 +11,7 @@ A web application for calculating precise hole positions when crafting tradition
 - **No server**: flutes stay in the browser, and a link can carry a whole flute sheet
 - **Bilingual**: French and English
 
-The calculation lives in `src/utils/acoustics.js` and is tested against 14 measured flutes.
+The calculation lives in `src/flute/acoustics.js` and is tested against 14 measured flutes.
 
 ## Technology Stack
 
@@ -31,6 +31,23 @@ npm run check   # lint, tests and build: the one command to run before pushing
 Tests live next to the code they cover, as `*.test.js`, and `npm run check` runs all of them. GitHub runs the same command on every pull request and on every push to `dev` or `main`.
 
 GitHub also runs `npm run test:browsers`: the whole path from tube to sheet, in the engines of Chrome, Firefox and Safari, at computer and phone sizes, with a simulated flute and microphone (`e2e/`). There is no need to run it by hand. It does not replace a try on a real phone.
+
+### Where things live
+
+```
+src/
+  flute/       the flute itself: calculation, drilling plan, advice, edits, share link
+  sound/       pitch, listening to a held note, reference tone
+  storage/     what the browser keeps: flutes and settings
+  hooks/       links between the above and the screen (microphone, note names, refusals)
+  components/  pieces of screen used by several pages
+  pages/       home, guide (first flute), workshop, sheet
+  i18n/        every text, in French and English
+```
+
+`flute/` and `sound/` know nothing about the screen or the browser: they are plain functions, which is why they can be tested alone. The linter refuses an import that breaks this. In `flute/`, start with `flute.js`, which describes a flute.
+
+To add a check on a flute, write it in `flute/` with its test, then show it from `components/`. To add a page, put it in `pages/` and declare its address in `App.jsx`.
 
 ### Branches
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { closestNoteIndex } from '../utils/calculations'
+import { closestNoteIndex } from '../sound/pitch'
 
 // Nom de la note la plus proche, dans la langue du site (do ré mi, ou C D E)
 export function useNoteName() {
