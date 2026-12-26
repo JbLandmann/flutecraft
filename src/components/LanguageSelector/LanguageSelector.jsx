@@ -5,7 +5,7 @@ function LanguageSelector() {
 
   const changeLanguage = (lang) => {
     i18n.changeLanguage(lang)
-    localStorage.setItem('flute-calc-language', lang)
+    localStorage.setItem('flutecraft-language', lang)
   }
 
   return (
