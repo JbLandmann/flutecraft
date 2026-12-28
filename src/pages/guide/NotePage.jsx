@@ -35,88 +35,91 @@ function NotePage() {
     [0, ...getSemitones({ ...flute, scale })].map((semitones) => noteName(noteAbove(base.frequency, semitones))).join(', ')
 
   return (
-    <div className="g-stack">
-      <h1>{t('guide.note.title')}</h1>
-      <p>{t('guide.note.intro')}</p>
-      {flute.holes.length > 0
-        ? <p><strong>{t('guide.note.cover')}</strong></p>
-        : <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>}
-      <NoteHint values={flute.tries}>
-        <div className="g-tries">
-          {flute.tries.map((value, index) => (
-            <div key={index}>
-              <label>
-                {t('guide.note.try', { number: index + 1 })}
-                <DecimalInput value={value} onText={(text) => setTry(index, text)} />
-              </label>
-              {isPlayable(parseNumericInput(value)) && (
-                <button type="button" className="g-link" aria-label={t('guide.note.replay_try', { number: index + 1 })} onClick={() => setChosen(index)}>
-                  {t('guide.note.replay')}
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </NoteHint>
-      {nextTry >= 0 && (
-        <Tuner
-          key={chosen === null ? 'next' : `again${chosen}`}
-          autoStart={chosen !== null}
-          tries={chosen === null ? empty : 1}
-          onEach={(frequency) => {
-            setChosen(null)
-            setTry(nextTry, sanitizeNumericInput(frequency.toFixed(1)))
-          }}
-        />
-      )}
-      {!locked && nextTry < 0 && (
-        <button type="button" className="g-second" onClick={() => updateFlute({ tries: ['', '', ''] })}>
-          {t('guide.note.again')}
-        </button>
-      )}
-      {base && (
-        <div className="g-base">
-          <strong>{noteName(base.frequency)}</strong>
-          <span>
-            {t('guide.note.median', { frequency: Math.round(base.frequency) })}
-            <small>{t(base.steady ? 'guide.note.steady' : 'guide.note.unsteady')}</small>
-          </span>
-        </div>
-      )}
-      {base && <BaseProblem only="note" flute={flute} onChange={updateFlute} />}
-      <Why topic="base" />
-
-      {base && (
-        <>
-          <h2>{t('guide.note.scale_title')}</h2>
-          {scales.map((scale) => (
-            <button
-              key={scale}
-              type="button"
-              className="g-card"
-              aria-pressed={flute.scale === scale}
-              disabled={locked}
-              onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
-            >
-              <strong>{t(`guide.note.${scale}`)}</strong>
-              <span>{scaleNotes(scale)}</span>
-            </button>
-          ))}
-          <Why topic="scale" />
-          {locked && <p>{t('guide.note.locked')}</p>}
-          {!locked && (
-            <>
-              <h2>{t('size.title')}</h2>
-              <HoleSize showPositions flute={flute} onChange={updateFlute} />
-              <Why topic="size" />
-            </>
-          )}
-          <BaseProblem only="holes" flute={flute} onChange={updateFlute} />
-          <button type="button" className="g-main" onClick={() => navigate('/percer')}>
-            {t(locked ? 'guide.note.resume' : 'guide.note.next')}
+    <div className="g-two">
+      <div className="g-stack">
+        <h1>{t('guide.note.title')}</h1>
+        <p>{t('guide.note.intro')}</p>
+        {flute.holes.length > 0
+          ? <p><strong>{t('guide.note.cover')}</strong></p>
+          : <p>{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>}
+        <NoteHint values={flute.tries}>
+          <div className="g-tries">
+            {flute.tries.map((value, index) => (
+              <div key={index}>
+                <label>
+                  {t('guide.note.try', { number: index + 1 })}
+                  <DecimalInput value={value} onText={(text) => setTry(index, text)} />
+                </label>
+                {isPlayable(parseNumericInput(value)) && (
+                  <button type="button" className="g-link" aria-label={t('guide.note.replay_try', { number: index + 1 })} onClick={() => setChosen(index)}>
+                    {t('guide.note.replay')}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </NoteHint>
+        {nextTry >= 0 && (
+          <Tuner
+            key={chosen === null ? 'next' : `again${chosen}`}
+            autoStart={chosen !== null}
+            tries={chosen === null ? empty : 1}
+            onEach={(frequency) => {
+              setChosen(null)
+              setTry(nextTry, sanitizeNumericInput(frequency.toFixed(1)))
+            }}
+          />
+        )}
+        {!locked && nextTry < 0 && (
+          <button type="button" className="g-second" onClick={() => updateFlute({ tries: ['', '', ''] })}>
+            {t('guide.note.again')}
           </button>
-        </>
-      )}
+        )}
+        {base && (
+          <div className="g-base">
+            <strong>{noteName(base.frequency)}</strong>
+            <span>
+              {t('guide.note.median', { frequency: Math.round(base.frequency) })}
+              <small>{t(base.steady ? 'guide.note.steady' : 'guide.note.unsteady')}</small>
+            </span>
+          </div>
+        )}
+        {base && <BaseProblem only="note" flute={flute} onChange={updateFlute} />}
+      </div>
+      <div className="g-stack">
+        <Why topic="base" />
+        {base && (
+          <>
+            <h2>{t('guide.note.scale_title')}</h2>
+            {scales.map((scale) => (
+              <button
+                key={scale}
+                type="button"
+                className="g-card"
+                aria-pressed={flute.scale === scale}
+                disabled={locked}
+                onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
+              >
+                <strong>{t(`guide.note.${scale}`)}</strong>
+                <span>{scaleNotes(scale)}</span>
+              </button>
+            ))}
+            <Why topic="scale" />
+            {locked && <p>{t('guide.note.locked')}</p>}
+            {!locked && (
+              <>
+                <h2>{t('size.title')}</h2>
+                <HoleSize showPositions flute={flute} onChange={updateFlute} />
+                <Why topic="size" />
+              </>
+            )}
+            <BaseProblem only="holes" flute={flute} onChange={updateFlute} />
+            <button type="button" className="g-main" onClick={() => navigate('/percer')}>
+              {t(locked ? 'guide.note.resume' : 'guide.note.next')}
+            </button>
+          </>
+        )}
+      </div>
     </div>
   )
 }

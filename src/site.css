@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap');
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { min-height: 100vh; background: #fff; }
+body { min-height: 100vh; }
 
 .site {
   --ink: #10291c;
@@ -10,18 +10,23 @@ body { min-height: 100vh; background: #fff; }
   --sun: #f2c84b;
   --hole: #1d1608;
   --rim: 0 1.5px 0 #f6e3a1;
-  --ground: #fff;
+  --ground: #eef4eb;
   --paper: #fff;
-  --soft: #eef4ec;
+  --soft: #f0f5ec;
   --line: #cbd9ca;
   --muted: #4d6355;
   --alert: #c8410b;
+  --honey: #e2ac3c;
+  --bark: #2e1a06;
   min-height: 100vh;
   background: var(--ground);
   color: var(--ink);
   font: 17px/1.45 Figtree, 'Trebuchet MS', sans-serif;
   text-align: left;
 }
+
+/* Les pages de l'outil : une feuille ivoire, dans des tons de miel */
+.site:not(:has(.g-hero)) { --ground: #f1f1e2; --sheet: #fffefa; --soft: #f6f1dc; --line: #d9d2b0; --muted: #565441; }
 
 .g-page { max-width: 460px; margin: 0 auto; padding: 14px 20px 32px; }
 .g-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -35,7 +40,9 @@ body { min-height: 100vh; background: #fff; }
 
 /* En-tête et étapes */
 .g-top { display: flex; align-items: center; gap: 14px; min-height: 44px; }
-.g-head { margin: -14px 0 22px; padding: 14px 0; background: var(--green); color: #fff; box-shadow: 0 0 0 100vmax var(--green); clip-path: inset(0 -100vmax); }
+.g-head { position: relative; isolation: isolate; margin: -14px 0 0; padding: 14px 0 62px; color: #fff; }
+.g-head::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 100vw; transform: translateX(-50%); background: var(--green) url('./components/layout/grove.svg') 100% 0 / 853px 160px no-repeat; }
+@media (min-width: 900px) { .g-head::before { background-size: 1280px 240px; } }
 .site .g-head :focus-visible { outline-color: var(--sun); }
 .g-brand { flex: 1; font-size: 22px; font-weight: 800; }
 .site .g-toggle { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--deep); font-size: 16px; font-weight: 600; }
@@ -47,7 +54,7 @@ body { min-height: 100vh; background: #fff; }
 
 /* Boutons */
 .site .g-main, .site .g-second { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 8px 14px; border: 1.5px solid var(--green); border-radius: 30px; font-weight: 700; text-align: center; text-decoration: none; }
-.site .g-main { text-wrap: balance; background: var(--green); color: #fff; font-size: 19px; }
+.site .g-main { text-wrap: balance; border-color: var(--honey); background: var(--honey); color: var(--bark); font-size: 19px; }
 .site .g-second { min-height: 48px; background: transparent; color: var(--ink); }
 .site .g-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: 16px; font-weight: 600; text-align: left; text-decoration: underline; }
 .g-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -68,8 +75,7 @@ body { min-height: 100vh; background: #fff; }
 .g-unit::after { content: attr(data-unit); position: absolute; right: 11px; top: 0; line-height: 52px; color: var(--muted); font-size: 16px; font-weight: 400; }
 .g-unit input { padding-right: 44px; }
 .g-size { display: grid; gap: 10px; }
-.g-confidence { padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 16px; }
-.g-confidence summary { cursor: pointer; }
+.g-confidence { font-size: 16px; }
 .g-confidence p { margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.35; }
 .g-dots { display: inline-flex; gap: 3px; margin-right: 4px; }
 .g-dots i { width: 11px; height: 11px; border: 2px solid var(--green); border-radius: 50%; }
@@ -89,14 +95,14 @@ body { min-height: 100vh; background: #fff; }
 .g-tries label, .g-heard { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
 
 /* Schéma du tube */
-.g-sketch { width: 100%; padding: 14px; border-radius: 14px; background: var(--soft); }
+.g-sketch { width: 100%; padding: 14px 0; }
 .g-sketch path { fill: none; stroke: var(--muted); stroke-width: 2; }
 .g-sketch text { fill: var(--muted); font-size: 18px; font-weight: 800; text-anchor: middle; }
 .g-sketch .on path { stroke: var(--alert); stroke-width: 4; }
 .g-sketch .on text { fill: var(--alert); }
 
 /* Textes */
-.g-why { padding: 14px 16px; border-radius: 12px; background: var(--soft); font-size: 16px; }
+.g-why { padding: 2px 0 2px 16px; border-left: 3px solid var(--honey); font-size: 16px; }
 .g-problem { display: grid; gap: 12px; }
 .g-stack p a { color: inherit; }
 .g-warning { color: var(--alert); font-weight: 600; }
@@ -104,30 +110,23 @@ body { min-height: 100vh; background: #fff; }
 .g-base strong { font-size: 72px; line-height: .9; letter-spacing: -.01em; }
 .g-base small { display: block; color: var(--muted); font-size: 16px; }
 .g-lead { font-size: 19px; font-weight: 600; line-height: 1.35; }
-.g-big { font-size: 80px; font-weight: 800; line-height: .86; letter-spacing: -.01em; white-space: nowrap; }
+.g-big { font-size: min(80px, 20vw); font-weight: 800; line-height: .86; letter-spacing: -.01em; white-space: nowrap; }
 .g-big small { font-size: 26px; letter-spacing: 0; }
-.g-tool { padding: 8px 16px; border-radius: 14px; background: #fdf1cd; font-size: 18px; font-weight: 600; }
+.g-tool { padding: 8px 16px; border: 1.5px solid #a8781f; border-radius: 12px; font-size: 18px; font-weight: 600; }
 .g-tool strong { font-size: 30px; font-weight: 800; white-space: nowrap; }
 .g-verdict { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
 
 /* Accordeur */
 .g-tuner, .g-live { display: flex; flex-direction: column; gap: 12px; }
-/* Pendant l'écoute, tout passe sur le vert : on lit de loin, les mains sur la flûte */
-.g-live { --ground: var(--deep); --line: #3c6b52; --muted: #dcebe1; padding: 20px; border-radius: 20px; background: var(--green); color: #fff; }
-.g-live .g-gauge { padding: 14px 16px; border-radius: 16px; background: var(--deep); }
-.g-live .g-gauge-zone { background: #8fd0a4; }
-.g-live .g-gauge-mark { background: var(--sun); }
-.site .g-live .g-second { border-color: #fff; color: #fff; }
-.site .g-live :focus-visible { outline-color: var(--sun); }
+.g-live { padding: 20px; border: 2px solid var(--green); border-radius: 20px; background: var(--paper); }
 .g-live-note { min-height: 42px; line-height: 42px; font-size: 18px; }
 .g-live-note strong { margin-right: 6px; font-size: 34px; }
 .g-countdown { min-height: 92px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 22px; font-weight: 600; line-height: 1.2; }
 .g-countdown strong { font-size: 76px; line-height: 1; }
-.g-live progress { width: 100%; height: 14px; border: 0; border-radius: 7px; overflow: hidden; background: var(--line); accent-color: var(--sun); appearance: none; }
+.g-live progress { width: 100%; height: 16px; border: 0; border-radius: 7px; overflow: hidden; background: var(--line); accent-color: var(--sun); appearance: none; }
 .g-live progress::-webkit-progress-bar { background: var(--line); }
 .g-live progress::-webkit-progress-value { background: var(--sun); }
 .g-live progress::-moz-progress-bar { background: var(--sun); }
-.g-settings summary { min-height: 44px; display: flex; align-items: center; color: var(--green); font-size: 16px; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .g-settings[open] { display: flex; flex-direction: column; gap: 12px; font-size: 16px; }
 .g-settings > * + * { margin-top: 10px; }
 .g-choice { border: 0; min-width: 0; }
@@ -192,7 +191,8 @@ body { min-height: 100vh; background: #fff; }
 .g-hero { position: relative; min-height: min(590px, 151vw); background: var(--green); color: #fff; }
 .g-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .g-hero .g-page { position: relative; padding-top: 22px; }
-.g-hero .g-head { margin: 0; padding: 0; background: none; box-shadow: none; }
+.g-hero .g-head { margin: 0; padding: 0; }
+.g-hero .g-head::before { display: none; }
 .site .g-hero h1 { margin-top: clamp(28px, 3.4vw, 44px); max-width: 8em; font-size: clamp(38px, 6.6vw, 84px); line-height: 1; letter-spacing: -.02em; }
 .g-hero p { margin-top: 18px; max-width: 27em; color: #dcebe1; font-size: clamp(18px, 1.8vw, 22px); text-wrap: pretty; }
 /* Le dessin garde ses proportions ; très large, il grandit pour que la flûte reste sous le texte */
@@ -263,6 +263,56 @@ body { min-height: 100vh; background: #fff; }
 @media print {
   .site { background: none; }
   .site :is(.g-head, .g-share, .g-corrections, button, .g-second) { display: none; }
+  .site .g-page > main { margin: 0; padding: 0; box-shadow: none; }
+  .g-page > main::before { display: none; }
 }
 .g-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .site .g-check input { width: 22px; height: 22px; flex: none; accent-color: var(--green); }
+
+
+/* Deux zones : l'une sous l'autre sur un téléphone, côte à côte sur un ordinateur */
+.site { position: relative; isolation: isolate; overflow-x: clip; }
+.g-two { display: grid; gap: 18px; }
+.g-two > * { min-width: 0; }
+.g-lying { display: none; }
+.g-bar-tube .next.drilled { background: var(--hole); }
+@media (min-width: 600px) { .g-page:not(.wide) { max-width: 560px; } }
+@media (min-width: 900px) {
+  .g-page:not(.wide) { max-width: 1060px; }
+  .g-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start; }
+  .g-drill { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .g-drill .g-flute { display: none; }
+  .g-lying { display: block; }
+  .g-step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(12, auto) 1fr; gap: 0 56px; }
+  .g-step > * { grid-column: 1; margin-bottom: 18px; }
+  .g-step { grid-auto-flow: dense; }
+  .g-step:not(:has(> .g-more)) > details { grid-column: 2; margin: 0; }
+  .g-step > .g-more { grid-column: 2; grid-row: 1 / -1; align-content: start; }
+  .site .g-drill h1 { font-size: 26px; }
+  .g-big { font-size: 104px; }
+}
+
+/* La page est une feuille posée sur la bambouseraie. Le quadrillage y entre en arcs par le bord gauche */
+.site .g-page > main { position: relative; isolation: isolate; margin-top: -44px; padding: 28px; border-radius: 24px; background: var(--sheet); box-shadow: 0 10px 30px rgb(9 34 22 / .14); }
+.g-page > main::before { content: ''; position: absolute; z-index: -1; inset: 0 auto auto 0; height: min(100%, 716px); aspect-ratio: 165 / 716; border-top-left-radius: inherit; background: url('./components/layout/grid-phone.svg') 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(#000 80%, transparent); }
+@media (min-width: 600px) { .g-page > main::before { height: min(100%, 710px); aspect-ratio: 295 / 710; background-image: url('./components/layout/grid-wide.svg'); } }
+@media (max-width: 599px) {
+  .site:not(:has(.g-hero)) { --ground: var(--sheet); }
+  .g-page:has(> main) { padding-bottom: 0; }
+  .site .g-page > main { margin-inline: -20px; padding: 24px 20px 36px; border-radius: 24px 24px 0 0; box-shadow: none; }
+}
+@media (min-width: 900px) { .site .g-page > main { padding: 40px 48px; } }
+
+/* Réglages et explications à déplier : des lignes, avec un chevron */
+.g-settings, .g-confidence { border-top: 1.5px solid var(--line); }
+.g-settings + .g-settings, .g-confidence + .g-settings { margin-top: -18px; }
+.g-more { display: grid; }
+.g-more > .g-settings, .g-more > .g-confidence { margin-top: 0; }
+:is(.g-settings, .g-confidence) > summary { position: relative; min-height: 52px; display: flex; align-items: center; padding: 8px 28px 8px 0; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: none; list-style: none; cursor: pointer; }
+.g-confidence > summary { display: block; padding-top: 14px; font-weight: 400; }
+:is(.g-settings, .g-confidence) > summary::-webkit-details-marker { display: none; }
+:is(.g-settings, .g-confidence) > summary::after { content: ''; position: absolute; right: 5px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
+:is(.g-settings, .g-confidence)[open] > summary::after { transform: rotate(45deg); }
+:is(.g-settings, .g-confidence)[open] { padding-bottom: 16px; }
+@media (max-width: 359px) { .site .g-toggle { padding: 0 11px; font-size: 14px; } .g-top { gap: 8px; } }
+.site:has(.g-hero) { --ground: #fff; }

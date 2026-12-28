@@ -159,7 +159,7 @@
       "title": "Trou {{number}} sur {{total}}, {{note}}",
       "flute_label": "La flûte, embouchure en haut. Trou {{number}} à {{position}} millimètres.",
       "drill_at": "Perce à",
-      "drilled": "C’est percé : {{position, number}} mm, foret de {{diameter, number}}",
+      "drilled": "C’est percé : {{position, number}} mm, foret de {{diameter, number}}",
       "elsewhere": "Autre foret, ou autre endroit ?",
       "actual_position": "Position réelle, en mm, le long du tube (pas en diagonale)",
       "play_one": "Laisse le trou 1 ouvert et joue",

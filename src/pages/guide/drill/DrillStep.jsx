@@ -31,26 +31,28 @@ function DrillStep({ flute, index, hole, onDrilled, onChange }) {
       <button type="button" className="g-main" disabled={impossible} onClick={() => onDrilled(position, used)}>
         {t('guide.drill.drilled', { position: impossible ? hole.position : position, diameter: used })}
       </button>
-      <details className="g-settings">
-        <summary>{t('guide.drill.elsewhere')}</summary>
-        <SizeField label={t('guide.drill.used')} value={used} check={refusals.diameter} onCommit={setDrill} />
-        <label>
-          {t('guide.drill.actual_position')}
-          <DecimalInput
-            value={actual}
-            onFocus={() => setTyping(true)}
-            onBlur={() => setTyping(false)}
-            onText={setActual}
-          />
-        </label>
-        {actual !== '' && !typing && <ActualPosition flute={flute} index={index} planned={hole.position} position={typed} />}
-      </details>
-      <details className="g-settings">
-        <summary>{t('size.change', { diameter: plannedDiameter })}</summary>
-        <HoleSize flute={flute} index={index} onChange={onChange} />
-      </details>
-      <Confidence flute={flute} />
-      <Why topic="pilot" seen={index > 0} />
+      <div className="g-more">
+        <details className="g-settings">
+          <summary>{t('guide.drill.elsewhere')}</summary>
+          <SizeField label={t('guide.drill.used')} value={used} check={refusals.diameter} onCommit={setDrill} />
+          <label>
+            {t('guide.drill.actual_position')}
+            <DecimalInput
+              value={actual}
+              onFocus={() => setTyping(true)}
+              onBlur={() => setTyping(false)}
+              onText={setActual}
+            />
+          </label>
+          {actual !== '' && !typing && <ActualPosition flute={flute} index={index} planned={hole.position} position={typed} />}
+        </details>
+        <details className="g-settings">
+          <summary>{t('size.change', { diameter: plannedDiameter })}</summary>
+          <HoleSize flute={flute} index={index} onChange={onChange} />
+        </details>
+        <Confidence flute={flute} />
+        <Why topic="pilot" seen={index > 0} />
+      </div>
     </>
   )
 }
