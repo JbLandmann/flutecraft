@@ -4,13 +4,11 @@ import { useTranslation } from 'react-i18next'
 import DecimalInput from '../../components/fields/DecimalInput'
 import NoteHint from '../../components/fields/NoteHint'
 import BaseProblem from '../../components/flute/BaseProblem'
-import HoleSize from '../../components/flute/HoleSize'
 import Tuner from '../../components/sound/Tuner'
-import { setScale } from '../../flute/edit'
-import { SCALES, readBaseNote } from '../../flute/flute'
+import { readBaseNote } from '../../flute/flute'
 import { parseNumericInput, sanitizeNumericInput } from '../../flute/numbers'
-import { isTubeComplete } from '../../flute/tube'
-import { useFluteNotes, useNoteName } from '../../hooks/useNoteName'
+import { isDrillingStarted, isTubeComplete } from '../../flute/tube'
+import { useNoteName } from '../../hooks/useNoteName'
 import { isPlayable } from '../../sound/pitch'
 import Why from './Why'
 
@@ -18,20 +16,17 @@ function NotePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const noteName = useNoteName()
-  const fluteNotes = useFluteNotes()
   const { flute, updateFlute } = useOutletContext()
   // Essai à remplacer, ou null pour remplir le premier vide
   const [chosen, setChosen] = useState(null)
   if (!isTubeComplete(flute)) return <Navigate to="/tube" replace />
 
-  // La note se corrige toujours ; la gamme ne se change plus ici une fois le perçage commencé
-  const locked = flute.holes.length > 0 || flute.draft !== null
+  const locked = isDrillingStarted(flute)
   const base = readBaseNote(flute)
   const firstEmpty = flute.tries.findIndex((value) => !isPlayable(parseNumericInput(value)))
   const nextTry = chosen ?? firstEmpty
   const empty = flute.tries.filter((value) => !isPlayable(parseNumericInput(value))).length
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
-  const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
 
   return (
     <div className="g-stack">
@@ -79,9 +74,6 @@ function NotePage() {
           </div>
         </NoteHint>
         {nextTry >= 0 && <p className="g-note">{t('guide.note.typed')}</p>}
-        {flute.holes.length === 0 && (
-          <p className="g-note">{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>
-        )}
         {base && (
           <div className="g-base">
             <strong>{noteName(base.frequency)}</strong>
@@ -91,49 +83,19 @@ function NotePage() {
             </span>
           </div>
         )}
-        {base && <BaseProblem only="note" flute={flute} onChange={updateFlute} />}
-      </div>
-      {base && (
-        <>
-          <div className="g-two">
-            <div className="g-stack">
-              <h2>{t('guide.note.scale_title')}</h2>
-              <div className="g-pair">
-                {scales.map((scale) => (
-                  <button
-                    key={scale}
-                    type="button"
-                    className="g-card"
-                    aria-pressed={flute.scale === scale}
-                    disabled={locked}
-                    onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
-                  >
-                    <strong>{t(`guide.note.${scale}`)}</strong>
-                    <span>{fluteNotes({ ...flute, scale }).join(', ')}</span>
-                  </button>
-                ))}
-              </div>
-              <Why topic="scale" />
-              {locked && <p>{t('guide.note.locked')}</p>}
-            </div>
-            <div className="g-stack">
-              {!locked && (
-                <>
-                  <h2>{t('size.title')}</h2>
-                  <HoleSize showPositions flute={flute} onChange={updateFlute} />
-                  <Why topic="size" />
-                </>
-              )}
-              <BaseProblem only="holes" flute={flute} onChange={updateFlute} />
-            </div>
-          </div>
-          <div className="g-stack g-center">
-            <button type="button" className="g-main" onClick={() => navigate('/percer')}>
-              {t(locked ? 'guide.note.resume' : 'guide.note.next')}
+        {base && (
+          <>
+            {/* Perçage commencé : corriger la note peut aussi priver de place les trous restants */}
+            <BaseProblem only={locked ? undefined : 'note'} flute={flute} onChange={updateFlute} />
+            <button type="button" className="g-main" onClick={() => navigate(locked ? '/percer' : '/gamme')}>
+              {t(locked ? 'guide.note.resume' : 'guide.note.choose')}
             </button>
-          </div>
-        </>
-      )}
+          </>
+        )}
+        {flute.holes.length === 0 && (
+          <p className="g-note">{t('guide.note.existing')} <Link to="/atelier">{t('guide.note.existing_link')}</Link></p>
+        )}
+      </div>
     </div>
   )
 }

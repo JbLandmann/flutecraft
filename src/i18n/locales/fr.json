@@ -7,6 +7,7 @@
     "steps": {
       "tube": "Tube",
       "note": "Note",
+      "scale": "Gamme",
       "drill": "Trous",
       "sheet": "Fiche"
     },
@@ -144,6 +145,7 @@
       "pentatonic": "Pentatonique, 5 trous",
       "major": "Majeure, 6 trous",
       "locked": "La gamme est fixée, car le perçage a commencé. Tu peux la changer dans l’Atelier. Corriger la note change aussi les notes visées.",
+      "choose": "Choisir la gamme",
       "next": "Percer le premier trou",
       "resume": "Reprendre le perçage",
       "custom": "Gamme personnalisée",
