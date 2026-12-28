@@ -8,12 +8,12 @@ import { numberToText, parseNumericInput, roundTenth } from '../../../flute/numb
 import { isPlayable } from '../../../sound/pitch'
 import Why from '../Why'
 
-function PlayStep({ flute, number, target, seen, autoStart, onHeard, onPlayed }) {
+function PlayStep({ flute, number, target, note, seen, autoStart, onHeard, onPlayed }) {
   const { t } = useTranslation()
   const [typed, setTyped] = useState('')
   const frequency = parseNumericInput(typed)
   const usable = isPlayable(frequency)
-  const doubt = (note) => (repeatsPreviousNote(flute, number - 1, note) ? 'closed' : suspectNote(note, target))
+  const doubt = (heard) => (repeatsPreviousNote(flute, number - 1, heard) ? 'closed' : suspectNote(heard, target))
   const suspect = usable ? doubt(frequency) : null
 
   return (
@@ -21,14 +21,15 @@ function PlayStep({ flute, number, target, seen, autoStart, onHeard, onPlayed })
       <p className="g-lead">{t(number === 1 ? 'guide.drill.play_one' : 'guide.drill.play', { number })}</p>
       <Tuner
         target={target}
+        targetName={note}
         autoStart={autoStart}
         onStart={() => setTyped('')}
         onNote={(heard) => {
           onHeard()
-          const note = roundTenth(heard)
+          const played = roundTenth(heard)
           // Une note claire donne tout de suite le conseil ; une note étonnante attend un accord
-          if (doubt(note)) setTyped(numberToText(note))
-          else onPlayed(note)
+          if (doubt(played)) setTyped(numberToText(played))
+          else onPlayed(played)
         }}
       />
       <NoteHint values={[typed]}>
