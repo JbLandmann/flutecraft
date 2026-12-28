@@ -36,6 +36,7 @@ const readNumber = async (locator) => parseFloat((await locator.innerText()).rep
 test('du tube à la fiche, en écrivant les notes', async ({ page }) => {
   await measureTube(page)
   await typeBaseNote(page)
+  await page.getByRole('button', { name: 'Choisir la gamme' }).click()
   await page.getByRole('button', { name: 'Percer le premier trou' }).click()
 
   const holes = []
@@ -92,6 +93,7 @@ test('écoute les notes au micro, sans retoucher l’écran entre les essais', a
   expect(Math.abs(heard - play([]))).toBeLessThan(1)
 
   // Une note claire donne tout de suite le conseil, sans la valider
+  await page.getByRole('button', { name: 'Choisir la gamme' }).click()
   await page.getByRole('button', { name: 'Percer le premier trou' }).click()
   const hole = { position: await readNumber(page.locator('.g-big')), diameter: await readNumber(page.locator('.g-tool strong')) }
   await page.getByRole('button', { name: 'C’est percé' }).click()
@@ -135,12 +137,13 @@ test('explique quoi faire quand le micro est refusé', async ({ page }) => {
   await page.getByRole('button', { name: 'Lancer les 3 essais' }).click()
   await expect(page.getByText('Le micro est bloqué')).toBeVisible()
   await typeBaseNote(page)
-  await expect(page.getByRole('button', { name: 'Percer le premier trou' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Choisir la gamme' })).toBeEnabled()
 })
 
 test('fait entendre la note visée', async ({ page }) => {
   await measureTube(page)
   await typeBaseNote(page)
+  await page.getByRole('button', { name: 'Choisir la gamme' }).click()
   await page.getByRole('button', { name: 'Percer le premier trou' }).click()
   await page.getByRole('button', { name: 'C’est percé' }).click()
   await page.getByRole('button', { name: 'Entendre la note visée' }).click()

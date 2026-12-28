@@ -7,6 +7,7 @@
     "steps": {
       "tube": "Tube",
       "note": "Note",
+      "scale": "Scale",
       "drill": "Holes",
       "sheet": "Sheet"
     },
@@ -144,6 +145,7 @@
       "pentatonic": "Pentatonic, 5 holes",
       "major": "Major, 6 holes",
       "locked": "The scale is fixed because drilling has started. You can change it in the workshop. Correcting the note also changes the target notes.",
+      "choose": "Choose the scale",
       "next": "Drill the first hole",
       "resume": "Resume drilling",
       "custom": "Custom scale",

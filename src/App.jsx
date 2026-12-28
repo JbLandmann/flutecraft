@@ -4,6 +4,7 @@ import CheckPage from './pages/check/CheckPage'
 import DrillPage from './pages/guide/drill/DrillPage'
 import GuideLayout from './pages/guide/GuideLayout'
 import NotePage from './pages/guide/NotePage'
+import ScalePage from './pages/guide/ScalePage'
 import TubePage from './pages/guide/TubePage'
 import HomePage from './pages/home/HomePage'
 import SharedPage from './pages/sheet/SharedPage'
@@ -18,6 +19,7 @@ function App() {
         <Route element={<GuideLayout />}>
           <Route path="/tube" element={<TubePage />} />
           <Route path="/note" element={<NotePage />} />
+          <Route path="/gamme" element={<ScalePage />} />
           <Route path="/percer" element={<DrillPage />} />
         </Route>
         <Route path="/atelier" element={<WorkshopPage />} />

@@ -107,3 +107,5 @@ export function looksLikeOctave(flute) {
   const { low, high } = expectedBaseRange(flute)
   return frequency / 2 >= low && frequency / 2 <= high
 }
+
+export const isDrillingStarted = (flute) => flute.holes.length > 0 || flute.draft !== null

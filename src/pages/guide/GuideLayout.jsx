@@ -15,6 +15,7 @@ function GuideLayout() {
   const steps = [
     { path: '/tube', name: 'tube', open: true },
     { path: '/note', name: 'note', open: isTubeComplete(flute) },
+    { path: '/gamme', name: 'scale', open: ready },
     { path: '/percer', name: 'drill', open: ready },
     { path: '/fiche', name: 'sheet', open: ready && flute.holes.length > 0 },
   ]
