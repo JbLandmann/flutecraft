@@ -102,10 +102,23 @@ export function expectedBaseRange(flute) {
 }
 
 // La moitié de la note irait bien avec le tube : on a sans doute joué l'octave
-export function looksLikeOctave(flute) {
+function looksLikeOctave(flute) {
   const { frequency } = readBaseNote(flute)
   const { low, high } = expectedBaseRange(flute)
   return frequency / 2 >= low && frequency / 2 <= high
+}
+
+// Le bas de la fourchette est une estimation : ne rien dire à moins d'un demi-ton
+const LOW_MARGIN = 2 ** (1 / 12)
+
+// Note étonnante pour ce tube : 'octave', 'too_high', 'too_low', ou null
+export function judgeBaseNote(flute) {
+  if (looksLikeOctave(flute)) return 'octave'
+  const { frequency } = readBaseNote(flute)
+  const { low, high } = expectedBaseRange(flute)
+  // Comparées comme elles s'affichent : « 236 Hz, plus haut que 236 » ne veut rien dire
+  if (Math.round(frequency) > Math.round(high)) return 'too_high'
+  return frequency * LOW_MARGIN < low ? 'too_low' : null
 }
 
 export const isDrillingStarted = (flute) => flute.holes.length > 0 || flute.draft !== null
