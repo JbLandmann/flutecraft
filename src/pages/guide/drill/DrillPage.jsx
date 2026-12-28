@@ -9,7 +9,7 @@ import { finishDraft } from '../../../flute/edit'
 import { readBaseNote, readTube } from '../../../flute/flute'
 import { planHoles, previewPosition } from '../../../flute/plan'
 import { isReadyToDrill } from '../../../flute/tube'
-import { useNoteName } from '../../../hooks/useNoteName'
+import { useFluteNotes } from '../../../hooks/useNoteName'
 import DoneStep from './DoneStep'
 import DrillStep from './DrillStep'
 import FluteColumn from './FluteColumn'
@@ -18,7 +18,7 @@ import WidenStep from './WidenStep'
 
 function DrillPage() {
   const { t, i18n } = useTranslation()
-  const noteName = useNoteName()
+  const fluteNotes = useFluteNotes()
   const { flute, updateFlute } = useOutletContext()
   // Note écoutée au micro sur ce trou : « je rejoue » relance alors l'écoute sans autre appui
   const [byMicrophone, setByMicrophone] = useState(false)
@@ -58,6 +58,7 @@ function DrillPage() {
   const step = draft?.step ?? 'drill'
   // Un trou percé plus bas que d'autres se joue avant eux, avec sa propre note visée
   const { rank, target } = draft ? previewPosition(flute, draft.position) : { rank: index, target: holes[index].target }
+  const note = fluteNotes(flute)[rank + 1]
   const below = { ...flute, holes: flute.holes.slice(0, rank) }
   const advice = draft?.frequency ? adviseHole(below, draft, target) : null
   const cents = advice ? Math.round(advice.cents) : 0
@@ -89,7 +90,7 @@ function DrillPage() {
       </div>
       <FluteColumn holes={holes} current={index} drilled={draft !== null} length={tube.length} />
       <div className="g-stack g-step">
-        <h1>{t('guide.drill.title', { number: rank + 1, total: holes.length, note: noteName(target) })}</h1>
+        <h1>{t('guide.drill.title', { number: rank + 1, total: holes.length, note })}</h1>
         {stale.length > 0 && (
           <p className="g-warning" role="status">
             {t('guide.drill.stale', { count: stale.length, numbers: new Intl.ListFormat(i18n.language).format(stale) })}
@@ -115,6 +116,7 @@ function DrillPage() {
               flute={flute}
               number={rank + 1}
               target={target}
+              note={note}
               seen={index > 0}
               autoStart={byMicrophone}
               onHeard={() => setByMicrophone(true)}
@@ -133,7 +135,7 @@ function DrillPage() {
             hole={draft}
             advice={advice}
             cents={cents}
-            note={noteName(target)}
+            note={note}
             plannedDiameter={plannedDiameter}
             onWidened={(diameter) => setDraft({ step: 'play', diameter, oval: undefined, frequency: null })}
             onKeep={() => setDraft({ step: 'done' })}

@@ -7,17 +7,18 @@ import BaseProblem from '../../components/flute/BaseProblem'
 import HoleSize from '../../components/flute/HoleSize'
 import Tuner from '../../components/sound/Tuner'
 import { setScale } from '../../flute/edit'
-import { SCALES, getSemitones, readBaseNote } from '../../flute/flute'
+import { SCALES, readBaseNote } from '../../flute/flute'
 import { parseNumericInput, sanitizeNumericInput } from '../../flute/numbers'
 import { isTubeComplete } from '../../flute/tube'
-import { useNoteName } from '../../hooks/useNoteName'
-import { isPlayable, noteAbove } from '../../sound/pitch'
+import { useFluteNotes, useNoteName } from '../../hooks/useNoteName'
+import { isPlayable } from '../../sound/pitch'
 import Why from './Why'
 
 function NotePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const noteName = useNoteName()
+  const fluteNotes = useFluteNotes()
   const { flute, updateFlute } = useOutletContext()
   // Essai à remplacer, ou null pour remplir le premier vide
   const [chosen, setChosen] = useState(null)
@@ -31,8 +32,6 @@ function NotePage() {
   const empty = flute.tries.filter((value) => !isPlayable(parseNumericInput(value))).length
   const setTry = (index, value) => updateFlute({ tries: flute.tries.map((old, i) => (i === index ? value : old)) })
   const scales = flute.semitones ? [...Object.keys(SCALES), 'custom'] : Object.keys(SCALES)
-  const scaleNotes = (scale) =>
-    [0, ...getSemitones({ ...flute, scale })].map((semitones) => noteName(noteAbove(base.frequency, semitones))).join(', ')
 
   return (
     <div className="g-stack">
@@ -110,7 +109,7 @@ function NotePage() {
                     onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
                   >
                     <strong>{t(`guide.note.${scale}`)}</strong>
-                    <span>{scaleNotes(scale)}</span>
+                    <span>{fluteNotes({ ...flute, scale }).join(', ')}</span>
                   </button>
                 ))}
               </div>

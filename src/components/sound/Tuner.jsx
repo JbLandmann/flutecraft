@@ -12,6 +12,9 @@ import { KEYS } from '../../storage/storage'
 import { usePersistentState } from '../../storage/usePersistentState'
 import PitchGauge from './PitchGauge'
 
+// Plus près que cela de la note visée, c'est elle qu'on entend
+const HALF_SEMITONE_CENTS = 50
+
 function Choice({ label, options, value, onChange }) {
   return (
     <fieldset className="g-choice">
@@ -33,12 +36,13 @@ function Choice({ label, options, value, onChange }) {
 }
 
 // Écoute une note au micro. Avec `target`, montre l'écart et peut faire entendre la note visée.
+// `targetName` : son nom dans la gamme de la flûte, repris tant que la note entendue en est proche.
 // `autoStart` : le clic qui a affiché l'accordeur vaut déjà demande d'écoute.
 // Un seul appui suffit pour tous les essais : les mains restent sur la flûte.
 // `tries` et `onEach` : la page fixe le nombre d'essais et reçoit chaque note séparément.
 // `title` et `action` : pour jouer des notes différentes à la suite, ce qu'il faut jouer
 // maintenant et le texte du bouton.
-function Tuner({ target, autoStart = false, tries, title, action, onStart, onNote, onEach }) {
+function Tuner({ target, targetName, autoStart = false, tries, title, action, onStart, onNote, onEach }) {
   const { t } = useTranslation()
   const noteName = useNoteName()
   const [settings, update] = usePersistentState(KEYS.tuner, DEFAULT_TUNER_SETTINGS)
@@ -64,6 +68,8 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
 
   // À dire pendant l'essai : après trois essais, il est trop tard
   const octave = target && reading.frequency && suspectNote(reading.frequency, target) === 'octave'
+  const nearTarget = target && reading.frequency && Math.abs(centsBetween(reading.frequency, target)) < HALF_SEMITONE_CENTS
+  const heardName = reading.frequency && (nearTarget ? targetName : noteName(reading.frequency))
   const active = status === 'asking' || status === 'listening'
   // Les mains sont sur la flûte : l'écoute doit se voir en entier sans défiler
   useEffect(() => {
@@ -96,7 +102,7 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
           {reading.phase === 'listen' && (
             <p className="g-countdown">
               {reading.frequency
-                ? <><strong>{noteName(reading.frequency)}</strong> {t(octave ? 'guide.tuner.octave' : 'guide.tuner.keep_going', { frequency: Math.round(reading.frequency) })}</>
+                ? <><strong>{heardName}</strong> {t(octave ? 'guide.tuner.octave' : 'guide.tuner.keep_going', { frequency: Math.round(reading.frequency) })}</>
                 : t('guide.tuner.waiting')}
             </p>
           )}
