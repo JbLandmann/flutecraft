@@ -10,7 +10,7 @@ import { checkErrors, checkTarget, doubtCheckedNote, findRetouch, finishCheck, r
 import { isFinished } from '../../flute/flute'
 import { roundTenth } from '../../flute/numbers'
 import { isReadyToDrill } from '../../flute/tube'
-import { useNoteName } from '../../hooks/useNoteName'
+import { useFluteNotes } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 import { useFlutes } from '../../storage/useFlutes'
 
@@ -35,7 +35,7 @@ function Retouch({ flute, retouch, onWidened, onReplay, onKeep }) {
 // La flûte finie, rejouée en entier : percer les trous du haut a changé les notes du bas
 function CheckPage() {
   const { t } = useTranslation()
-  const noteName = useNoteName()
+  const fluteNotes = useFluteNotes()
   const { current: flute, update } = useFlutes()
   const refusals = useRefusals(flute)
   const [notes, setNotes] = useState(() => Array(flute.holes.length + 1).fill(null))
@@ -46,6 +46,7 @@ function CheckPage() {
   const [round, setRound] = useState(0)
   if (!isReadyToDrill(flute) || !isFinished(flute)) return <Navigate to="/fiche" replace />
 
+  const names = fluteNotes(flute)
   const next = notes.indexOf(null)
   const done = next < 0
   const left = notes.filter((note) => note === null).length
@@ -84,7 +85,8 @@ function CheckPage() {
               autoStart={round > 0}
               tries={left}
               target={checkTarget(flute, notes, next)}
-              title={<>{openHoles(next)}{' : '}{noteName(checkTarget(flute, notes, next))}</>}
+              targetName={names[next]}
+              title={<>{openHoles(next)}{' : '}{names[next]}</>}
               action={t(left === notes.length ? 'check.start' : 'check.go_on')}
               onEach={hear}
             />
@@ -127,7 +129,7 @@ function CheckPage() {
               {notes.map((note, index) => (
                 <tr key={index}>
                   <th scope="row">{index === 0 ? t('check.none') : index === 1 ? '1' : t('check.range', { number: index })}</th>
-                  <td>{noteName(checkTarget(flute, notes, index))}</td>
+                  <td>{names[index]}</td>
                   <td>
                     <NumberField
                       key={note ?? 'empty'}

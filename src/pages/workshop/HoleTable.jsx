@@ -7,7 +7,7 @@ import Tuner from '../../components/sound/Tuner'
 import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../flute/edit'
 import { readBaseNote } from '../../flute/flute'
 import { roundTenth } from '../../flute/numbers'
-import { useNoteName } from '../../hooks/useNoteName'
+import { useFluteNotes } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 
 const COLUMNS = ['hole', 'note', 'planned_diameter', 'planned', 'position', 'diameter', 'frequency', 'result', 'delete']
@@ -33,13 +33,13 @@ function Result({ row, onSameNote }) {
 }
 
 // L'accordeur s'ouvre sous la ligne écoutée, et son résultat remplace la note de cette ligne
-function ListenRow({ title, target, autoStart, onNote }) {
+function ListenRow({ title, target, targetName, autoStart, onNote }) {
   return (
     <tr className="listen">
       <td colSpan={COLUMNS.length}>
         <div>
           <strong>{title}</strong>
-          <Tuner target={target} autoStart={autoStart} onNote={onNote} />
+          <Tuner target={target} targetName={targetName} autoStart={autoStart} onNote={onNote} />
         </div>
       </td>
     </tr>
@@ -51,7 +51,7 @@ function ListenRow({ title, target, autoStart, onNote }) {
  */
 function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
   const { t } = useTranslation()
-  const noteName = useNoteName()
+  const notes = useFluteNotes()(flute)
   const base = readBaseNote(flute).frequency
   const refusals = useRefusals(flute)
   const [shaping, setShaping] = useState(null)
@@ -76,7 +76,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
         <tbody>
           <tr className="base">
             <th scope="row">{t('workshop.tube_row')}</th>
-            <td><strong>{noteName(base)}</strong></td>
+            <td><strong>{notes[0]}</strong></td>
             <td colSpan="4">{t('workshop.tube_row_hint')}</td>
             <td><div className="g-shift"><strong>{t('guide.number', { value: base })}</strong>{listenButton('base', t('workshop.listen_base'))}</div></td>
             <td colSpan="2" />
@@ -95,7 +95,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                 <td>
                   <div className="g-shift">
                     <button type="button" aria-label={t('workshop.lower', { number: index + 1 })} disabled={!shift(-1)} onClick={() => onChange(shift(-1))}>−</button>
-                    <strong>{noteName(row.target)}<small>{Math.round(row.target)} Hz</small></strong>
+                    <strong>{notes[index + 1]}<small>{Math.round(row.target)} Hz</small></strong>
                     <button type="button" aria-label={t('workshop.raise', { number: index + 1 })} disabled={!shift(1)} onClick={() => onChange(shift(1))}>+</button>
                   </div>
                 </td>
@@ -152,7 +152,7 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
                         onCommit={(value) => onChange(setFrequency(flute, index, value))}
                       />
                     </div>
-                    {reachable && row.position !== null && listenButton(index, t('workshop.listen_hole', { number: index + 1, note: noteName(row.target) }))}
+                    {reachable && row.position !== null && listenButton(index, t('workshop.listen_hole', { number: index + 1, note: notes[index + 1] }))}
                   </div>
                 </td>
                 <td><Result row={row} onSameNote={() => onChange(setFrequency(flute, index, row.frequency))} /></td>
@@ -181,8 +181,9 @@ function HoleTable({ flute, rows, listening, onListen, onBase, onChange }) {
               {listening === index && (
                 <ListenRow
                   autoStart
-                  title={t('workshop.listen_hole', { number: index + 1, note: noteName(row.target) })}
+                  title={t('workshop.listen_hole', { number: index + 1, note: notes[index + 1] })}
                   target={row.target}
+                  targetName={notes[index + 1]}
                   onNote={heard(index)}
                 />
               )}

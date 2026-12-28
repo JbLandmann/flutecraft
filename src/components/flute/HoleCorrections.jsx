@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { deleteRow, setDiameter, setFrequency, setPosition } from '../../flute/edit'
 import { roundTenth } from '../../flute/numbers'
 import { planHoles } from '../../flute/plan'
-import { useNoteName } from '../../hooks/useNoteName'
+import { useFluteNotes } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 import NumberField from '../fields/NumberField'
 import SizeField from '../fields/SizeField'
@@ -13,11 +13,12 @@ import OvalFields from './OvalFields'
 // Trous déjà percés, à corriger sur place : chaque mesure se retape, la note se réécoute
 function HoleCorrections({ flute, onChange }) {
   const { t } = useTranslation()
-  const noteName = useNoteName()
+  const fluteNotes = useFluteNotes()
   const refusals = useRefusals(flute)
   const [listening, setListening] = useState(null)
   if (flute.holes.length === 0) return null
 
+  const notes = fluteNotes(flute)
   const targets = planHoles(flute).map((hole) => hole.target)
   const field = (index, name, unit, check, setter, doubt) => (
     <label>
@@ -38,7 +39,7 @@ function HoleCorrections({ flute, onChange }) {
       <p>{t('workshop.correct_hint')}</p>
       {flute.holes.map((hole, index) => (
         <details key={index} className="g-settings" name="corrections" open={hole.replay || undefined}>
-          <summary>{t('workshop.hole_title', { number: index + 1, note: noteName(targets[index]) })}{' : '}{hole.position} mm</summary>
+          <summary>{t('workshop.hole_title', { number: index + 1, note: notes[index + 1] })}{' : '}{hole.position} mm</summary>
           <div className="g-pair">
             {field(index, 'position', 'mm', refusals.position, setPosition, refusals.doubtPosition(index))}
             {field(index, 'frequency', 'Hz', refusals.frequency, setFrequency)}
@@ -58,6 +59,7 @@ function HoleCorrections({ flute, onChange }) {
             <Tuner
               autoStart
               target={targets[index]}
+              targetName={notes[index + 1]}
               onNote={(heard) => {
                 setListening(null)
                 onChange(setFrequency(flute, index, roundTenth(heard)))
