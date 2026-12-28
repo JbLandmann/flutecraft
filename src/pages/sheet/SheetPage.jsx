@@ -58,20 +58,22 @@ function SheetPage() {
   return (
     <div className="g-page">
       <TopBar />
-      <main className="g-stack">
-        <FluteSheet flute={flute} />
-        <HoleCorrections flute={flute} onChange={(changes) => update({ holes: flute.holes, draft: flute.draft, ...changes })} />
-        {isFinished(flute) && (
-          <Link className={flute.drilled ? 'g-second' : 'g-main'} to="/verifier">{t(flute.drilled ? 'check.again' : 'check.open_page')}</Link>
-        )}
-        {isFinished(flute) && (
-          <button type="button" className={flute.drilled ? 'g-main' : 'g-second'} onClick={remake}>{t('guide.sheet.remake')}</button>
-        )}
-        <Link className="g-second" to={workshop || isFinished(flute) ? '/atelier' : '/percer'}>
-          {t(workshop || isFinished(flute) ? 'guide.sheet.to_workshop' : 'guide.note.resume')}
-        </Link>
-        <button type="button" className="g-second" onClick={() => window.print()}>{t('guide.sheet.print')}</button>
-        <ShareLink flute={flute} />
+      <main className="g-two">
+        <div className="g-stack"><FluteSheet flute={flute} /></div>
+        <div className="g-stack">
+          <HoleCorrections flute={flute} onChange={(changes) => update({ holes: flute.holes, draft: flute.draft, ...changes })} />
+          {isFinished(flute) && (
+            <Link className={flute.drilled ? 'g-second' : 'g-main'} to="/verifier">{t(flute.drilled ? 'check.again' : 'check.open_page')}</Link>
+          )}
+          {isFinished(flute) && (
+            <button type="button" className={flute.drilled ? 'g-main' : 'g-second'} onClick={remake}>{t('guide.sheet.remake')}</button>
+          )}
+          <Link className="g-second" to={workshop || isFinished(flute) ? '/atelier' : '/percer'}>
+            {t(workshop || isFinished(flute) ? 'guide.sheet.to_workshop' : 'guide.note.resume')}
+          </Link>
+          <button type="button" className="g-second" onClick={() => window.print()}>{t('guide.sheet.print')}</button>
+          <ShareLink flute={flute} />
+        </div>
       </main>
     </div>
   )

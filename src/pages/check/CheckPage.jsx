@@ -74,74 +74,78 @@ function CheckPage() {
   return (
     <div className="g-page">
       <TopBar />
-      <main className="g-stack">
-        <h1>{t(done ? 'check.done_title' : 'check.title')}</h1>
-        {!done && <p>{t('check.intro')}</p>}
-        {!done && (
-          <Tuner
-            key={round}
-            autoStart={round > 0}
-            tries={left}
-            target={checkTarget(flute, notes, next)}
-            title={<>{openHoles(next)}{' : '}{noteName(checkTarget(flute, notes, next))}</>}
-            action={t(left === notes.length ? 'check.start' : 'check.go_on')}
-            onEach={hear}
-          />
-        )}
-        {doubt && (
-          <div className="g-problem" role="status">
-            <p className="g-warning">{t(`guide.drill.suspect_${doubt.kind}`)}</p>
-            <button type="button" className="g-second" onClick={() => record(doubt.index, doubt.frequency)}>
-              {t('guide.tuner.keep_middle', { frequency: doubt.frequency })}
-            </button>
-          </div>
-        )}
-        {retouch && (
-          <Retouch
-            flute={flute}
-            retouch={retouch}
-            onWidened={(diameter) => {
-              const { changes, notes: heard } = retouchHole(flute, notes, retouch.index, diameter)
-              update(changes)
-              replay(heard)
-            }}
-            onReplay={() => replay(notes.map((note, i) => (i === retouch.index + 1 ? null : note)))}
-            onKeep={() => setKept([...kept, retouch.index])}
-          />
-        )}
-        {done && !retouch && (
-          <p className="g-lead" role="status">{t(errors.every((cents) => Math.abs(cents) <= IN_TUNE_CENTS) ? 'check.good' : 'check.kept')}</p>
-        )}
-        <Link className={done && !retouch ? 'g-main' : 'g-second'} to="/fiche">{t(done ? 'guide.drill.see_sheet' : 'check.skip')}</Link>
-        <table className="g-sheet g-check-notes">
-          <thead>
-            <tr>
-              <th scope="col">{t('check.open')}</th>
-              {['note', 'frequency', 'cents'].map((column) => <th key={column} scope="col">{t(`guide.sheet.${column}`)}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {notes.map((note, index) => (
-              <tr key={index}>
-                <th scope="row">{index === 0 ? t('check.none') : index === 1 ? '1' : t('check.range', { number: index })}</th>
-                <td>{noteName(checkTarget(flute, notes, index))}</td>
-                <td>
-                  <NumberField
-                    key={note ?? 'empty'}
-                    aria-label={t('check.field', { holes: openHoles(index) })}
-                    value={note}
-                    check={refusals.frequency}
-                    onCommit={(value) => record(index, value)}
-                  />
-                </td>
-                <td className={errors[index] !== null && Math.abs(errors[index]) > IN_TUNE_CENTS ? 'g-warning' : undefined}>
-                  {errors[index] === null ? '–' : signed(errors[index])}
-                </td>
+      <main className="g-two">
+        <div className="g-stack">
+          <h1>{t(done ? 'check.done_title' : 'check.title')}</h1>
+          {!done && <p>{t('check.intro')}</p>}
+          {!done && (
+            <Tuner
+              key={round}
+              autoStart={round > 0}
+              tries={left}
+              target={checkTarget(flute, notes, next)}
+              title={<>{openHoles(next)}{' : '}{noteName(checkTarget(flute, notes, next))}</>}
+              action={t(left === notes.length ? 'check.start' : 'check.go_on')}
+              onEach={hear}
+            />
+          )}
+          {doubt && (
+            <div className="g-problem" role="status">
+              <p className="g-warning">{t(`guide.drill.suspect_${doubt.kind}`)}</p>
+              <button type="button" className="g-second" onClick={() => record(doubt.index, doubt.frequency)}>
+                {t('guide.tuner.keep_middle', { frequency: doubt.frequency })}
+              </button>
+            </div>
+          )}
+          {retouch && (
+            <Retouch
+              flute={flute}
+              retouch={retouch}
+              onWidened={(diameter) => {
+                const { changes, notes: heard } = retouchHole(flute, notes, retouch.index, diameter)
+                update(changes)
+                replay(heard)
+              }}
+              onReplay={() => replay(notes.map((note, i) => (i === retouch.index + 1 ? null : note)))}
+              onKeep={() => setKept([...kept, retouch.index])}
+            />
+          )}
+          {done && !retouch && (
+            <p className="g-lead" role="status">{t(errors.every((cents) => Math.abs(cents) <= IN_TUNE_CENTS) ? 'check.good' : 'check.kept')}</p>
+          )}
+          <Link className={done && !retouch ? 'g-main' : 'g-second'} to="/fiche">{t(done ? 'guide.drill.see_sheet' : 'check.skip')}</Link>
+        </div>
+        <div className="g-stack">
+          <table className="g-sheet g-check-notes">
+            <thead>
+              <tr>
+                <th scope="col">{t('check.open')}</th>
+                {['note', 'frequency', 'cents'].map((column) => <th key={column} scope="col">{t(`guide.sheet.${column}`)}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="g-note">{t('check.typed')}</p>
+            </thead>
+            <tbody>
+              {notes.map((note, index) => (
+                <tr key={index}>
+                  <th scope="row">{index === 0 ? t('check.none') : index === 1 ? '1' : t('check.range', { number: index })}</th>
+                  <td>{noteName(checkTarget(flute, notes, index))}</td>
+                  <td>
+                    <NumberField
+                      key={note ?? 'empty'}
+                      aria-label={t('check.field', { holes: openHoles(index) })}
+                      value={note}
+                      check={refusals.frequency}
+                      onCommit={(value) => record(index, value)}
+                    />
+                  </td>
+                  <td className={errors[index] !== null && Math.abs(errors[index]) > IN_TUNE_CENTS ? 'g-warning' : undefined}>
+                    {errors[index] === null ? '–' : signed(errors[index])}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="g-note">{t('check.typed')}</p>
+        </div>
       </main>
     </div>
   )

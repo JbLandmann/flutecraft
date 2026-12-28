@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import FluteBar from '../../../components/flute/FluteBar'
 import HoleCorrections from '../../../components/flute/HoleCorrections'
 import OvalFields from '../../../components/flute/OvalFields'
 import { adviseHole } from '../../../flute/advice'
@@ -63,6 +64,11 @@ function DrillPage() {
   const stale = flute.holes.flatMap((hole, i) => (hole.replay ? [String(i + 1)] : []))
   const setDraft = (changes) => updateFlute({ draft: { ...draft, ...changes } })
 
+  const stateOf = (hole, i) => {
+    if (i === index) return draft ? 'next drilled' : 'next'
+    return hole.finished ? 'finished' : 'waiting'
+  }
+
   const played = (frequency) => {
     const { widenTo } = adviseHole(below, { ...draft, frequency }, target)
     setDraft({ frequency, step: widenTo ? 'widen' : 'done' })
@@ -78,8 +84,11 @@ function DrillPage() {
 
   return (
     <div className="g-drill">
+      <div className="g-lying">
+        <FluteBar ruler holes={holes.map((hole, i) => ({ ...hole, state: stateOf(hole, i) }))} length={tube.length} label={t('guide.drill.flute_label', { number: index + 1, position: holes[index].position })} />
+      </div>
       <FluteColumn holes={holes} current={index} drilled={draft !== null} length={tube.length} />
-      <div className="g-stack">
+      <div className="g-stack g-step">
         <h1>{t('guide.drill.title', { number: rank + 1, total: holes.length, note: noteName(target) })}</h1>
         {stale.length > 0 && (
           <p className="g-warning" role="status">

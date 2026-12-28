@@ -26,64 +26,68 @@ function TubePage() {
 
   return (
     <form
-      className="g-stack"
+      className="g-two"
       onSubmit={(event) => {
         event.preventDefault()
         if (problem) setChecked(true)
         else navigate('/note')
       }}
     >
-      <h1>{t('guide.tube.title')}</h1>
-      {flute.model && <p>{t('guide.tube.model')}</p>}
-      <div className="g-pair">
-        {['transverse', 'duct'].map((type) => (
-          <button
-            key={type}
-            type="button"
-            className="g-card"
-            aria-pressed={flute.type === type}
-            onClick={() => updateFlute({ type })}
-          >
-            <strong>{t(`guide.tube.${type}`)}</strong>
-            <span>{t(`guide.tube.${type}_hint`)}</span>
-          </button>
-        ))}
-      </div>
-      <Why topic={flute.type} />
-      <TubeSketch focused={focused} />
-      {TUBE_FIELDS.map((field) => (
-        <div className="g-field" key={field}>
-          <span className={focused === field ? 'g-letter on' : 'g-letter'} aria-hidden="true">{LETTERS[field]}</span>
-          <label htmlFor={field}>
-            {t(`guide.tube.${field}`)}
-            <small>{t(field === 'length' ? `guide.tube.length_hint_${flute.type}` : `guide.tube.${field}_hint`)}</small>
-          </label>
-          <span className="g-unit" data-unit={field === 'temperature' ? '°C' : 'mm'}>
-            <DecimalInput
-              id={field}
-              placeholder={flute.model?.[field] ?? PLACEHOLDERS[field]}
-              value={flute[field]}
-              onFocus={() => setFocused(field)}
-              onBlur={() => setTyping(false)}
-              onText={(text) => {
-                setTyping(true)
-                updateFlute({ [field]: text })
-              }}
-            />
-          </span>
+      <div className="g-stack">
+        <h1>{t('guide.tube.title')}</h1>
+        {flute.model && <p>{t('guide.tube.model')}</p>}
+        <div className="g-pair">
+          {['transverse', 'duct'].map((type) => (
+            <button
+              key={type}
+              type="button"
+              className="g-card"
+              aria-pressed={flute.type === type}
+              onClick={() => updateFlute({ type })}
+            >
+              <strong>{t(`guide.tube.${type}`)}</strong>
+              <span>{t(`guide.tube.${type}_hint`)}</span>
+            </button>
+          ))}
         </div>
-      ))}
-      <Why topic="wall" />
-      <BambooTip />
-      <details className="g-settings">
-        <summary>{t('guide.tube.checks')}</summary>
-        <p>{t('guide.tube.checks_answer')}</p>
-      </details>
-      {!typing && hasNegativeMeasure(flute) && <p className="g-warning" role="status">{t('workshop.refused.measure')}</p>}
-      <CutTube flute={flute} hidden={typing || problem !== null} onChange={updateFlute} />
-      {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
-      {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
-      <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>
+        <Why topic={flute.type} />
+        <TubeSketch focused={focused} />
+      </div>
+      <div className="g-stack">
+        {TUBE_FIELDS.map((field) => (
+          <div className="g-field" key={field}>
+            <span className={focused === field ? 'g-letter on' : 'g-letter'} aria-hidden="true">{LETTERS[field]}</span>
+            <label htmlFor={field}>
+              {t(`guide.tube.${field}`)}
+              <small>{t(field === 'length' ? `guide.tube.length_hint_${flute.type}` : `guide.tube.${field}_hint`)}</small>
+            </label>
+            <span className="g-unit" data-unit={field === 'temperature' ? '°C' : 'mm'}>
+              <DecimalInput
+                id={field}
+                placeholder={flute.model?.[field] ?? PLACEHOLDERS[field]}
+                value={flute[field]}
+                onFocus={() => setFocused(field)}
+                onBlur={() => setTyping(false)}
+                onText={(text) => {
+                  setTyping(true)
+                  updateFlute({ [field]: text })
+                }}
+              />
+            </span>
+          </div>
+        ))}
+        <Why topic="wall" />
+        <BambooTip />
+        <details className="g-settings">
+          <summary>{t('guide.tube.checks')}</summary>
+          <p>{t('guide.tube.checks_answer')}</p>
+        </details>
+        {!typing && hasNegativeMeasure(flute) && <p className="g-warning" role="status">{t('workshop.refused.measure')}</p>}
+        <CutTube flute={flute} hidden={typing || problem !== null} onChange={updateFlute} />
+        {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
+        {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
+        <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>
+      </div>
     </form>
   )
 }
