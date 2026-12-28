@@ -64,7 +64,7 @@ function HomePage() {
   }
 
   return (
-    <>
+    <main>
       <div className="g-hero">
         <picture>
           <source media="(max-width: 500px)" srcSet={heroPhone} />
@@ -76,7 +76,7 @@ function HomePage() {
           <p>{t('home.intro')}</p>
         </div>
       </div>
-      <main className="g-page wide g-home">
+      <div className="g-page wide g-home">
         <div className="g-doors">
           <button type="button" className="first" onClick={() => start('/tube')}>
             <strong>{t('home.first')}</strong>
@@ -94,8 +94,8 @@ function HomePage() {
           </section>
         )}
         <p className="g-note">{t('home.local')}</p>
-      </main>
-    </>
+      </div>
+    </main>
   )
 }
 

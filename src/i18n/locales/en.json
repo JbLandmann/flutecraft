@@ -87,6 +87,7 @@
       "play_tone": "Hear the target note",
       "stop_tone": "Stop the sound",
       "settings": "Sound settings",
+      "close": "Close",
       "sensitivity_label": "Microphone sensitivity",
       "sensitivity": {
         "low": "Low",
