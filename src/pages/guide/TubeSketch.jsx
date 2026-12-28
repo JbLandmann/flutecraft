@@ -7,11 +7,11 @@ function TubeSketch({ focused }) {
 
   return (
     <svg className="g-sketch" viewBox="0 0 350 150" role="img" aria-label={t('guide.tube.sketch')}>
-      <rect x="4" y="52" width="292" height="46" rx="3" fill="#c9c074" />
-      <rect x="4" y="52" width="292" height="9" fill="#8c8840" />
-      <rect x="4" y="89" width="292" height="9" fill="#8c8840" />
-      <rect x="4" y="61" width="18" height="28" fill="#6e4a2a" />
-      <rect x="34" y="51" width="16" height="11" fill="#fbfdf8" />
+      <rect x="4" y="52" width="292" height="46" rx="3" fill="#efd795" />
+      <rect x="4" y="52" width="292" height="9" fill="#c39a42" />
+      <rect x="4" y="89" width="292" height="9" fill="#c39a42" />
+      <rect x="4" y="61" width="18" height="28" fill="#6b5016" />
+      <rect x="34" y="51" width="16" height="11" fill="#eef4ec" />
       <g className={mark('length')}>
         <path d="M42 40V18M296 46V18M42 26H296" />
         <text x="169" y="19">A</text>

@@ -58,7 +58,7 @@ function SheetPage() {
   return (
     <div className="g-page">
       <TopBar />
-      <main className="g-stack g-after-top">
+      <main className="g-stack">
         <FluteSheet flute={flute} />
         <HoleCorrections flute={flute} onChange={(changes) => update({ holes: flute.holes, draft: flute.draft, ...changes })} />
         {isFinished(flute) && (

@@ -23,12 +23,17 @@ function GuideLayout() {
 
   return (
     <div className="g-page">
-      <TopBar explain={options.explain} onExplain={() => updateOptions({ explain: !options.explain })} />
-      <nav className="g-steps" aria-label={t('guide.steps_label')}>
-        {steps.map((step) => (step.open
-          ? <NavLink key={step.name} to={step.path}>{t(`guide.steps.${step.name}`)}</NavLink>
-          : <span key={step.name}>{t(`guide.steps.${step.name}`)}</span>))}
-      </nav>
+      <TopBar
+        explain={options.explain}
+        onExplain={() => updateOptions({ explain: !options.explain })}
+        steps={(
+          <nav className="g-steps" aria-label={t('guide.steps_label')}>
+            {steps.map((step) => (step.open
+              ? <NavLink key={step.name} to={step.path}>{t(`guide.steps.${step.name}`)}</NavLink>
+              : <span key={step.name}>{t(`guide.steps.${step.name}`)}</span>))}
+          </nav>
+        )}
+      />
       <main>
         <Outlet context={{ flute, updateFlute, explain: options.explain }} />
       </main>

@@ -74,7 +74,7 @@ function CheckPage() {
   return (
     <div className="g-page">
       <TopBar />
-      <main className="g-stack g-after-top">
+      <main className="g-stack">
         <h1>{t(done ? 'check.done_title' : 'check.title')}</h1>
         {!done && <p>{t('check.intro')}</p>}
         {!done && (

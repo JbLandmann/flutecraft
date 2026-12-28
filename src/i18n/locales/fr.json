@@ -266,8 +266,8 @@
   },
   "home": {
     "title": "Perce ta flûte, trou par trou.",
-    "intro": "L’outil te dit où percer. Tu joues la note. Il corrige le trou suivant.",
-    "drawing": "Une flûte traversière en bambou à cinq trous",
+    "intro": "On te dit où percer, tu joues la note. On corrige.",
+    "drawing": "Une flûte en bambou, moitié plan, moitié vraie, au-dessus d’un établi avec un tube blanc percé, une perceuse et des outils",
     "first": "C’est ma première flûte",
     "first_hint": "Une étape à la fois. On t’explique chaque geste, et pourquoi on le fait.",
     "again": "J’en ai déjà fait",
