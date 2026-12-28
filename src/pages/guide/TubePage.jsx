@@ -51,7 +51,7 @@ function TubePage() {
           ))}
         </div>
         <Why topic={flute.type} />
-        <TubeSketch focused={focused} />
+        <TubeSketch type={flute.type} focused={focused} />
       </div>
       <div className="g-stack">
         {TUBE_FIELDS.map((field) => (
