@@ -1,15 +1,13 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import FluteBar from '../../components/flute/FluteBar'
 import TopBar from '../../components/layout/TopBar'
 import { getSemitones, isFinished, readBaseNote } from '../../flute/flute'
 import { isBlank } from '../../flute/record'
 import { isReadyToDrill } from '../../flute/tube'
 import { useNoteName } from '../../hooks/useNoteName'
 import { useFlutes } from '../../storage/useFlutes'
-
-// Flûte dessinée en vitrine : bambou de 450 mm en gamme pentatonique
-const SHOWN_HOLES = [180, 231, 261, 327, 373].map((position) => ({ position }))
+import heroPhone from './hero-phone.svg'
+import heroWide from './hero-wide.svg'
 
 function FluteRow({ flute }) {
   const { t } = useTranslation()
@@ -66,20 +64,19 @@ function HomePage() {
   }
 
   return (
-    <div className="g-page wide">
-      <TopBar />
-      <main className="g-home">
-        <div>
+    <>
+      <div className="g-hero">
+        <picture>
+          <source media="(max-width: 500px)" srcSet={heroPhone} />
+          <img src={heroWide} alt={t('home.drawing')} />
+        </picture>
+        <div className="g-page wide">
+          <TopBar />
           <h1>{t('home.title')}</h1>
           <p>{t('home.intro')}</p>
         </div>
-        <FluteBar holes={SHOWN_HOLES} length={450} label={t('home.drawing')} />
-        {kept.length > 0 && (
-          <section>
-            <h2>{t('home.mine')}</h2>
-            <ul>{kept.map((flute) => <FluteRow key={flute.id} flute={flute} />)}</ul>
-          </section>
-        )}
+      </div>
+      <main className="g-page wide g-home">
         <div className="g-doors">
           <button type="button" className="first" onClick={() => start('/tube')}>
             <strong>{t('home.first')}</strong>
@@ -90,9 +87,15 @@ function HomePage() {
             <span>{t('home.again_hint')}</span>
           </button>
         </div>
+        {kept.length > 0 && (
+          <section>
+            <h2>{t('home.mine')}</h2>
+            <ul>{kept.map((flute) => <FluteRow key={flute.id} flute={flute} />)}</ul>
+          </section>
+        )}
         <p className="g-note">{t('home.local')}</p>
       </main>
-    </div>
+    </>
   )
 }
 

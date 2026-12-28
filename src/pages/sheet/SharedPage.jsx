@@ -26,7 +26,7 @@ function SharedPage() {
   return (
     <div className="g-page">
       <TopBar />
-      <main className="g-stack g-after-top">
+      <main className="g-stack">
         {flute ? (
           <>
             <FluteSheet flute={flute} title={t('share.received')} />
