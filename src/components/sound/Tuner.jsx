@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { suspectNote } from '../../flute/advice'
 import { roundTenth } from '../../flute/numbers'
@@ -44,6 +44,9 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
   const [settings, update] = usePersistentState(KEYS.tuner, DEFAULT_TUNER_SETTINGS)
   const { status, reading, start, stop } = useTuner({ ...settings, repeat: tries ?? settings.repeat }, { onNote, onEach })
   const tone = useReferenceTone()
+  const dialog = useRef(null)
+  const titleId = useId()
+  const panel = useRef(null)
   // Le nombre d'essais demandé peut baisser pendant l'écoute, à mesure que la page se remplit
   const [total, setTotal] = useState(tries ?? settings.repeat)
   const begin = () => {
@@ -62,6 +65,10 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
   // À dire pendant l'essai : après trois essais, il est trop tard
   const octave = target && reading.frequency && suspectNote(reading.frequency, target) === 'octave'
   const active = status === 'asking' || status === 'listening'
+  // Les mains sont sur la flûte : l'écoute doit se voir en entier sans défiler
+  useEffect(() => {
+    if (active) panel.current.scrollIntoView({ block: 'nearest' })
+  }, [active, reading.phase])
   const problem = ['silent', 'uneven', 'denied', 'unavailable'].includes(status)
   const heardText = reading.heard.map((frequency) => t('guide.number', { value: roundTenth(frequency) })).join(' · ')
   const choices = (group, values) => values.map((value) => ({ value, label: t(`guide.tuner.${group}.${value}`) }))
@@ -70,7 +77,7 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
   return (
     <div className="g-tuner">
       {active ? (
-        <div className="g-live">
+        <div className="g-live" ref={panel}>
           {title && <p className="g-lead">{title}</p>}
           {!title && total > 1 && (
             <p>
@@ -128,8 +135,12 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
       )}
 
       {!active && (
-        <details className="g-settings">
-          <summary>{t('guide.tuner.settings')}</summary>
+        <button type="button" className="g-opener" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>{t('guide.tuner.settings')}</button>
+      )}
+      {/* Par-dessus la page, pour que rien ne bouge derrière. Un clic à côté la ferme */}
+      <dialog ref={dialog} className="g-dialog" aria-labelledby={titleId} onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
+        <div className="g-stack">
+          <h2 id={titleId}>{t('guide.tuner.settings')}</h2>
           <Choice
             label={t('guide.tuner.sensitivity_label')}
             options={choices('sensitivity', Object.keys(SENSITIVITY_LEVELS))}
@@ -167,8 +178,9 @@ function Tuner({ target, autoStart = false, tries, title, action, onStart, onNot
               <p>{t('guide.tuner.volume_hint')}</p>
             </>
           )}
-        </details>
-      )}
+          <button type="button" className="g-main" onClick={() => dialog.current.close()}>{t('guide.tuner.close')}</button>
+        </div>
+      </dialog>
     </div>
   )
 }

@@ -77,16 +77,18 @@ function TubePage() {
           </div>
         ))}
         <Why topic="wall" />
-        <BambooTip />
-        <details className="g-settings">
-          <summary>{t('guide.tube.checks')}</summary>
-          <p>{t('guide.tube.checks_answer')}</p>
-        </details>
         {!typing && hasNegativeMeasure(flute) && <p className="g-warning" role="status">{t('workshop.refused.measure')}</p>}
         <CutTube flute={flute} hidden={typing || problem !== null} onChange={updateFlute} />
         {!problem && thinWall && <TubeProblem problem={thinWall} onFix={updateFlute} />}
         {checked && problem && <TubeProblem problem={problem} onFix={updateFlute} />}
         <button type="submit" className="g-main" disabled={!isTubeFilled(flute)}>{t('guide.tube.next')}</button>
+        <div className="g-more">
+          <BambooTip />
+          <details className="g-settings">
+            <summary>{t('guide.tube.checks')}</summary>
+            <p>{t('guide.tube.checks_answer')}</p>
+          </details>
+        </div>
       </div>
     </form>
   )

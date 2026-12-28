@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap');
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+/* La barre de défilement garde sa place : la page ne se décale pas quand elle s'allonge */
+html { overflow-y: scroll; }
 body { min-height: 100vh; }
 
 .site {
@@ -44,7 +46,7 @@ body { min-height: 100vh; }
 .g-head::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 100vw; transform: translateX(-50%); background: var(--green) url('./components/layout/grove.svg') 100% 0 / 853px 160px no-repeat; }
 @media (min-width: 900px) { .g-head::before { background-size: 1280px 240px; } }
 .site .g-head :focus-visible { outline-color: var(--sun); }
-.g-brand { flex: 1; font-size: 22px; font-weight: 800; }
+.g-brand { flex: 1; line-height: 44px; font-size: 22px; font-weight: 800; }
 .site .g-toggle { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--deep); font-size: 16px; font-weight: 600; }
 .site .g-toggle[aria-pressed="true"] { background: #fff; color: var(--ink); }
 .g-steps { display: flex; gap: 6px; margin-top: 10px; }
@@ -118,7 +120,7 @@ body { min-height: 100vh; }
 
 /* Accordeur */
 .g-tuner, .g-live { display: flex; flex-direction: column; gap: 12px; }
-.g-live { padding: 20px; border: 2px solid var(--green); border-radius: 20px; background: var(--paper); }
+.g-live { scroll-margin: 10px; padding: 20px; border: 2px solid var(--green); border-radius: 20px; background: var(--paper); }
 .g-live-note { min-height: 42px; line-height: 42px; font-size: 18px; }
 .g-live-note strong { margin-right: 6px; font-size: 34px; }
 .g-countdown { min-height: 92px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 22px; font-weight: 600; line-height: 1.2; }
@@ -246,8 +248,7 @@ body { min-height: 100vh; }
 .g-holes .g-stepper { gap: 4px; }
 .g-holes .g-stepper button { width: 44px; height: 44px; border-color: var(--line); font-size: 20px; }
 .site .g-holes .g-stepper input { width: 100%; min-width: 58px; text-align: center; }
-.g-corrections fieldset { display: grid; gap: 12px; min-width: 0; margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1.5px solid var(--line); }
-.g-corrections legend { float: left; font-weight: 700; }
+.site .g-corrections > .g-settings + .g-settings { margin-top: 0; }
 .g-corrections .g-pair label small { display: block; color: var(--muted); font-weight: 400; }
 .site .g-corrections input { width: 100%; padding: 0 6px; font-size: 18px; }
 .g-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -272,7 +273,7 @@ body { min-height: 100vh; }
 
 /* Deux zones : l'une sous l'autre sur un téléphone, côte à côte sur un ordinateur */
 .site { position: relative; isolation: isolate; overflow-x: clip; }
-.g-two { display: grid; gap: 18px; }
+.g-two { display: grid; align-content: start; gap: 18px; }
 .g-two > * { min-width: 0; }
 .g-lying { display: none; }
 .g-bar-tube .next.drilled { background: var(--hole); }
@@ -292,27 +293,44 @@ body { min-height: 100vh; }
   .g-big { font-size: 104px; }
 }
 
-/* La page est une feuille posée sur la bambouseraie. Le quadrillage y entre en arcs par le bord gauche */
-.site .g-page > main { position: relative; isolation: isolate; margin-top: -44px; padding: 28px; border-radius: 24px; background: var(--sheet); box-shadow: 0 10px 30px rgb(9 34 22 / .14); }
-.g-page > main::before { content: ''; position: absolute; z-index: -1; inset: 0 auto auto 0; height: min(100%, 716px); aspect-ratio: 165 / 716; border-top-left-radius: inherit; background: url('./components/layout/grid-phone.svg') 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(#000 80%, transparent); }
-@media (min-width: 600px) { .g-page > main::before { height: min(100%, 710px); aspect-ratio: 295 / 710; background-image: url('./components/layout/grid-wide.svg'); } }
-@media (max-width: 599px) {
-  .site:not(:has(.g-hero)) { --ground: var(--sheet); }
-  .g-page:has(> main) { padding-bottom: 0; }
-  .site .g-page > main { margin-inline: -20px; padding: 24px 20px 36px; border-radius: 24px 24px 0 0; box-shadow: none; }
+/* La page est une feuille posée sur la bambouseraie. Elle descend toujours jusqu'en bas de l'écran, et le
+   quadrillage se règle sur l'écran, pas sur la feuille : déplier une ligne ne fait rien bouger d'autre */
+.g-page:has(> main) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding-bottom: 0; }
+.site .g-page > main { position: relative; isolation: isolate; flex: 1 0 auto; margin: -44px -20px 0; padding: 24px 20px 36px; border-radius: 24px 24px 0 0; background: var(--sheet); }
+.g-page > main::before { content: ''; position: absolute; z-index: -1; inset: 0 auto auto 0; height: clamp(440px, 100svh - 130px, 860px); max-height: 100%; aspect-ratio: 165 / 716; border-top-left-radius: inherit; background: url('./components/layout/grid-phone.svg') 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(#000 80%, transparent); }
+@media (max-width: 599px) { .site:not(:has(.g-hero)) { --ground: var(--sheet); } }
+@media (min-width: 600px) {
+  .site .g-page > main { margin-inline: 0; padding: 28px; box-shadow: 0 10px 30px rgb(9 34 22 / .14); }
+  .g-page > main::before { aspect-ratio: 295 / 710; background-image: url('./components/layout/grid-wide.svg'); }
 }
 @media (min-width: 900px) { .site .g-page > main { padding: 40px 48px; } }
+/* Écran d'ordinateur peu haut : on resserre, pour garder le bouton principal à l'écran */
+@media (min-width: 900px) and (max-height: 780px) {
+  .site .g-page > main { padding: 26px 48px; }
+  .g-drill { gap: 8px; }
+  .g-step > * { margin-bottom: 11px; }
+  .site .g-big { font-size: 76px; }
+  .g-tool { padding-block: 4px; }
+  .g-two .g-stack { gap: 14px; }
+}
 
 /* Réglages et explications à déplier : des lignes, avec un chevron */
-.g-settings, .g-confidence { border-top: 1.5px solid var(--line); }
+.g-settings, .g-confidence, .site .g-opener { border: 0; border-top: 1.5px solid var(--line); }
 .g-settings + .g-settings, .g-confidence + .g-settings { margin-top: -18px; }
 .g-more { display: grid; }
 .g-more > .g-settings, .g-more > .g-confidence { margin-top: 0; }
-:is(.g-settings, .g-confidence) > summary { position: relative; min-height: 52px; display: flex; align-items: center; padding: 8px 28px 8px 0; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: none; list-style: none; cursor: pointer; }
+:is(.g-settings, .g-confidence) > summary, .site .g-opener { position: relative; min-height: 52px; display: flex; align-items: center; padding: 8px 28px 8px 0; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: none; list-style: none; cursor: pointer; }
 .g-confidence > summary { display: block; padding-top: 14px; font-weight: 400; }
 :is(.g-settings, .g-confidence) > summary::-webkit-details-marker { display: none; }
-:is(.g-settings, .g-confidence) > summary::after { content: ''; position: absolute; right: 5px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
+:is(.g-settings, .g-confidence) > summary::after, .g-opener::after { content: ''; position: absolute; right: 5px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
 :is(.g-settings, .g-confidence)[open] > summary::after { transform: rotate(45deg); }
 :is(.g-settings, .g-confidence)[open] { padding-bottom: 16px; }
+.site .g-opener { width: 100%; background: none; text-align: left; }
+
+/* Fenêtre par-dessus la page */
+.g-dialog { width: min(440px, 100vw - 32px); max-height: calc(100svh - 32px); margin: auto; border: 0; border-radius: 24px; background: var(--sheet); color: inherit; box-shadow: 0 20px 60px rgb(9 34 22 / .4); font-size: 16px; }
+.g-dialog::backdrop { background: rgb(15 51 35 / .55); }
+.g-dialog > .g-stack { padding: 24px; }
+.site .g-dialog .g-main { position: sticky; bottom: 16px; box-shadow: 0 8px 0 12px var(--sheet); }
 @media (max-width: 359px) { .site .g-toggle { padding: 0 11px; font-size: 14px; } .g-top { gap: 8px; } }
 .site:has(.g-hero) { --ground: #fff; }

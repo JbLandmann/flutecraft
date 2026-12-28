@@ -87,6 +87,7 @@
       "play_tone": "Entendre la note visée",
       "stop_tone": "Couper le son",
       "settings": "Réglages du son",
+      "close": "Fermer",
       "sensitivity_label": "Sensibilité du micro",
       "sensitivity": {
         "low": "Basse",

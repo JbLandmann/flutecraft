@@ -129,7 +129,7 @@ function WorkshopPage() {
         {(!base || !isTubeFilled(flute)) && !tubeProblem && <p role="status">{t(hasNegativeMeasure(flute) ? 'workshop.refused.measure' : 'workshop.fill')}</p>}
         {ready && (
           <>
-            <div className="g-scroll">
+            <div className="g-scroll" tabIndex="0" role="group" aria-label={t('workshop.drawing')}>
               <FluteBar ruler holes={rows} length={readTube(flute).length} label={t('workshop.drawing')} />
             </div>
             <Confidence flute={flute} />

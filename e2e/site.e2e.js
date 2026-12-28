@@ -148,6 +148,23 @@ test('fait entendre la note visée', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Entendre la note visée' })).toBeVisible()
 })
 
+test('ouvre les réglages du son sans rien déplacer dans la page', async ({ page }) => {
+  await measureTube(page)
+  const place = () => page.evaluate(() => {
+    const sheet = document.querySelector('main')
+    const { left, top, width, height } = sheet.getBoundingClientRect()
+    return [left, top, width, height, getComputedStyle(sheet, '::before').height, document.documentElement.scrollHeight]
+  })
+  const before = await place()
+  // La feuille descend jusqu'en bas de l'écran
+  expect(before[1] + before[3]).toBeGreaterThanOrEqual(page.viewportSize().height - 1)
+  await page.getByRole('button', { name: 'Réglages du son' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '5 s' }).click()
+  expect(await place()).toEqual(before)
+  await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
 test('l’Atelier calcule les trous et annule une modification', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'J’en ai déjà fait' }).click()

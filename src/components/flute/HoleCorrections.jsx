@@ -37,8 +37,8 @@ function HoleCorrections({ flute, onChange }) {
       <summary>{t('workshop.correct')}</summary>
       <p>{t('workshop.correct_hint')}</p>
       {flute.holes.map((hole, index) => (
-        <fieldset key={index}>
-          <legend>{t('workshop.hole_title', { number: index + 1, note: noteName(targets[index]) })}</legend>
+        <details key={index} className="g-settings" name="corrections" open={hole.replay || undefined}>
+          <summary>{t('workshop.hole_title', { number: index + 1, note: noteName(targets[index]) })}{' : '}{hole.position} mm</summary>
           <div className="g-pair">
             {field(index, 'position', 'mm', refusals.position, setPosition, refusals.doubtPosition(index))}
             {field(index, 'frequency', 'Hz', refusals.frequency, setFrequency)}
@@ -80,7 +80,7 @@ function HoleCorrections({ flute, onChange }) {
               </button>
             </div>
           )}
-        </fieldset>
+        </details>
       ))}
     </details>
   )

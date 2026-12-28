@@ -87,23 +87,25 @@ function NotePage() {
         {base && <BaseProblem only="note" flute={flute} onChange={updateFlute} />}
       </div>
       <div className="g-stack">
-        <Why topic="base" />
+        <Why topic="base" seen={base !== null} />
         {base && (
           <>
             <h2>{t('guide.note.scale_title')}</h2>
-            {scales.map((scale) => (
-              <button
-                key={scale}
-                type="button"
-                className="g-card"
-                aria-pressed={flute.scale === scale}
-                disabled={locked}
-                onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
-              >
-                <strong>{t(`guide.note.${scale}`)}</strong>
-                <span>{scaleNotes(scale)}</span>
-              </button>
-            ))}
+            <div className="g-pair">
+              {scales.map((scale) => (
+                <button
+                  key={scale}
+                  type="button"
+                  className="g-card"
+                  aria-pressed={flute.scale === scale}
+                  disabled={locked}
+                  onClick={() => scale !== flute.scale && updateFlute(setScale(flute, scale))}
+                >
+                  <strong>{t(`guide.note.${scale}`)}</strong>
+                  <span>{scaleNotes(scale)}</span>
+                </button>
+              ))}
+            </div>
             <Why topic="scale" />
             {locked && <p>{t('guide.note.locked')}</p>}
             {!locked && (
