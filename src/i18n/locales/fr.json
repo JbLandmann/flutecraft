@@ -27,7 +27,7 @@
     "why": {
       "transverse": {
         "question": "Qu’est-ce que ça change ?",
-        "answer": "Le calcul des trous est le même. Mais la note d’une traversière bouge avec tes lèvres : garde la même position des lèvres quand tu rejoues une note."
+        "answer": "Le calcul des trous est le même. Mais la note d’une traversière bouge avec tes lèvres : garde la même position des lèvres quand tu rejoues une note."
       },
       "duct": {
         "question": "Qu’est-ce que ça change ?",
@@ -115,7 +115,8 @@
       "transverse_hint": "Tu souffles sur le côté du tube.",
       "duct": "À conduit",
       "duct_hint": "Tu souffles dans le bout, comme une flûte à bec.",
-      "sketch": "Coupe du tube : A la longueur, B le diamètre intérieur, C la paroi",
+      "sketch_transverse": "Flûte traversière. A : la longueur, du centre de l’embouchure au bas. B : le diamètre intérieur. C : la paroi.",
+      "sketch_duct": "Flûte à conduit. A : la longueur, du biseau au bas. B : le diamètre intérieur. C : la paroi.",
       "length": "Longueur",
       "length_hint_transverse": "du centre de l’embouchure au bas",
       "length_hint_duct": "du biseau au bas du tube",
@@ -132,7 +133,8 @@
     },
     "note": {
       "title": "Joue le tube, sans aucun trou",
-      "intro": "Laisse le bas ouvert et souffle normalement. Appuie une seule fois : les trois essais s’enchaînent, garde les mains sur ta flûte. Tu peux aussi écrire les hertz lus sur un accordeur.",
+      "intro": "Appuie une seule fois : les trois essais s’enchaînent, garde les mains sur ta flûte. Laisse le bas ouvert et souffle normalement.",
+      "typed": "Les notes entendues s’écrivent ici toutes seules. Sans micro, écris les hertz lus sur un accordeur.",
       "try": "Essai {{number}}",
       "again": "Refaire les trois essais",
       "median": "Médiane : {{frequency}} Hz",

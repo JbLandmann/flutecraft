@@ -97,11 +97,15 @@ body { min-height: 100vh; }
 .g-tries label, .g-heard { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
 
 /* Schéma du tube */
-.g-sketch { width: 100%; padding: 14px 0; }
-.g-sketch path { fill: none; stroke: var(--muted); stroke-width: 2; }
-.g-sketch text { fill: var(--muted); font-size: 18px; font-weight: 800; text-anchor: middle; }
-.g-sketch .on path { stroke: var(--alert); stroke-width: 4; }
-.g-sketch .on text { fill: var(--alert); }
+.g-sketch { display: block; width: 100%; padding: 6px 0; }
+.g-sketch g:not(.tube) path:not(.tip) { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.g-sketch g:not(.tube) path.guide:not(.tip) { stroke-width: 1; stroke-dasharray: 4 3; }
+.g-sketch .tip { fill: var(--muted); }
+.g-sketch circle { fill: var(--muted); }
+.g-sketch text { fill: #fff; font-size: 18px; font-weight: 800; text-anchor: middle; }
+.g-sketch g.on path:not(.tip) { stroke: var(--alert); stroke-width: 2.6; }
+.g-sketch g.on .tip { fill: var(--alert); }
+.g-sketch g.on circle { fill: var(--alert); }
 
 /* Textes */
 .g-why { padding: 2px 0 2px 16px; border-left: 3px solid var(--honey); font-size: 16px; }
@@ -142,6 +146,19 @@ body { min-height: 100vh; }
 .g-gauge-mark { position: absolute; top: 0; width: 8px; height: 34px; border: 1.5px solid var(--ground); border-radius: 4px; background: var(--ink); transform: translateX(-50%); }
 .g-gauge-mark.off { background: var(--alert); }
 .g-gauge-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; }
+
+/* Le bouton d'écoute, avec ses réglages à côté, ou dessous s'il manque de place */
+.g-listen-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.site .g-listen-row .g-main { flex: 1 1 180px; width: auto; padding-inline: 10px; }
+.site .g-listen-row .g-second { flex: 0 1 auto; width: auto; padding-inline: 12px; background: var(--paper); font-size: 15px; font-weight: 600; }
+
+/* La note du tube nu : le titre et son pourquoi, puis tout au centre */
+.g-opening { display: grid; gap: 14px; }
+.g-opening > div > p { margin-top: 8px; }
+.g-center { width: 100%; max-width: 620px; margin-inline: auto; }
+.g-center > p { text-align: center; text-wrap: balance; }
+.g-tries input { text-align: center; }
+.g-tries > div { text-align: center; }
 
 /* Perçage */
 .g-drill { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; gap: 18px; }
@@ -281,6 +298,7 @@ body { min-height: 100vh; }
 @media (min-width: 900px) {
   .g-page:not(.wide) { max-width: 1060px; }
   .g-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start; }
+  .g-opening { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: center; }
   .g-drill { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .g-drill .g-flute { display: none; }
   .g-lying { display: block; }
@@ -314,18 +332,21 @@ body { min-height: 100vh; }
   .g-two .g-stack { gap: 14px; }
 }
 
+/* Un liseré couleur papier efface le quadrillage juste autour des lettres */
+.g-page > main { text-shadow: 0 0 2px var(--sheet), 0 0 3px var(--sheet), 0 0 4px var(--sheet), 0 0 6px var(--sheet), 0 0 8px var(--sheet), 0 0 10px var(--sheet); }
+.g-page > main :is(button:not(.g-link), .g-main, input, select, svg, .g-letter, .g-live, dialog) { text-shadow: none; }
+
 /* Réglages et explications à déplier : des lignes, avec un chevron */
-.g-settings, .g-confidence, .site .g-opener { border: 0; border-top: 1.5px solid var(--line); }
+.g-settings, .g-confidence { border-top: 1.5px solid var(--line); }
 .g-settings + .g-settings, .g-confidence + .g-settings { margin-top: -18px; }
 .g-more { display: grid; }
 .g-more > .g-settings, .g-more > .g-confidence { margin-top: 0; }
-:is(.g-settings, .g-confidence) > summary, .site .g-opener { position: relative; min-height: 52px; display: flex; align-items: center; padding: 8px 28px 8px 0; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: none; list-style: none; cursor: pointer; }
+:is(.g-settings, .g-confidence) > summary { position: relative; min-height: 52px; display: flex; align-items: center; padding: 8px 28px 8px 0; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: none; list-style: none; cursor: pointer; }
 .g-confidence > summary { display: block; padding-top: 14px; font-weight: 400; }
 :is(.g-settings, .g-confidence) > summary::-webkit-details-marker { display: none; }
-:is(.g-settings, .g-confidence) > summary::after, .g-opener::after { content: ''; position: absolute; right: 5px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
+:is(.g-settings, .g-confidence) > summary::after { content: ''; position: absolute; right: 5px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
 :is(.g-settings, .g-confidence)[open] > summary::after { transform: rotate(45deg); }
 :is(.g-settings, .g-confidence)[open] { padding-bottom: 16px; }
-.site .g-opener { width: 100%; background: none; text-align: left; }
 
 /* Fenêtre par-dessus la page */
 .g-dialog { width: min(440px, 100vw - 32px); max-height: calc(100svh - 32px); margin: auto; border: 0; border-radius: 24px; background: var(--sheet); color: inherit; box-shadow: 0 20px 60px rgb(9 34 22 / .4); font-size: 16px; }

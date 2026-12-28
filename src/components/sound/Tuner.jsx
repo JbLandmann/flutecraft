@@ -111,17 +111,20 @@ function Tuner({ target, targetName, autoStart = false, tries, title, action, on
           <button type="button" className="g-second" onClick={stop}>{t('guide.tuner.stop')}</button>
         </div>
       ) : (
-        <button
-          type="button"
-          className="g-main"
-          onClick={() => {
-            // Le micro ne doit pas mesurer le son de l'appareil
-            tone.silence()
-            begin()
-          }}
-        >
-          {action ?? t((tries ?? settings.repeat) > 1 ? 'guide.tuner.listen_all' : 'guide.tuner.listen', { count: tries ?? settings.repeat })}
-        </button>
+        <div className="g-listen-row">
+          <button
+            type="button"
+            className="g-main"
+            onClick={() => {
+              // Le micro ne doit pas mesurer le son de l'appareil
+              tone.silence()
+              begin()
+            }}
+          >
+            {action ?? t((tries ?? settings.repeat) > 1 ? 'guide.tuner.listen_all' : 'guide.tuner.listen', { count: tries ?? settings.repeat })}
+          </button>
+          <button type="button" className="g-second" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>{t('guide.tuner.settings')}</button>
+        </div>
       )}
       {problem && <p className="g-warning" role="status">{t(`guide.tuner.${status}`, { heard: heardText })}</p>}
       {status === 'uneven' && (
@@ -140,9 +143,6 @@ function Tuner({ target, targetName, autoStart = false, tries, title, action, on
         </button>
       )}
 
-      {!active && (
-        <button type="button" className="g-opener" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>{t('guide.tuner.settings')}</button>
-      )}
       {/* Par-dessus la page, pour que rien ne bouge derrière. Un clic à côté la ferme */}
       <dialog ref={dialog} className="g-dialog" aria-labelledby={titleId} onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
         <div className="g-stack">
