@@ -6,7 +6,7 @@
 import { IN_TUNE_CENTS } from './advice.js'
 import { readBaseNote } from './flute.js'
 import { predictionErrors } from './plan.js'
-import { expectedBaseRange, looksLikeOctave } from './tube.js'
+import { judgeBaseNote } from './tube.js'
 
 // Un écart au-delà de `DOUBT` fait douter, au-delà de `STRONG` il suffit à baisser au minimum.
 // Sur une même flûte rejouée, le souffle seul change souvent la note de 7 à 27 cents.
@@ -34,7 +34,7 @@ function findDrift(errors) {
  */
 export function rateConfidence(flute) {
   const base = readBaseNote(flute)
-  const { low, high } = expectedBaseRange(flute)
+  const surprise = judgeBaseNote(flute)
   const allErrors = predictionErrors(flute)
   const errors = allErrors.slice(-RECENT_HOLES)
   const drift = findDrift(allErrors)
@@ -46,8 +46,8 @@ export function rateConfidence(flute) {
     doubts += strong ? 2 : 1
   }
 
-  if (looksLikeOctave(flute)) doubt('octave', true)
-  else if (base.frequency < low || base.frequency > high) doubt('surprising', false)
+  if (surprise === 'octave') doubt('octave', true)
+  else if (surprise) doubt('surprising', false)
   if (!base.steady) doubt('unsteady', base.spread > STRONG_CENTS, Math.round(base.spread))
   if (worst > DOUBT_CENTS) doubt('holes', worst > STRONG_CENTS, worst)
   else if (errors.length === 0) reasons.push({ kind: 'untested' })

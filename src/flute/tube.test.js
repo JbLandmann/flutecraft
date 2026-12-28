@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_FLUTE, SCALES, readBaseNote } from './flute.js'
 import { planHoles } from './plan.js'
-import { expectedBaseRange, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete } from './tube.js'
+import { expectedBaseRange, findThinWall, findTubeProblem, isReadyToDrill, isTubeComplete, judgeBaseNote } from './tube.js'
 
 const flute = {
   ...EMPTY_FLUTE, length: '450', innerDiameter: '20', wallThickness: '3', tries: ['349', '350', '352'],
@@ -78,5 +78,14 @@ describe('saisies', () => {
     expect(findTubeProblem({ ...flute, temperature: '200' })).toEqual({ kind: 'temperature' })
     expect(findTubeProblem({ ...flute, temperature: '-50' })).toEqual({ kind: 'temperature' })
     expect(findTubeProblem({ ...flute, temperature: '35' })).toBeNull()
+  })
+
+  it('ne juge une note étonnante que loin de la fourchette', () => {
+    const judge = (hz) => judgeBaseNote({
+      type: 'transverse', length: '720', innerDiameter: '20', wallThickness: '4', temperature: '20', tries: [hz, hz, hz], holes: [],
+    })
+    // 175 Hz s'affichait « très grave », entre 175 et 236 Hz
+    expect(['175', '170', '216', '236'].map(judge)).toEqual([null, null, null, null])
+    expect(['150', '300', '432'].map(judge)).toEqual(['too_low', 'too_high', 'octave'])
   })
 })

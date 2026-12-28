@@ -151,6 +151,27 @@ test('fait entendre la note visée', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Entendre la note visée' })).toBeVisible()
 })
 
+test('montre la flûte prévue et une seule remarque dépliée au choix de la gamme', async ({ page }) => {
+  await measureTube(page)
+  await page.getByRole('link', { name: 'Tube' }).click()
+  await page.getByLabel(/^Longueur/).fill('720')
+  await page.getByRole('button', { name: 'Jouer la première note' }).click()
+  // Tout juste sous la fourchette affichée : rien à signaler
+  for (const number of [1, 2, 3]) await page.getByLabel(`Essai ${number}`, { exact: true }).fill('175')
+  await expect(page.getByText('plus grave que prévu')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Choisir la gamme' }).click()
+  const holes = page.locator('.g-bar-hole')
+  await expect(holes).toHaveCount(5)
+  await page.getByRole('button', { name: /^Majeure/ }).click()
+  await expect(holes).toHaveCount(6)
+  await page.getByRole('textbox', { name: /^Taille finale/ }).fill('4')
+  await page.getByRole('textbox', { name: /^Taille finale/ }).press('Enter')
+  await expect(page.locator('.g-notices details')).toHaveCount(2)
+  await expect(page.locator('.g-notices details[open]')).toContainText('Trous petits')
+  await page.getByText('Des trous très écartés').click()
+  await expect(page.locator('.g-notices details[open]')).toContainText('mm entre les trous 1 et 2')
+})
+
 test('ouvre les réglages du son sans rien déplacer dans la page', async ({ page }) => {
   await measureTube(page)
   const place = () => page.evaluate(() => {
@@ -158,6 +179,8 @@ test('ouvre les réglages du son sans rien déplacer dans la page', async ({ pag
     const { left, top, width, height } = sheet.getBoundingClientRect()
     return [left, top, width, height, getComputedStyle(sheet, '::before').height, document.documentElement.scrollHeight]
   })
+  // Pas avant que la page du tube ait laissé la place
+  await expect(page.getByRole('button', { name: 'Réglages du son' })).toBeVisible()
   const before = await place()
   // La feuille descend jusqu'en bas de l'écran
   expect(before[1] + before[3]).toBeGreaterThanOrEqual(page.viewportSize().height - 1)

@@ -110,6 +110,17 @@ body { min-height: 100vh; }
 /* Textes */
 .g-why { padding: 2px 0 2px 16px; border-left: 3px solid var(--honey); font-size: 16px; }
 .g-problem { display: grid; gap: 12px; }
+/* Remarques : un titre par ligne, le conseil dessous une fois déplié */
+.g-status:empty { display: none; }
+.g-notices { border: 1.5px solid var(--line); border-left: 5px solid var(--alert); border-radius: 12px; background: var(--paper); text-align: left; }
+.g-notices > details { padding: 0 14px; }
+.g-notices > details + details { border-top: 1.5px solid var(--line); }
+.g-notices summary { position: relative; min-height: 48px; display: flex; align-items: center; padding: 8px 26px 8px 0; font-size: 16px; font-weight: 700; line-height: 1.25; list-style: none; cursor: pointer; }
+.g-notices summary::-webkit-details-marker { display: none; }
+.g-notices summary::after { content: ''; position: absolute; right: 5px; top: 50%; width: 9px; height: 9px; margin-top: -6px; border: solid var(--green); border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); }
+.g-notices [open] > summary::after { transform: rotate(45deg); }
+.g-notices p { padding-bottom: 14px; font-size: 16px; }
+.site .g-notices .g-second { margin-bottom: 14px; }
 .g-stack p a { color: inherit; }
 .g-warning { color: var(--alert); font-weight: 600; }
 .g-base { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 18px 0 14px; border: solid var(--ink); border-width: 2px 0; text-align: right; }
@@ -202,6 +213,17 @@ body { min-height: 100vh; }
 .g-bar-tube .waiting { border: 2px dashed var(--hole); background: none; box-shadow: none; }
 .g-bar-tube .next { width: 3%; border: 5px solid var(--alert); background: #fff7e0; box-shadow: none; }
 .g-bar.ruler { min-width: 720px; }
+.g-bar-numbers { position: relative; height: 26px; margin-top: 4px; font-size: 16px; font-weight: 700; }
+.g-bar-numbers span { position: absolute; text-align: center; transform: translateX(-50%); }
+.g-bar-numbers small { display: none; color: var(--muted); font-size: 15px; font-weight: 400; white-space: nowrap; }
+@container (min-width: 700px) {
+  .g-bar-numbers { height: 46px; }
+  .g-bar-numbers small { display: block; }
+}
+/* Sur téléphone, les trous d'une flûte entière sont minuscules : on les grossit un peu */
+@container (max-width: 500px) {
+  .g-bar-tube:has(+ .g-bar-numbers) .g-bar-hole { width: 11px; border-width: 1.5px; }
+}
 .g-bar-ruler { position: relative; height: 40px; margin-top: 8px; border-top: 2px solid var(--ink); }
 .g-bar-ruler span { position: absolute; top: 8px; font-size: 16px; font-weight: 700; transform: translateX(-50%); }
 .g-bar-ruler span::before { content: ''; position: absolute; left: 50%; top: -8px; height: 7px; border-left: 2px solid var(--ink); }
@@ -298,6 +320,7 @@ body { min-height: 100vh; }
 @media (min-width: 900px) {
   .g-page:not(.wide) { max-width: 1060px; }
   .g-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: start; }
+  .g-preview { grid-column: 1 / -1; margin-bottom: -28px; }
   .g-opening { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: center; }
   .g-drill { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .g-drill .g-flute { display: none; }
