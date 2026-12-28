@@ -16,12 +16,17 @@ body { min-height: 100vh; }
   --line: #cbd9ca;
   --muted: #4d6355;
   --alert: #c8410b;
+  --honey: #e2ac3c;
+  --bark: #2e1a06;
   min-height: 100vh;
   background: var(--ground);
   color: var(--ink);
   font: 17px/1.45 Figtree, 'Trebuchet MS', sans-serif;
   text-align: left;
 }
+
+/* Les pages de l'outil : une feuille ivoire, dans des tons de miel */
+.site:not(:has(.g-hero)) { --ground: #f1f1e2; --sheet: #fffefa; --soft: #f6f1dc; --line: #d9d2b0; --muted: #565441; }
 
 .g-page { max-width: 460px; margin: 0 auto; padding: 14px 20px 32px; }
 .g-stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -49,7 +54,7 @@ body { min-height: 100vh; }
 
 /* Boutons */
 .site .g-main, .site .g-second { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 8px 14px; border: 1.5px solid var(--green); border-radius: 30px; font-weight: 700; text-align: center; text-decoration: none; }
-.site .g-main { text-wrap: balance; border-color: var(--sun); background: var(--sun); font-size: 19px; }
+.site .g-main { text-wrap: balance; border-color: var(--honey); background: var(--honey); color: var(--bark); font-size: 19px; }
 .site .g-second { min-height: 48px; background: transparent; color: var(--ink); }
 .site .g-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font-size: 16px; font-weight: 600; text-align: left; text-decoration: underline; }
 .g-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -90,14 +95,14 @@ body { min-height: 100vh; }
 .g-tries label, .g-heard { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 600; }
 
 /* Schéma du tube */
-.g-sketch { width: 100%; padding: 14px; border-radius: 14px; background: var(--soft); }
+.g-sketch { width: 100%; padding: 14px 0; }
 .g-sketch path { fill: none; stroke: var(--muted); stroke-width: 2; }
 .g-sketch text { fill: var(--muted); font-size: 18px; font-weight: 800; text-anchor: middle; }
 .g-sketch .on path { stroke: var(--alert); stroke-width: 4; }
 .g-sketch .on text { fill: var(--alert); }
 
 /* Textes */
-.g-why { padding: 14px 16px; border-radius: 12px; background: var(--soft); font-size: 16px; }
+.g-why { padding: 2px 0 2px 16px; border-left: 3px solid var(--honey); font-size: 16px; }
 .g-problem { display: grid; gap: 12px; }
 .g-stack p a { color: inherit; }
 .g-warning { color: var(--alert); font-weight: 600; }
@@ -107,7 +112,7 @@ body { min-height: 100vh; }
 .g-lead { font-size: 19px; font-weight: 600; line-height: 1.35; }
 .g-big { font-size: min(80px, 20vw); font-weight: 800; line-height: .86; letter-spacing: -.01em; white-space: nowrap; }
 .g-big small { font-size: 26px; letter-spacing: 0; }
-.g-tool { padding: 8px 16px; border-radius: 14px; background: var(--soft); font-size: 18px; font-weight: 600; }
+.g-tool { padding: 8px 16px; border: 1.5px solid #a8781f; border-radius: 12px; font-size: 18px; font-weight: 600; }
 .g-tool strong { font-size: 30px; font-weight: 800; white-space: nowrap; }
 .g-verdict { font-size: 42px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
 
@@ -287,11 +292,12 @@ body { min-height: 100vh; }
   .g-big { font-size: 104px; }
 }
 
-/* La page est une feuille posée sur la bambouseraie, avec un coin de papier quadrillé comme à l'accueil */
-.site .g-page > main { position: relative; isolation: isolate; margin-top: -44px; padding: 28px; border-radius: 24px; background: #fff; box-shadow: 0 10px 30px rgb(9 34 22 / .14); }
-.g-page > main::before { --fine: #5f9c781c 1px, transparent 1px; --bold: #5f9c7840 1px, transparent 1px; content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(var(--bold)) 0 100% / 80px 80px, linear-gradient(90deg, var(--bold)) 0 100% / 80px 80px, linear-gradient(var(--fine)) 0 100% / 16px 16px, linear-gradient(90deg, var(--fine)) 0 100% / 16px 16px; mask-image: radial-gradient(ellipse 62% 460px at 0 100%, #000 35%, transparent); }
+/* La page est une feuille posée sur la bambouseraie. Le quadrillage y entre en arcs par le bord gauche */
+.site .g-page > main { position: relative; isolation: isolate; margin-top: -44px; padding: 28px; border-radius: 24px; background: var(--sheet); box-shadow: 0 10px 30px rgb(9 34 22 / .14); }
+.g-page > main::before { content: ''; position: absolute; z-index: -1; inset: 0 auto auto 0; height: min(100%, 716px); aspect-ratio: 165 / 716; border-top-left-radius: inherit; background: url('./components/layout/grid-phone.svg') 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(#000 80%, transparent); }
+@media (min-width: 600px) { .g-page > main::before { height: min(100%, 710px); aspect-ratio: 295 / 710; background-image: url('./components/layout/grid-wide.svg'); } }
 @media (max-width: 599px) {
-  .site { --ground: #fff; }
+  .site:not(:has(.g-hero)) { --ground: var(--sheet); }
   .g-page:has(> main) { padding-bottom: 0; }
   .site .g-page > main { margin-inline: -20px; padding: 24px 20px 36px; border-radius: 24px 24px 0 0; box-shadow: none; }
 }

@@ -11,7 +11,7 @@ function TubeSketch({ focused }) {
       <rect x="4" y="52" width="292" height="9" fill="#c39a42" />
       <rect x="4" y="89" width="292" height="9" fill="#c39a42" />
       <rect x="4" y="61" width="18" height="28" fill="#6b5016" />
-      <rect x="34" y="51" width="16" height="11" fill="#eef4ec" />
+      <rect x="34" y="51" width="16" height="11" fill="#fffefa" />
       <g className={mark('length')}>
         <path d="M42 40V18M296 46V18M42 26H296" />
         <text x="169" y="19">A</text>
