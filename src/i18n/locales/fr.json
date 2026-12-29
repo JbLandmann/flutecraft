@@ -68,7 +68,7 @@
       },
       "size": {
         "question": "Petit ou grand ?",
-        "answer": "Les deux peuvent donner la bonne note : l’outil déplace le trou. Un petit trou se bouche plus facilement et donne un son plus doux. Un grand trou donne un son plus fort et plus brillant. Entre 5,5 et 8 mm, c’est courant. L’outil calcule la note, pas la beauté du son : ça, c’est ton oreille."
+        "answer": "Les deux peuvent donner la bonne note : l’outil déplace le trou. Un petit trou se bouche plus facilement et donne un son plus doux. Un grand trou donne un son plus fort et plus brillant. Entre 5 et 8 mm, c’est courant. L’outil calcule la note, pas la beauté du son : ça, c’est ton oreille."
       }
     },
     "tuner": {
@@ -170,6 +170,8 @@
       "suspect_far": "Cette note est loin de celle visée. Vérifie que tous les trous sont ouverts, et ton souffle.",
       "validate": "Valider la note",
       "validate_anyway": "Valider quand même",
+      "file_to": "Agrandis un peu à la lime, vers",
+      "file_hint": "Aucun foret courant ne fait cette taille. Une lime ronde ou du papier de verre roulé suffit : avance doucement, puis rejoue.",
       "widen_to": "Agrandis à",
       "missing": "Il manque {{cents}} cents pour arriver au {{note}}.",
       "widened": "C’est agrandi à {{diameter, number}} mm, je rejoue",
@@ -211,6 +213,8 @@
       "early": "C’est la place prévue du trou {{number}}. Si tu l’as déjà percé, bouche-le avec du ruban adhésif et perce d’abord le trou {{current}} : les trous se jouent du bas vers l’embouchure. Tu le déclareras à son tour.",
       "other_drill": "Pas ce foret ?",
       "other_drill_hint": "Prends le plus proche, plutôt plus petit : tu pourras encore agrandir. Écris ici la taille réelle.",
+      "other_size": "Pas cette taille ?",
+      "other_size_hint": "Mesure le trou si tu peux, et écris ici sa taille réelle.",
       "real_size": "Taille réelle du trou",
       "not_smaller": "Ce trou fait déjà {{diameter, number}} mm.",
       "lower_it": "Pour baisser cette note, rétrécis le trou avec un peu de cire ou de ruban adhésif sur son bord, puis rejoue.",
@@ -320,6 +324,7 @@
     "result": {
       "good": "Juste",
       "widen": "Agrandir à {{diameter, number}}",
+      "file": "Limer vers {{diameter, number}}",
       "high": "Trop haut",
       "low": "Trop bas",
       "octave": "Octave ? À rejouer",
@@ -459,6 +464,7 @@
     "field": "Note jouée en Hz, {{holes}}",
     "typed": "Pas de micro ? Écris les hertz lus sur un accordeur. Tu peux aussi corriger une note.",
     "widen": "Le trou {{number}} est un peu bas, de {{cents}} cents. Agrandis-le à {{diameter, number}} mm.",
+    "file": "Le trou {{number}} est un peu bas, de {{cents}} cents. Agrandis-le un peu à la lime, vers {{diameter, number}} mm.",
     "low": "Le trou {{number}} est trop bas, de {{cents}} cents, mais il est déjà très grand. Rejoue-le pour vérifier, ou garde-le.",
     "high": "Le trou {{number}} est trop haut, de {{cents}} cents.",
     "replay": "Rejouer le trou {{number}}",

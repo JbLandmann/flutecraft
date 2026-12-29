@@ -68,7 +68,7 @@
       },
       "size": {
         "question": "Small or large?",
-        "answer": "Both can give the right note: the tool moves the hole. A small hole is easier to cover and sounds softer. A large hole sounds louder and brighter. Between 5.5 and 8 mm is common. The tool calculates the note, not the beauty of the sound: that is up to your ear."
+        "answer": "Both can give the right note: the tool moves the hole. A small hole is easier to cover and sounds softer. A large hole sounds louder and brighter. Between 5 and 8 mm is common. The tool calculates the note, not the beauty of the sound: that is up to your ear."
       }
     },
     "tuner": {
@@ -170,6 +170,8 @@
       "suspect_far": "This note is far from the target. Check that all holes are open, and your breath.",
       "validate": "Confirm the note",
       "validate_anyway": "Confirm anyway",
+      "file_to": "Widen a little with a file, to about",
+      "file_hint": "No common drill bit has this size. A round file or rolled sandpaper will do: go gently, then play again.",
       "widen_to": "Widen to",
       "missing": "{{cents}} cents short of {{note}}.",
       "widened": "Widened to {{diameter, number}} mm, play again",
@@ -211,6 +213,8 @@
       "early": "This is where hole {{number}} is planned. If you have already drilled it, cover it with tape and drill hole {{current}} first: holes are played from the bottom up. You will enter this one when its turn comes.",
       "other_drill": "Don’t have that bit?",
       "other_drill_hint": "Take the closest one, smaller if possible: you can still widen later. Enter the real size here.",
+      "other_size": "Not this size?",
+      "other_size_hint": "Measure the hole if you can, and enter its real size here.",
       "real_size": "Real size of the hole",
       "not_smaller": "This hole is already {{diameter, number}} mm.",
       "lower_it": "To lower this note, narrow the hole with a little wax or tape on its edge, then play again.",
@@ -320,6 +324,7 @@
     "result": {
       "good": "In tune",
       "widen": "Widen to {{diameter, number}}",
+      "file": "File to about {{diameter, number}}",
       "high": "Too high",
       "low": "Too low",
       "octave": "Octave? Play again",
@@ -459,6 +464,7 @@
     "field": "Note played in Hz, {{holes}}",
     "typed": "No microphone? Enter the hertz read on a tuner. You can also correct a note.",
     "widen": "Hole {{number}} is a bit low, by {{cents}} cents. Widen it to {{diameter, number}} mm.",
+    "file": "Hole {{number}} is a bit low, by {{cents}} cents. Widen it a little with a file, to about {{diameter, number}} mm.",
     "low": "Hole {{number}} is too low, by {{cents}} cents, but it is already very wide. Play it again to check, or keep it.",
     "high": "Hole {{number}} is too high, by {{cents}} cents.",
     "replay": "Play hole {{number}} again",

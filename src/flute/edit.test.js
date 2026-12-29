@@ -14,7 +14,7 @@ const apply = (flute, changes) => ({ ...flute, ...changes })
 describe('Atelier', () => {
   it("suit un trou de l'avant-trou à la note juste", () => {
     let flute = apply(empty, setFrequency(empty, 0, 383))
-    expect(flute.holes).toEqual([{ position: planHoles(empty)[0].planned, diameter: 4.5, frequency: 383 }])
+    expect(flute.holes).toEqual([{ position: planHoles(empty)[0].planned, diameter: 4, frequency: 383 }])
     const { result } = workshopRows(flute)[0]
     expect(result.kind).toBe('widen')
 

@@ -4,15 +4,15 @@
 import { MAX_FREQUENCY, centsBetween, noteAbove } from '../sound/pitch.js'
 import { calculateEmbouchureCorrection, solveHolePosition } from './acoustics.js'
 import { getSemitones, readBaseNote, readTube } from './flute.js'
-import { roundHalf } from './numbers.js'
 
 // Part de la dernière note dans le recalage. À 1, un souffle irrégulier fait zigzaguer les
 // trous ; à 1/2, le calcul reste aussi bon sur 14 flûtes mesurées et supporte mieux le souffle.
 const LATEST_NOTE_WEIGHT = 0.5
 // Diamètre visé par défaut, plus petit sur les petits tubes, et avant-trou correspondant.
 // 7 mm est la médiane des 84 trous de 14 vraies flûtes ; 8 sur 10 font entre 5,6 et 7,9 mm.
-const defaultDiameter = (innerDiameter) => Math.min(7, roundHalf(innerDiameter * 0.45))
-const pilotFor = (diameter) => roundHalf((diameter * 2) / 3)
+// Tailles de forets courants, donc entières. L'avant-trou s'arrondit vers le bas : il s'agrandit
+const defaultDiameter = (innerDiameter) => Math.min(7, Math.round(innerDiameter * 0.45))
+const pilotFor = (diameter) => Math.max(1, Math.floor((diameter * 2) / 3))
 
 // Trous présents quand la note du trou `count` a été jouée, 0 pour celle du tube nu
 function holesWhenPlayed(flute, count) {

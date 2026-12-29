@@ -77,7 +77,7 @@ export function findMisheardHole(flute) {
 // Plus petite taille avec laquelle tous les trous à percer trouvent leur place, ou null
 export function smallestFittingDiameter(flute) {
   const widest = widestHole(readTube(flute))
-  for (let diameter = Math.ceil(SMALL_HOLE); diameter <= widest; diameter += 0.5) {
+  for (let diameter = Math.ceil(SMALL_HOLE); diameter <= widest; diameter += 1) {
     const holes = planHoles({ ...flute, diameters: getSemitones(flute).map(() => diameter) })
     if (holes.every((hole) => hole.position !== null)) return diameter
   }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isDrillSize } from '../../flute/numbers'
 import { useRefusals } from '../../hooks/useRefusals'
 import SizeField from '../fields/SizeField'
 
@@ -15,8 +16,8 @@ function WidenButton({ flute, hole, widenTo, onWidened }) {
     <>
       <button type="button" className="g-main" onClick={() => onWidened(used)}>{t('guide.drill.widened', { diameter: used })}</button>
       <details className="g-settings">
-        <summary>{t('guide.drill.other_drill')}</summary>
-        <p>{t('guide.drill.other_drill_hint')}</p>
+        <summary>{t(isDrillSize(widenTo) ? 'guide.drill.other_drill' : 'guide.drill.other_size')}</summary>
+        <p>{t(isDrillSize(widenTo) ? 'guide.drill.other_drill_hint' : 'guide.drill.other_size_hint')}</p>
         <SizeField label={t('guide.drill.real_size')} value={used} check={check} onCommit={setDrill} />
       </details>
     </>

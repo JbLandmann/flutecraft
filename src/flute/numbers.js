@@ -17,3 +17,6 @@ export const numberToText = (value) => String(value).replace('.', ',')
 export const roundTenth = (value) => Math.round(value * 10) / 10
 
 export const roundHalf = (value) => Math.round(value * 2) / 2
+
+// Les forets faciles à trouver vont de millimètre en millimètre, pas de demi-tailles
+export const isDrillSize = (diameter) => Number.isInteger(diameter)

@@ -7,6 +7,7 @@ import Tuner from '../../components/sound/Tuner'
 import { deleteRow, setDiameter, setFrequency, setPlannedDiameter, setPosition, shiftNote } from '../../flute/edit'
 import { readBaseNote } from '../../flute/flute'
 import { roundTenth } from '../../flute/numbers'
+import { isDrillSize } from '../../flute/numbers'
 import { useFluteNotes } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
 
@@ -24,7 +25,7 @@ function Result({ row, onSameNote }) {
   const signed = `${cents > 0 ? '+' : cents < 0 ? '−' : ''}${Math.abs(cents)}`
   return (
     <>
-      <strong className={kind === 'good' ? undefined : 'g-warning'}>{t(`workshop.result.${kind}`, { diameter: widenTo })}</strong>
+      <strong className={kind === 'good' ? undefined : 'g-warning'}>{t(kind === 'widen' && !isDrillSize(widenTo) ? 'workshop.result.file' : `workshop.result.${kind}`, { diameter: widenTo })}</strong>
       {kind === 'replay'
         ? <button type="button" className="g-link" onClick={onSameNote}>{t('workshop.same_note')}</button>
         : <small>{t('workshop.cents', { cents: signed })}</small>}
