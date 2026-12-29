@@ -18,4 +18,15 @@ describe('conseil après une note', () => {
     expect(widenTo).toBeLessThanOrEqual(12)
     expect(adviseHole(flute, { position: 440, diameter: 12, frequency: 356 }, 393).widenTo).toBeNull()
   })
+
+  it('ne conseille que des forets entiers, puis la lime sans dépasser le foret suivant', () => {
+    const widen = (diameter, frequency) => adviseHole(flute, { position: 355, diameter, frequency }, 393).widenTo
+    for (let diameter = 3; diameter <= 9; diameter += 1) {
+      for (let frequency = 360; frequency < 390; frequency += 1) {
+        const size = widen(diameter, frequency)
+        expect(Number.isInteger(size) || size === diameter + 0.5).toBe(true)
+        expect(size).toBeGreaterThan(diameter)
+      }
+    }
+  })
 })

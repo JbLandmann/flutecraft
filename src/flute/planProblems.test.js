@@ -9,7 +9,7 @@ describe('taille des trous', () => {
 
   it('propose 7 mm, et moins sur un petit tube', () => {
     expect(planHoles(flute)[0].plannedDiameter).toBe(7)
-    expect(planHoles({ ...flute, innerDiameter: '12' })[0].plannedDiameter).toBe(5.5)
+    expect(planHoles({ ...flute, innerDiameter: '12' })[0].plannedDiameter).toBe(5)
     expect(findSizeProblems(flute)).toEqual([])
   })
 

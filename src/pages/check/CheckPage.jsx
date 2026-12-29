@@ -8,7 +8,7 @@ import Tuner from '../../components/sound/Tuner'
 import { IN_TUNE_CENTS } from '../../flute/advice'
 import { checkErrors, checkTarget, doubtCheckedNote, findRetouch, finishCheck, retouchHole } from '../../flute/finalCheck'
 import { isFinished } from '../../flute/flute'
-import { roundTenth } from '../../flute/numbers'
+import { isDrillSize, roundTenth } from '../../flute/numbers'
 import { isReadyToDrill } from '../../flute/tube'
 import { useFluteNotes } from '../../hooks/useNoteName'
 import { useRefusals } from '../../hooks/useRefusals'
@@ -22,7 +22,7 @@ function Retouch({ flute, retouch, onWidened, onReplay, onKeep }) {
   const { index, kind, cents, widenTo } = retouch
   return (
     <>
-      <p className="g-lead" role="status">{t(`check.${kind}`, { number: index + 1, cents: Math.abs(cents), diameter: widenTo })}</p>
+      <p className="g-lead" role="status">{t(kind === 'widen' && !isDrillSize(widenTo) ? 'check.file' : `check.${kind}`, { number: index + 1, cents: Math.abs(cents), diameter: widenTo })}</p>
       {kind === 'high' && <p>{t('guide.drill.lower_it')}</p>}
       {kind === 'widen'
         ? <WidenButton key={index} flute={flute} hole={flute.holes[index]} widenTo={widenTo} onWidened={onWidened} />

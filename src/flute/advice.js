@@ -4,7 +4,7 @@
 import { centsBetween } from '../sound/pitch.js'
 import { calculateEmbouchureCorrection } from './acoustics.js'
 import { readBaseNote, readTube } from './flute.js'
-import { roundHalf } from './numbers.js'
+import { isDrillSize, roundHalf } from './numbers.js'
 
 // En dessous de cet écart on n'agrandit plus ; en dessous du second, la note sonne juste
 export const STOP_CENTS = 10
@@ -21,9 +21,18 @@ const MAX_HOLE_DIAMETER = 12
 // Au-delà, on n'agrandit plus : le trou se bouche mal, ou mange trop le tube
 export const widestHole = (tube) => Math.min(MAX_HOLE_DIAMETER, tube.innerDiameter * 0.7)
 
+// Le plus grand foret du commerce qui ne dépasse pas la taille utile. S'il est déjà passé, le
+// reste se fait à la lime, vers une taille qu'aucun foret courant n'a.
+function nextSize(current, wanted) {
+  if (isDrillSize(wanted) && wanted > current) return wanted
+  const drill = Math.floor(wanted)
+  return drill > current ? drill : Math.max(current + 0.5, wanted)
+}
+
 /**
  * Que faire après avoir joué le trou en cours ?
- * widenTo : diamètre conseillé, ou null si le trou est terminé.
+ * widenTo : diamètre conseillé, ou null si le trou est terminé. S'il n'est pas entier
+ *           (isDrillSize), il s'atteint à la lime.
  */
 export function adviseHole(flute, hole, target) {
   const tube = readTube(flute)
@@ -38,13 +47,13 @@ export function adviseHole(flute, hole, target) {
   let low = hole.diameter
   let high = maxDiameter
   if (high - low < 0.5) return { cents, widenTo: null }
-  if (missing(high) < 0) return { cents, widenTo: Math.floor(high * 2) / 2 }
+  if (missing(high) < 0) return { cents, widenTo: nextSize(hole.diameter, Math.floor(high * 2) / 2) }
   while (high - low > 0.01) {
     const middle = (low + high) / 2
     if (missing(middle) < 0) low = middle
     else high = middle
   }
-  return { cents, widenTo: Math.max(hole.diameter + 0.5, roundHalf(low)) }
+  return { cents, widenTo: nextSize(hole.diameter, roundHalf(low)) }
 }
 
 // La note du trou `index` est-elle celle qu'on avait déjà avant de l'ouvrir ?
